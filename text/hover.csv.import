@@ -6,7 +6,10 @@ uid="uid://va6wch4c1yhb"
 
 [deps]
 
+files=["res://text/hover.en.translation"]
+
 source_file="res://text/hover.csv"
+dest_files=["res://text/hover.en.translation"]
 
 [params]
 

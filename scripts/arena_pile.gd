@@ -23,8 +23,8 @@ const LABEL_SIZE := Vector2(56.0, 38.0)
 ## The label's border width.
 const TAG_EDGE := 1.5
 
-## Written on the label over the count.
-@export var title := "Draw"
+## Written on the label over the count (ArenaPiles names each pile).
+@export var title := ""
 ## True for the discards: askew, and the cards that land stay face up on top.
 @export var messy := false
 ## Changes how the discards lie askew.

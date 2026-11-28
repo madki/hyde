@@ -135,9 +135,9 @@ func _init() -> void:
 		t.hand.enabled = _open)
 	_notebook.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# A written word, as PLAY and DISCARD are, and smaller.
-	_hint.text = "Hint"
+	_hint.text = Text.say("hover.hint.word")
 	_hint.focus_mode = Control.FOCUS_NONE
-	_hint.tooltip_text = "Chooses the cards of a good hand."
+	_hint.tooltip_text = Text.say("hover.tooltip.hint")
 	_hint.add_theme_font_override("font", font)
 	_hint.add_theme_font_size_override("font_size", 14)
 	_hint.add_theme_color_override("font_color", Palette.CHALK_2)
@@ -150,7 +150,7 @@ func _init() -> void:
 		_hint.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	_hint.visible = false
 	_hint.pressed.connect(_show_a_hand)
-	_tabs.right = "Hold Shift"
+	_tabs.right = Text.say("hover.tab.shift")
 	_book.closed.connect(func() -> void:
 		# The pointer is followed again; what it lies on must be rested on before its note opens.
 		_resting = "")
@@ -469,27 +469,27 @@ func _let_go() -> void:
 func _night_words() -> String:
 	var night: Dictionary = _table.night
 	var dawn: Dictionary = night.dawn
-	var lines: Array[String] = ["Night %d: %s" % [night.no, night.title], "Its scene: %s" % night.twist_text]
+	var lines: Array[String] = [Text.say("hover.night.title", {"night": int(night.no), "title": night.title}),
+			Text.say("hover.night.twist", {"twist": night.twist_text})]
 	if dawn.ends:
-		lines.append("This night's scene ends the run.")
+		lines.append(Text.say("hover.night.ends"))
 	else:
-		var brings := "Dawn brings no Roots of his."
+		var brings := Text.say("hover.night.brings_none")
 		if dawn.brings_name != "":
-			brings = "Dawn brings two %s%s." % [dawn.brings_name, " (his strongest Habit)" if dawn.by_habit else ""]
+			brings = Text.say("hover.night.brings_habit" if dawn.by_habit else "hover.night.brings", {"root": dawn.brings_name})
 		if dawn.unlocks_name != "":
-			brings += " %s can then be found." % dawn.unlocks_name
+			brings += " " + Text.say("hover.night.unlocks", {"instrument": dawn.unlocks_name})
 		lines.append(brings)
-		lines.append("The dawn is spent in %s." % ("the back alley" if dawn.place == "alley" else "the laboratory"))
+		lines.append(Text.say("hover.night.place.alley" if dawn.place == "alley" else "hover.night.place.lab"))
 	return "\n".join(lines)
 
 
 # The night's road, under its heading: where on it the table stands.
 func _road_words() -> String:
 	var night: Dictionary = _table.night
-	var after := "the run's end" if night.dawn.ends else "the dawn"
 	if night.scene:
-		return "The road: both rounds are behind; this is the night's scene, then %s." % after
-	return "The road: round %d of 2, then the night's scene, then %s." % [night.round, after]
+		return Text.say("hover.night.road.scene_end" if night.dawn.ends else "hover.night.road.scene_dawn")
+	return Text.say("hover.night.road.round_end" if night.dawn.ends else "hover.night.road.round_dawn", {"round": int(night.round)})
 
 
 func _line_words() -> String:
@@ -497,28 +497,29 @@ func _line_words() -> String:
 	var paper := int(line.paper)
 	var ink := int(line.ink)
 	var lines: Array[String] = [
-		"%d Paper Root%s against %d Ink Root%s, in the whole deck." % [paper, "" if paper == 1 else "s", ink, "" if ink == 1 else "s"],
-		"The bar is shared between them, Paper from the left, Ink from the right.",
-		"Past the mark at its middle, Ink is ahead.",
+		Text.say("hover.line.roots." + ("one" if paper == 1 else "many") + "_" + ("one" if ink == 1 else "many"),
+				{"paper": paper, "ink": ink}),
+		Text.say("hover.line.shared"),
+		Text.say("hover.line.middle"),
 	]
 	if bool(line.over):
-		lines.append("Ink is ahead now. If it still is when this round ends, the run is lost.")
+		lines.append(Text.say("hover.line.ink_ahead"))
 	else:
-		lines.append("If Ink is ahead when a round ends, the run is lost.")
+		lines.append(Text.say("hover.line.if_ahead"))
 		if paper == ink:
-			lines.append("They are level: one more Ink Root puts it ahead.")
+			lines.append(Text.say("hover.line.level"))
 	return "\n".join(lines)
 
 
 func _goal_words() -> String:
 	var plays := int(_table.plays)
 	var target := _grouped(int(_table.target))
-	var lines: Array[String] = ["Score %s of %s." % [_grouped(int(_table.score)), target]]
-	lines.append("Reach %s with the plays you have. %d play%s left." % [target, plays, "" if plays == 1 else "s"])
+	var lines: Array[String] = [Text.say("hover.goal.score", {"score": _grouped(int(_table.score)), "target": target})]
+	lines.append(Text.say("hover.goal.reach.one" if plays == 1 else "hover.goal.reach.many", {"target": target, "plays": plays}))
 	if plays == 1:
-		lines.append("This is the last play. If it falls short, the Paper Roots still in your hand")
-		lines.append("turn to Ink one by one, each doubling what the play scored, until the target")
-		lines.append("is reached; the round then pays nothing. If even all of them fall short, the run is lost.")
+		lines.append(Text.say("hover.goal.last.1"))
+		lines.append(Text.say("hover.goal.last.2"))
+		lines.append(Text.say("hover.goal.last.3"))
 	return "\n".join(lines)
 
 
@@ -536,41 +537,40 @@ func _purse_words() -> String:
 	var sov := int(_table.sov)
 	var dials := t.run.dials
 	return "\n".join([
-		"%d sovereign%s." % [sov, "" if sov == 1 else "s"],
-		"A round won pays %d, and %d more for each play left. A rescued round pays nothing." % [dials.round_pay, dials.unused_play_pay],
-		"They are spent at dawn. Jekyll's dawn is in the laboratory: cards, instruments,",
-		"salt, and a card struck from the deck. Hyde's is in the back alley: only salt, dearer.",
+		Text.say("hover.purse.sov.one" if sov == 1 else "hover.purse.sov.many", {"n": sov}),
+		Text.say("hover.purse.pays", {"pay": int(dials.round_pay), "more": int(dials.unused_play_pay)}),
+		Text.say("hover.purse.dawn.1"),
+		Text.say("hover.purse.dawn.2"),
 	])
 
 
 func _tally_words(which: String) -> String:
 	var n := int(_table[which])
 	if which == "plays":
-		return "%d play%s left this round.\nA round won pays %d sovereign more for each play left." % [
-			n, "" if n == 1 else "s", t.run.dials.unused_play_pay]
+		return Text.say("hover.plays.left.one" if n == 1 else "hover.plays.left.many", {"n": n}) + "\n" \
+				+ Text.say("hover.plays.pay", {"pay": int(t.run.dials.unused_play_pay)})
 	if n == 0:
-		return "No discards left this round."
-	return "%d discard%s left: a discard draws new cards and scores nothing." % [n, "" if n == 1 else "s"]
+		return Text.say("hover.discards.none")
+	return Text.say("hover.discards.left.one" if n == 1 else "hover.discards.left.many", {"n": n})
 
 
 func _pile_words(which: String) -> String:
 	var n := int(_table.draw_count if which == "draw_pile" else _table.discard_count)
-	var words := "%s, %d card%s." % ["Draw pile" if which == "draw_pile" else "Discards", n, "" if n == 1 else "s"]
+	var words := Text.say("hover.pile.note." + ("draw" if which == "draw_pile" else "discards") + (".one" if n == 1 else ".many"),
+			{"n": n})
 	if _open:
-		words += "\nClick to look through both piles."
+		words += "\n" + Text.say("hover.pile.click")
 	return words
 
 
 func _restraint_words() -> String:
 	var r: Dictionary = _table.restraint
-	var words := "Restraint holds %d this round" % r.limit
-	if _table.instruments.has("balance"):
-		words += ", with the Balance"
-	words += ". At the last step he breaks out."
+	var words := Text.say("hover.restraint.holds_balance" if _table.instruments.has("balance") else "hover.restraint.holds",
+			{"limit": int(r.limit)})
 	if int(r.scene_limit) != int(r.limit):
-		words += "\nIn this night's scene it holds %d." % r.scene_limit
+		words += "\n" + Text.say("hover.restraint.scene", {"limit": int(r.scene_limit)})
 	if int(r.stored) > 0:
-		words += "\n%d stored: +%d mult on his first hand." % [r.stored, int(r.stored) * t.run.dials.restraint_pay]
+		words += "\n" + Text.say("hover.restraint.stored", {"stored": int(r.stored), "mult": int(r.stored) * t.run.dials.restraint_pay})
 	return words
 
 
@@ -579,18 +579,20 @@ func _every_number() -> String:
 	for sym in RulesConfig.ROOTS:
 		var s: Dictionary = _table.symbols[sym]
 		var names: Dictionary = RulesConfig.ROOT[sym]
-		lines.append("%s: Craving %d, Habit %d, Temper %d.  %d %s at %d chips, %d %s at %d." % [
-			names.label, s.craving, s.habit, s.temper, s.paper, names.paper, s.paper_chips, s.ink, names.ink, s.ink_chips])
+		lines.append(Text.say("hover.sheet.root", {"root": names.label, "craving": int(s.craving), "habit": int(s.habit),
+				"temper": int(s.temper), "paper_n": int(s.paper), "paper": names.paper, "paper_chips": int(s.paper_chips),
+				"ink_n": int(s.ink), "ink": names.ink, "ink_chips": int(s.ink_chips)}))
 	lines.append("")
 	lines.append(_restraint_words())
 	var draught: Dictionary = _table.draught
-	lines.append("The next drink: %s%s" % [
-		"his four Roots join the deck." if draught.cost == "first" else "a Paper Root is stained.",
-		"" if draught.ok else "  (%s)" % draught.why])
+	lines.append(Text.say("hover.sheet.drink.first" if draught.cost == "first" else "hover.sheet.drink.stain")
+			+ ("" if draught.ok else "  " + Text.say("hover.sheet.why", {"why": draught.why})))
 	var salt: Dictionary = _table.salt
-	lines.append("Salt: %d doses.%s" % [salt.doses, "" if salt.ok else "  (%s)" % salt.why])
+	lines.append(Text.say("hover.sheet.salt", {"n": int(salt.doses)})
+			+ ("" if salt.ok else "  " + Text.say("hover.sheet.why", {"why": salt.why})))
 	for key: String in _table.instruments:
-		lines.append("%s: %s" % [RulesConfig.INSTRUMENTS[key].name, RulesConfig.instrument_text(key, t.run.dials)])
+		lines.append(Text.say("hover.sheet.instrument", {"name": RulesConfig.INSTRUMENTS[key].name,
+				"text": RulesConfig.instrument_text(key, t.run.dials)}))
 	lines.append("")
 	lines.append(_night_words())
 	lines.append("")
@@ -598,9 +600,9 @@ func _every_number() -> String:
 		var hands: Array[String] = []
 		for key: String in RulesConfig.HANDS[stance]:
 			var hand: Dictionary = RulesConfig.HANDS[stance][key]
-			hands.append("%s %d×%d" % [hand.name, hand.chips, hand.mult])
-		lines.append("%s: %s." % ["Jekyll" if stance == "jekyll" else "Hyde", ", ".join(hands.slice(0, 3))])
-		lines.append("    %s." % ", ".join(hands.slice(3)))
+			hands.append(Text.say("hover.sheet.hand", {"name": hand.name, "chips": int(hand.chips), "mult": int(hand.mult)}))
+		lines.append(Text.say("hover.sheet.hands." + stance, {"hands": ", ".join(hands.slice(0, 3))}))
+		lines.append("    " + Text.say("hover.sheet.hands.more", {"hands": ", ".join(hands.slice(3))}))
 	return "\n".join(lines)
 
 

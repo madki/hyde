@@ -116,8 +116,6 @@ const SHADOW := Color(Palette.OUTLINE, 0.28)
 ## What is drawn and written straight on the page, and the same when it is refused.
 const CHALK := Palette.CHALK
 const CHALK_DIM := Color(Palette.CHALK, 0.55)
-## Written beside the flask, and under the salt's doses, while the last twist forbids both.
-const LAST_WORDS := "Not in this scene"
 const OUTLINE := Color(Palette.OUTLINE, 0.9)
 ## A seal's wax, the part the die pressed flat, and what the die left raised (and its rim).
 const WAX := Palette.NIGHT_3
@@ -459,15 +457,15 @@ func _preview_kind() -> String:
 ## column.
 func _cost_words() -> String:
 	if _last:
-		return LAST_WORDS
+		return Text.say("hover.draught.last")
 	if _draught.cost == "first":
-		return "He arrives: %d Roots join" % RulesConfig.FIRST_ARRIVAL.size()
-	return "Stains a Paper Root"
+		return Text.say("hover.draught.cost.first", {"n": RulesConfig.FIRST_ARRIVAL.size()})
+	return Text.say("hover.draught.cost.stain")
 
 
 ## The doses held, as they are written beside the paper.
 func _doses_words() -> String:
-	return "SALT ×%d" % int(_salt.doses)
+	return Text.say("hover.salt.doses", {"n": int(_salt.doses)})
 
 
 ## The note a hover shows, as lines: [text, colour, heavy].
@@ -475,20 +473,19 @@ func _note_lines() -> Array:
 	match _hover:
 		"flask":
 			if not _draught.ok:
-				return [["The draught: corked.", PENCIL, true], [_draught.why, PENCIL, false]]
-			var cost := "He arrives for the first time: %d of his Roots join the deck." \
-					% RulesConfig.FIRST_ARRIVAL.size() if _draught.cost == "first" \
-					else "One of Jekyll's Paper Roots is stained."
-			return [["Drink: the restraint is stored.", INK, true], [cost, INK, false]]
+				return [[Text.say("hover.flask.corked"), PENCIL, true], [_draught.why, PENCIL, false]]
+			var cost := Text.say("hover.flask.first", {"n": RulesConfig.FIRST_ARRIVAL.size()}) \
+					if _draught.cost == "first" else Text.say("hover.flask.stain")
+			return [[Text.say("hover.flask.drink"), INK, true], [cost, INK, false]]
 		"salt":
 			if not _salt.ok:
-				return [["The salt: folded shut.", PENCIL, true], [_salt.why, PENCIL, false]]
-			return [["Take a dose: Jekyll has the table.", PENCIL, true],
-					["The stored restraint is lost.", PENCIL, false]]
+				return [[Text.say("hover.salt.folded"), PENCIL, true], [_salt.why, PENCIL, false]]
+			return [[Text.say("hover.salt.take"), PENCIL, true],
+					[Text.say("hover.salt.lost"), PENCIL, false]]
 	if _hover.begins_with("inst") and _part_exists(_hover):
 		var key := _keys[int(_hover.substr(4))]
 		var colour := INK if _his(key) else PENCIL
-		var whose := "One of his instruments." if _his(key) else "One of the laboratory's instruments."
+		var whose := Text.say("hover.instrument.his") if _his(key) else Text.say("hover.instrument.lab")
 		return [[RulesConfig.INSTRUMENTS[key].name, colour, true], [RulesConfig.instrument_text(key, _dials), colour, false],
 				[whose, colour, false]]
 	return []
@@ -913,7 +910,8 @@ func _draw_lines() -> void:
 ## How wide the draught's words are.
 func _words_width() -> float:
 	return maxf(_slanted.get_string_size(_cost_words(), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12).x,
-			_heavy.get_string_size("DRAUGHT  corked", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 14).x)
+			_heavy.get_string_size(Text.say("hover.draught.word") + "  " + Text.say("hover.draught.corked"),
+					HORIZONTAL_ALIGNMENT_LEFT, -1.0, 14).x)
 
 
 ## The draught's words and the doses held, and the hover's note.
@@ -921,19 +919,19 @@ func _draw_text() -> void:
 	# The draught: its name, "corked" when it is, and what the next drink costs.
 	var zone := _flask_zone()
 	var at := zone.position + Vector2(WORDS_LEFT, 19.0)
-	_write(_heavy, at, "DRAUGHT", 14, CHALK if _draught.ok else CHALK_DIM)
+	_write(_heavy, at, Text.say("hover.draught.word"), 14, CHALK if _draught.ok else CHALK_DIM)
 	if not _draught.ok:
-		var past := _heavy.get_string_size("DRAUGHT  ", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 14).x
-		_write(_slanted, at + Vector2(past, 0.0), "corked", 12, CHALK_DIM)
+		var past := _heavy.get_string_size(Text.say("hover.draught.word") + "  ", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 14).x
+		_write(_slanted, at + Vector2(past, 0.0), Text.say("hover.draught.corked"), 12, CHALK_DIM)
 	_write(_slanted, at + Vector2(0.0, 17.0), _cost_words(), 12,
 			Palette.TWIST if _last else (CHALK if _draught.ok else CHALK_DIM))
 	# The salt: the doses held, and under them why none can be taken now.
 	zone = _salt_zone()
 	var left := _paper_at().x + PAPER_SIZE * 0.5 + 10.0
 	var doses: int = _salt.doses
-	var why := "" if _salt.ok else ("no doses" if doses == 0 else "shut")
+	var why := "" if _salt.ok else (Text.say("hover.salt.no_doses") if doses == 0 else Text.say("hover.salt.shut"))
 	if _last:
-		why = LAST_WORDS.to_lower()
+		why = Text.say("hover.salt.last")
 	_write(_heavy, Vector2(left, zone.position.y + (19.0 if why != "" else 27.0)), _doses_words(), 14,
 			CHALK if _salt.ok else CHALK_DIM)
 	if why != "":

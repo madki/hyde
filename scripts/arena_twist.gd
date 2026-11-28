@@ -85,7 +85,7 @@ func _draw() -> void:
 	var zone := ArenaLayout.twist(size)
 	var twist_name := String(_night.twist).to_upper()
 	if not _night.get("scene", false):
-		var line := "IN THE SCENE · %s" % twist_name
+		var line := Text.say("hover.twist.coming", {"twist": twist_name})
 		draw_string(_heavy, Vector2(zone.position.x, zone.position.y + 12.0), line,
 				HORIZONTAL_ALIGNMENT_RIGHT, zone.size.x, HEAD_SIZE, Palette.CHALK_2)
 		return
@@ -102,7 +102,7 @@ func _draw() -> void:
 	draw_rect(box, Color(Palette.TWIST, fill))
 	draw_rect(box, Palette.TWIST, false, lerpf(EDGE, EDGE_PULSE, _flash))
 	var inner_left := box.position.x + (box.size.x - TEXT_WIDTH) * 0.5
-	draw_string(_heavy, Vector2(inner_left, box.position.y + HEAD_BASELINE), "TWIST · %s" % twist_name,
+	draw_string(_heavy, Vector2(inner_left, box.position.y + HEAD_BASELINE), Text.say("hover.twist.now", {"twist": twist_name}),
 			HORIZONTAL_ALIGNMENT_LEFT, -1.0, HEAD_SIZE, Palette.TWIST)
 	for i in lines:
 		var baseline := box.position.y + FIRST_BASELINE + gap * i

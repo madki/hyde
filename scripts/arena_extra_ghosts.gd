@@ -67,6 +67,6 @@ static func _show(t: ArenaTable, marks: ArenaGhostMarks, play: Variant) -> void:
 	for i in at_risk.size():
 		var card := t.hand.card_of(at_risk[i])
 		if card:
-			card.set_tag("%d · line" % (i + 1) if i == int(p.line_breaks_at) else "at risk %d" % (i + 1), true)
-	marks.say("Last play. If it falls short, he takes these." if not at_risk.is_empty() else "Last play.",
+			card.set_tag(Text.say("hover.tag.line" if i == int(p.line_breaks_at) else "hover.tag.at_risk", {"n": i + 1}), true)
+	marks.say(Text.say("hover.last_play.risk") if not at_risk.is_empty() else Text.say("hover.last_play.plain"),
 			t.arena.get_global_transform() * ArenaLayout.caption(t.arena.size).get_center())

@@ -468,7 +468,7 @@ func pay_from(sym: String) -> Vector2:
 ## What a paying gauge says beside it: "Temper 2".
 func _pay_words(sym: String) -> String:
 	var s: Dictionary = _s[sym]
-	return "" if s.pay == "" else "%s %d" % [str(s.pay).capitalize(), int(s[s.pay])]
+	return "" if s.pay == "" else Text.say("hover.gauge." + str(s.pay), {"n": int(s[s.pay])})
 
 
 ## Where a paying gauge's words begin: just right of its slip.
@@ -872,7 +872,7 @@ func _slip(r: Rect2, colour: Color) -> void:
 ## The words on the slip of a rollover's card, and the slip: at the gauge's right end, level
 ## with it, so that it lies on no other gauge.
 func _roll_words(sym: String) -> String:
-	return "Habit %d  +1 %s" % [int(_s[sym].habit) + 1, RulesConfig.ROOT[sym].ink]
+	return Text.say("hover.gauge.roll", {"n": int(_s[sym].habit) + 1, "ink": RulesConfig.ROOT[sym].ink})
 
 
 func _roll_slip(sym: String) -> Rect2:
@@ -1077,7 +1077,7 @@ func _draw_text() -> void:
 			var base := r.get_center().y + _heavy.get_ascent(NOTE_SIZE) * 0.36 - (lit.size() - 1) * NOTE_STEP * 0.5
 			for i in lit.size():
 				var note: float = s.note[lit[i]]
-				var words := "%s %d" % [lit[i].capitalize(), int(s[lit[i]])]
+				var words := Text.say("hover.gauge." + str(lit[i]), {"n": int(s[lit[i]])})
 				var at := Vector2(_beside_x(), base + i * NOTE_STEP)
 				_text.draw_string_outline(_heavy, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, NOTE_SIZE, 4, Color(edge, edge.a * note))
 				var colour: Color = {"habit": HABIT, "temper": TEMPER}.get(lit[i], Palette.CHALK)
@@ -1091,8 +1091,8 @@ func _draw_text() -> void:
 	var xf := _line_xform()
 	var scale := xf.get_scale().x
 	var drop := _heavy.get_ascent(int(round(13.0 * scale))) * 0.36
-	var paper_text := "PAPER %d" % _paper
-	var ink_text := "%d INK" % _ink
+	var paper_text := Text.say("hover.line.paper_count", {"n": int(_paper)})
+	var ink_text := Text.say("hover.line.ink_count", {"n": int(_ink)})
 	var paper_px := int(round((13.0 + 2.0 * _line_note.paper) * scale))
 	var ink_px := int(round((13.0 + 2.0 * _line_note.ink) * scale))
 	var ink_w := _heavy.get_string_size(ink_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, ink_px).x
@@ -1179,30 +1179,32 @@ func _ledger_parts(sym: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var add := func(text: String, font: Font, px: int, colour: Color, gap: float, rule: bool = false) -> void:
 		out.append({"text": text, "font": font, "size": px, "colour": colour, "gap": gap, "rule": rule})
-	add.call("%s: %s (Paper), %s (Ink)" % [root.label, paper, ink], _heavy, LEDGER_HEAD, Palette.CHALK, 0.0)
+	add.call(Text.say("hover.ledger.head", {"root": root.label, "paper": paper, "ink": ink}), _heavy, LEDGER_HEAD,
+			Palette.CHALK, 0.0)
 	var habit := int(s.habit)
 	if habit > 0:
-		add.call("Habit %d, Hyde's. Each %s: +%d chips. +%d mult for each %s played." % [habit, ink,
-				d.habit_chips * habit, d.habit_mult * habit, ink], _heavy, LEDGER_SIZE, HABIT, LEDGER_STEP)
+		add.call(Text.say("hover.ledger.habit", {"habit": habit, "ink": ink, "chips": int(d.habit_chips) * habit,
+				"mult": int(d.habit_mult) * habit}), _heavy, LEDGER_SIZE, HABIT, LEDGER_STEP)
 	else:
-		add.call("Habit 0: pays nothing yet.", _heavy, LEDGER_SIZE, HABIT, LEDGER_STEP)
+		add.call(Text.say("hover.ledger.habit_none"), _heavy, LEDGER_SIZE, HABIT, LEDGER_STEP)
 	var craving := int(s.craving)
-	var pays := "Each %s: +%d chips." % [ink, d.craving_chips * craving] if craving > 0 else "Pays nothing yet."
-	add.call("Craving %d of %d. %s At %d it becomes a Habit, and a new %s joins the deck." % [craving, d.craving_cap,
-			pays, d.craving_cap, ink], _heavy, LEDGER_SIZE, Palette.CHALK, LEDGER_STEP)
+	add.call(Text.say("hover.ledger.craving" if craving > 0 else "hover.ledger.craving_none", {"craving": craving,
+			"cap": int(d.craving_cap), "ink": ink, "chips": int(d.craving_chips) * craving}), _heavy, LEDGER_SIZE,
+			Palette.CHALK, LEDGER_STEP)
 	var temper := int(s.temper)
 	if temper > 0:
-		add.call("Temper %d, Jekyll's. Each %s: +%d chips. +%d mult once a play." % [temper, paper,
-				d.temper_chips * temper, d.temper_mult * temper], _heavy, LEDGER_SIZE, TEMPER, LEDGER_STEP)
+		add.call(Text.say("hover.ledger.temper", {"temper": temper, "paper": paper, "chips": int(d.temper_chips) * temper,
+				"mult": int(d.temper_mult) * temper}), _heavy, LEDGER_SIZE, TEMPER, LEDGER_STEP)
 	else:
-		add.call("Temper 0: pays nothing yet.", _heavy, LEDGER_SIZE, TEMPER, LEDGER_STEP)
+		add.call(Text.say("hover.ledger.temper_none"), _heavy, LEDGER_SIZE, TEMPER, LEDGER_STEP)
 	var rise: String = RulesConfig.HANDS.hyde.stirring.name
 	var turn: String = RulesConfig.HANDS.jekyll.sublimation.name
-	add.call("Craving rises as Hyde plays %s in any hand from %s up. %s (%s with %s) turns it into Temper." % [ink,
-			rise, turn, paper, ink], _slanted, LEDGER_SIZE, Palette.CHALK_2, LEDGER_STEP * 2.0, true)
-	add.call("%d %s in the deck, %d chips each" % [s.paper, paper, s.paper_chips], _slanted, LEDGER_SIZE, Palette.CHALK_2,
-			LEDGER_STEP * 2.0, true)
-	add.call("%d %s in the deck, %d chips each" % [s.ink, ink, s.ink_chips], _slanted, LEDGER_SIZE, Palette.CHALK_2, 0.0)
+	add.call(Text.say("hover.ledger.rise", {"ink": ink, "rise": rise, "turn": turn, "paper": paper}), _slanted,
+			LEDGER_SIZE, Palette.CHALK_2, LEDGER_STEP * 2.0, true)
+	add.call(Text.say("hover.ledger.in_deck", {"n": int(s.paper), "card": paper, "chips": int(s.paper_chips)}), _slanted,
+			LEDGER_SIZE, Palette.CHALK_2, LEDGER_STEP * 2.0, true)
+	add.call(Text.say("hover.ledger.in_deck", {"n": int(s.ink), "card": ink, "chips": int(s.ink_chips)}), _slanted,
+			LEDGER_SIZE, Palette.CHALK_2, 0.0)
 	return out
 
 

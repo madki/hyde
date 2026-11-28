@@ -361,11 +361,11 @@ func _mark(table: Dictionary, entries: Array) -> void:
 		var entry: Dictionary = entries[i]
 		card.dimmed = not entry.playable
 		if turning.has(card.card_id):
-			card.set_tag("turning +%d" % turning[card.card_id], true)
+			card.set_tag(Text.say("hover.tag.turning", {"n": int(turning[card.card_id])}), true)
 		elif card.card_id == best:
-			card.set_tag("best")
+			card.set_tag(Text.say("hover.tag.best"))
 		elif entry.turnable:
-			card.set_tag("turns +%d" % table.symbols[entry.key].craving)
+			card.set_tag(Text.say("hover.tag.turns", {"n": int(table.symbols[entry.key].craving)}))
 		else:
 			card.set_tag("")
 
