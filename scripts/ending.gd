@@ -261,7 +261,7 @@ func _build() -> void:
 	_column.add_theme_constant_override("separation", 6)
 	add_child(_column)
 
-	var title := _label(ArenaMomentEnd.ENDINGS[id], NAME_SIZE, light)
+	var title := _label(Text.say(ArenaMomentEnd.ENDINGS[id]), NAME_SIZE, light)
 	_column.add_child(title)
 	var said: Dictionary = StoryLines.line("ending." + id)
 	if not said.is_empty():

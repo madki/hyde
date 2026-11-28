@@ -36,6 +36,11 @@ window/size/mode=3
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://text/story.en.translation", "res://text/teach.en.translation", "res://text/notices.en.translation", "res://text/hover.en.translation", "res://text/help.en.translation", "res://text/rules.en.translation", "res://text/screens.en.translation", "res://text/common.en.translation")
+locale/fallback="en"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
