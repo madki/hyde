@@ -1,0 +1,11 @@
+key,en,_when,_limit
+common.number.0,no,"A count written out in words, as in “no Ink Roots”",14 chars
+common.number.1,one,"A count written out in words, as in “one Ink Roots”",14 chars
+common.number.2,two,"A count written out in words, as in “two Ink Roots”",14 chars
+common.number.3,three,"A count written out in words, as in “three Ink Roots”",14 chars
+common.number.4,four,"A count written out in words, as in “four Ink Roots”",14 chars
+common.number.5,five,"A count written out in words, as in “five Ink Roots”",14 chars
+common.number.6,six,"A count written out in words, as in “six Ink Roots”",14 chars
+common.number.7,seven,"A count written out in words, as in “seven Ink Roots”",14 chars
+common.number.8,eight,"A count written out in words, as in “eight Ink Roots”",14 chars
+common.and,and,"Joins the last two of a list, as in “a, b and c”",14 chars

@@ -45,13 +45,13 @@ const COIN_TIME := 0.28
 const COIN_CLIMB := 9.0
 ## The size of "Round won.", the one caption written larger than the rest.
 const WON_SIZE := 27
-## The run's four endings by their names. The rules name three ("myself", "double", "hyde");
-## theirs of "hyde" is two, by what ended the run: see `ending_of`.
+## The run's four endings, by the keys of their names. The rules name three ("myself",
+## "double", "hyde"); theirs of "hyde" is two, by what ended the run: see `ending_of`.
 const ENDINGS := {
-	"jekyll": "This, Too, Was Myself",
-	"hyde": "The Double Life",
-	"succumbed": "Succumbed to Hyde",
-	"unmet": "Unmet Desires",
+	"jekyll": "story.ending.jekyll.title",
+	"hyde": "story.ending.hyde.title",
+	"succumbed": "story.ending.succumbed.title",
+	"unmet": "story.ending.unmet.title",
 }
 ## How far the table goes toward the night's colour when the lamps go out: it can still be
 ## made out.
@@ -164,7 +164,7 @@ static func _ending(t: ArenaTable, e: Dictionary) -> void:
 		if SceneFlow.show_ending(ending):
 			return
 		# No ending screen yet: the table names the ending and waits.
-		t.stage.show_caption("%s.  The run is over: press a key for a new one." % ENDINGS[id])
+		t.stage.show_caption("%s.  The run is over: press a key for a new one." % Text.say(ENDINGS[id]))
 		t.waiting_press = true
 		await t.pressed
 		t.waiting_press = false
