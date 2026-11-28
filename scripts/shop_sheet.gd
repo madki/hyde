@@ -241,7 +241,7 @@ func _purse_width() -> float:
 
 # The doses of salt held, as the header writes them.
 func _salt_words() -> String:
-	return "Salt ×%d" % _salt
+	return Text.say("screens.shop.salt", {n = _salt})
 
 
 # What is held, from `at` (the left end, on the name's baseline) to the right.
@@ -284,9 +284,9 @@ func _draw_leave() -> void:
 	var marker := 20.0
 	var room_for_words := rect.size.x - 2.0 * 12.0 - marker
 	var font_size := LEAVE_SIZE
-	while font_size > LEAVE_LEAST_SIZE and _width(_heavy, "Leave", font_size) + _width(_light, after, font_size) > room_for_words:
+	while font_size > LEAVE_LEAST_SIZE and _width(_heavy, Text.say("screens.shop.leave"), font_size) + _width(_light, after, font_size) > room_for_words:
 		font_size -= 1
-	var leave_width := _width(_heavy, "Leave", font_size)
+	var leave_width := _width(_heavy, Text.say("screens.shop.leave"), font_size)
 	var width := minf(leave_width + _width(_light, after, font_size), room_for_words)
 	var x := (rect.size.x - width - marker) * 0.5 + marker
 	var base := rect.get_center().y + (_heavy.get_ascent(font_size) - _heavy.get_descent(font_size)) * 0.5
@@ -294,7 +294,7 @@ func _draw_leave() -> void:
 		var c := Vector2(x - marker + 6.0, rect.get_center().y)
 		leave_button.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -6), c + Vector2(6, 0),
 				c + Vector2(0, 6), c + Vector2(-6, 0)]), colours.button)
-	leave_button.draw_string(_heavy, Vector2(x, base), "Leave", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, word)
+	leave_button.draw_string(_heavy, Vector2(x, base), Text.say("screens.shop.leave"), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, word)
 	if not after.is_empty():
 		leave_button.draw_string(_light, Vector2(x + leave_width, base), after, HORIZONTAL_ALIGNMENT_LEFT,
 				width - leave_width, font_size, rest)

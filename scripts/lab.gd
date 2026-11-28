@@ -33,9 +33,9 @@ extends Control
 ## - `--purse`, `--held`, `--select`, `--press`, `--point` and `--click`, as ShopKeys says.
 
 const WHERE := "lab"
-const HEADING := "The Laboratory"
-const STRIKE_HEADING := "Strike a card"
-const STRIKE_LEAD := "A card struck here leaves his deck for good."
+const HEADING := "screens.lab.heading"
+const STRIKE_HEADING := "screens.lab.strike.heading"
+const STRIKE_LEAD := "screens.lab.strike.lead"
 const LINE_SIZE := 12
 ## Under the row of the dawn's line and the rack.
 const RACK_GAP := 6.0
@@ -83,7 +83,7 @@ func _ready() -> void:
 	if own and _run != null:
 		_set_up_still()
 	_sheet.tone = "jekyll"
-	_sheet.set_place(HEADING)
+	_sheet.set_place(Text.say(HEADING))
 	_sheet.leave.connect(_leave)
 	SettingsCog.add_to(self, Palette.JEKYLL, Palette.JEKYLL, _sheet)
 	var place: Variant = RulesView.place(_run) if _run != null else null
@@ -133,7 +133,7 @@ func _build(place: Dictionary) -> void:
 	_strip.card_picked.connect(_on_struck)
 	y += ShopDeckStrip.HEIGHT + STRIP_GAP
 
-	var headings: Array = [{text = "Cards", at = Vector2(room.position.x, y), width = room.size.x}]
+	var headings: Array = [{text = Text.say("screens.lab.cards"), at = Vector2(room.position.x, y), width = room.size.x}]
 	y += ShopSheet.HEADING_HEIGHT
 	var count: int = place.cards.size()
 	var gap := (room.size.x - count * ShopWare.CARD_SLOT.x) / maxi(count, 1)
@@ -151,8 +151,8 @@ func _build(place: Dictionary) -> void:
 	var small := ShopWare.SMALL_SLOT
 	var service_x := room.end.x - small.x
 	var group := service_x - DIVIDER_ROOM - room.position.x
-	headings.append({text = "Instruments & salt", at = Vector2(room.position.x, y), width = group})
-	headings.append({text = "Service", at = Vector2(service_x, y), width = small.x})
+	headings.append({text = Text.say("screens.lab.instruments"), at = Vector2(room.position.x, y), width = group})
+	headings.append({text = Text.say("screens.lab.service"), at = Vector2(service_x, y), width = small.x})
 	_sheet.set_headings(headings)
 	y += ShopSheet.HEADING_HEIGHT
 	_sheet.set_dividers([[Vector2(service_x - DIVIDER_ROOM * 0.5, y - ShopSheet.HEADING_HEIGHT),
@@ -166,10 +166,10 @@ func _build(place: Dictionary) -> void:
 		ware.chosen.connect(_deal.bind(Rules.buy_instrument.bind(_run, int(instrument.index))))
 		_instruments.append(ware)
 	_salt = _ware(Vector2(room.position.x + (in_group - 1) * pitch, y))
-	_salt.show_salt("A dose of salt", "One more dose for the nights ahead.")
+	_salt.show_salt(Text.say("screens.lab.salt.name"), Text.say("screens.lab.salt.text"))
 	_salt.chosen.connect(_deal.bind(Rules.buy_salt.bind(_run)))
 	_service = _ware(Vector2(service_x, y))
-	_service.show_service("Strike a card", "Take a card out of his deck for good, for that card's price.")
+	_service.show_service(Text.say("screens.lab.service.name"), Text.say("screens.lab.service.text"))
 	_service.chosen.connect(_open_strike)
 
 	_writing.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -196,7 +196,7 @@ func _refresh() -> void:
 		return
 	var purse := int(place.sov)
 	_sheet.set_purse(purse, int(place.salt.doses))
-	_sheet.set_leave("Night %d: %s" % [int(place.night.no), place.night.title])
+	_sheet.set_leave(Text.say("screens.lab.leave", {no = int(place.night.no), title = place.night.title}))
 	_strip.show_run(_run)
 	for i in _cards.size():
 		_cards[i].set_offer(place.cards[i], purse)
@@ -213,7 +213,7 @@ func _refresh() -> void:
 func _set_service(strike: Array) -> void:
 	if strike.is_empty():
 		_service.set_price(0)
-		_service.set_state(ShopWare.State.NOT_ALLOWED, "No card is left in his deck.")
+		_service.set_state(ShopWare.State.NOT_ALLOWED, Text.say("screens.lab.service.none"))
 		return
 	var least := int(strike[0].price)
 	var open := false
@@ -247,7 +247,7 @@ func _show_held(held: Array) -> void:
 		var place := _ware(_held_place(i))
 		if i < held.size():
 			var instrument: Dictionary = held[i]
-			place.show_racked(instrument.key, instrument.name, "%s Enter or a click drops it." % instrument.text)
+			place.show_racked(instrument.key, instrument.name, Text.say("screens.lab.held.drop", {text = instrument.text}))
 			place.chosen.connect(_drop.bind(String(instrument.key)))
 		else:
 			place.show_racked("")
@@ -273,20 +273,20 @@ func _draw_writing() -> void:
 	_writing.draw_multiline_string(font, Vector2(_dawn_at.x, top + font.get_ascent(LINE_SIZE)), _dawn,
 			HORIZONTAL_ALIGNMENT_LEFT, width, LINE_SIZE, 2, faint)
 	var base := _held_at.y + ShopWare.RACK_SLOT.y * 0.5 + (font.get_ascent(LINE_SIZE) - font.get_descent(LINE_SIZE)) * 0.5
-	_writing.draw_string(font, Vector2(words_at, base), "Held: %d of %d" % [_held_keys.size(), _slots],
+	_writing.draw_string(font, Vector2(words_at, base), Text.say("screens.lab.held", {held = _held_keys.size(), slots = _slots}),
 			HORIZONTAL_ALIGNMENT_RIGHT, HELD_WORDS - 8.0, LINE_SIZE, faint)
 
 
 ## What the dawn brought, as the page's opening line.
 func _dawn_line(dawn: Dictionary) -> String:
-	var brought: Array[String] = []
+	var values := {no = int(dawn.no), brings = dawn.brings_name, unlocks = dawn.unlocks_name}
+	if dawn.brings_name != "" and dawn.unlocks_name != "":
+		return Text.say("screens.lab.dawn.both", values)
 	if dawn.brings_name != "":
-		brought.append("two of his %s" % dawn.brings_name)
+		return Text.say("screens.lab.dawn.brings", values)
 	if dawn.unlocks_name != "":
-		brought.append("%s to buy" % dawn.unlocks_name)
-	if brought.is_empty():
-		return "Dawn %d brought nothing new." % int(dawn.no)
-	return "Dawn %d brought %s." % [int(dawn.no), ", and ".join(brought)]
+		return Text.say("screens.lab.dawn.unlocks", values)
+	return Text.say("screens.lab.dawn.nothing", values)
 
 
 # ---------- the keys ----------
@@ -385,7 +385,7 @@ func _open_strike() -> void:
 		face.ok = bool(offer.get("ok", false))
 		face.why = String(offer.get("why", ""))
 		cards.append(face)
-	_strip.open_picker(cards, STRIKE_HEADING, STRIKE_LEAD)
+	_strip.open_picker(cards, Text.say(STRIKE_HEADING), Text.say(STRIKE_LEAD))
 
 
 func _on_struck(card: Dictionary) -> void:

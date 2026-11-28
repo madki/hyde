@@ -6,7 +6,10 @@ uid="uid://de1qw2ff61g5d"
 
 [deps]
 
+files=["res://text/screens.en.translation"]
+
 source_file="res://text/screens.csv"
+dest_files=["res://text/screens.en.translation"]
 
 [params]
 

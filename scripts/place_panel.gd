@@ -201,7 +201,7 @@ func set_rows(rows: Array, keep_selection: bool = true) -> void:
 			text = String(given.get("text", "")),
 			price = int(given.get("price", -1)),
 			enabled = bool(given.get("enabled", true)),
-			sold = ("sold" if sold else "") if sold is bool else String(sold),
+			sold = (Text.say("screens.panel.sold") if sold else "") if sold is bool else String(sold),
 			why = String(given.get("why", "")),
 			detail = String(given.get("detail", "")),
 			section = given.has("section"),
@@ -417,7 +417,7 @@ func _price_text(row: Dictionary) -> String:
 	if not row.sold.is_empty():
 		return row.sold
 	if row.price == 0:
-		return "free"
+		return Text.say("screens.panel.free")
 	return str(row.price) if row.price > 0 else ""
 
 
@@ -428,7 +428,7 @@ func _purse_width() -> float:
 	if _salt >= 0:
 		if width > 0.0:
 			width += 18.0
-		width += 16.0 + _text_width(str(_salt), _row_size) + 5.0 + _text_width("salt", NOTE_SIZE)
+		width += 16.0 + _text_width(str(_salt), _row_size) + 5.0 + _text_width(Text.say("screens.panel.salt"), NOTE_SIZE)
 	return width
 
 
@@ -607,7 +607,7 @@ func _draw_purse(at: Vector2) -> void:
 		draw_string(_font, Vector2(x, at.y), str(_salt), HORIZONTAL_ALIGNMENT_LEFT, -1,
 				_row_size, Palette.SALT)
 		x += _text_width(str(_salt), _row_size) + 5.0
-		draw_string(_font, Vector2(x, at.y), "salt", HORIZONTAL_ALIGNMENT_LEFT, -1,
+		draw_string(_font, Vector2(x, at.y), Text.say("screens.panel.salt"), HORIZONTAL_ALIGNMENT_LEFT, -1,
 				NOTE_SIZE, Palette.CHALK_2)
 
 

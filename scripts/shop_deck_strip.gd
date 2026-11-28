@@ -147,8 +147,9 @@ func open() -> void:
 ## own when left empty): the data of a card's face, and any of `ok` (false for a card that
 ## cannot be chosen: it is dimmed), `why` (the reason, shown while it is pointed at) and
 ## `price` (written on the card's foot). `heading` and `lead` say what the choice is for.
-func open_picker(cards: Array = [], heading: String = "Choose a card", lead: String = "") -> void:
-	_open_view(cards if not cards.is_empty() else _cards, true, heading, lead)
+func open_picker(cards: Array = [], heading: String = "", lead: String = "") -> void:
+	_open_view(cards if not cards.is_empty() else _cards, true,
+			heading if heading != "" else Text.say("screens.deck.choose"), lead)
 
 
 ## Closes the deck if it is open.
@@ -176,10 +177,10 @@ func _on_view_closed() -> void:
 
 func _deck_heading() -> String:
 	var n := deck_count()
-	var words := "Deck, %d card%s" % [n, "" if n == 1 else "s"]
-	if n > 0:
-		words += "  ·  Paper %d : %d Ink" % [_paper, _ink]
-	return words
+	var values := {n = n, paper = _paper, ink = _ink}
+	if n == 0:
+		return Text.say("screens.deck.heading.empty", values)
+	return Text.say("screens.deck.heading.one" if n == 1 else "screens.deck.heading.many", values)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -210,7 +211,8 @@ func _on_hover(over: bool) -> void:
 
 
 func _set_tooltip() -> void:
-	tooltip_text = "See the deck" + (" (%s)" % OS.get_keycode_string(hot_key) if hot_key != KEY_NONE else "")
+	tooltip_text = (Text.say("screens.deck.tooltip.key", {key = OS.get_keycode_string(hot_key)})
+			if hot_key != KEY_NONE else Text.say("screens.deck.tooltip"))
 
 
 func _lit() -> bool:
@@ -258,12 +260,12 @@ func _draw() -> void:
 			draw_dashed_line(corners[i], corners[(i + 1) % 4], Palette.CHALK_3, 1.0, 3.0)
 	var base := rise.y + HEIGHT * 0.5 + TEXT_SIZE * 0.36
 	var x := PAD + pile_width + 9.0
-	x = _write(x, base, "Deck", _heavy, Palette.CHALK)
-	x = _write(x, base, " · %d card%s" % [n, "" if n == 1 else "s"], _light,
+	x = _write(x, base, Text.say("screens.deck.strip"), _heavy, Palette.CHALK)
+	x = _write(x, base, " " + Text.say("screens.deck.strip.one" if n == 1 else "screens.deck.strip.many", {n = n}), _light,
 			Palette.CHALK if lit else Palette.CHALK_2)
 	# The gauge, at the strip's right end: "Paper n", the ticks, "n Ink".
-	var paper_words := "Paper %d" % _paper
-	var ink_words := "%d Ink" % _ink
+	var paper_words := Text.say("screens.deck.paper", {n = _paper})
+	var ink_words := Text.say("screens.deck.ink", {n = _ink})
 	var paper_width := _width(paper_words, _heavy)
 	var ink_width := _width(ink_words, _heavy)
 	var between := 8.0

@@ -20,8 +20,8 @@ const PLACE_SCENES := {
 }
 ## The line the passage to a place shows, in that place's light.
 const PLACE_LINES := {
-	"lab": "Dawn. Jekyll held the table: the laboratory.",
-	"alley": "Dawn. Hyde held the table: the back alley.",
+	"lab": "screens.passage.lab",
+	"alley": "screens.passage.alley",
 }
 ## The command-line arguments that drive a screen for a still or a check (Shot, ArenaBench):
 ## with any of them a change of screen is a plain cut, at once.
@@ -169,7 +169,7 @@ func go_to_place() -> bool:
 	if run == null or not PLACE_SCENES.has(run.phase):
 		return false
 	var light: Color = Palette.JEKYLL if run.phase == "lab" else Palette.HYDE
-	_change_to(PLACE_SCENES[run.phase], PLACE_LINES[run.phase], light)
+	_change_to(PLACE_SCENES[run.phase], Text.say(PLACE_LINES[run.phase]), light)
 	return true
 
 
