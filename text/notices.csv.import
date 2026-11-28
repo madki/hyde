@@ -6,7 +6,10 @@ uid="uid://c3ywsnx773bpu"
 
 [deps]
 
+files=["res://text/notices.en.translation"]
+
 source_file="res://text/notices.csv"
+dest_files=["res://text/notices.en.translation"]
 
 [params]
 

@@ -27,7 +27,7 @@ static func add(t: ArenaTable, e: Dictionary, first: Dictionary = {}) -> void:
 			_rescued(t, e, first)
 		_:
 			# The pool ran out and the round is still short: the run ends there.
-			t.add_caption("He could not cover it.")
+			t.add_caption(Text.say("notices.not_covered"))
 			_ending(t, e)
 			return
 	line(t, e)
@@ -36,7 +36,7 @@ static func add(t: ArenaTable, e: Dictionary, first: Dictionary = {}) -> void:
 	elif e.offers_card:
 		_reward(t)
 	elif e.how == "won" and not t.after.night.scene and (e.stance == "hyde" or e.broke_out):
-		t.add_caption("He takes no card.")
+		t.add_caption(Text.say("notices.no_card"))
 
 
 ## The pay: how long a sovereign takes to reach the purse, and the most semitones the coins
@@ -164,7 +164,7 @@ static func _ending(t: ArenaTable, e: Dictionary) -> void:
 		if SceneFlow.show_ending(ending):
 			return
 		# No ending screen yet: the table names the ending and waits.
-		t.stage.show_caption("%s.  The run is over: press a key for a new one." % Text.say(ENDINGS[id]))
+		t.stage.show_caption(Text.say("notices.run_over", {"ending": Text.say(ENDINGS[id])}))
 		t.waiting_press = true
 		await t.pressed
 		t.waiting_press = false
@@ -206,9 +206,10 @@ static func gather(t: ArenaTable) -> void:
 ## The line is checked: `e` is the `round_end` event, with the line as it then stands.
 static func line(t: ArenaTable, e: Dictionary) -> void:
 	t.beats.add(func() -> void:
-		var words := "His Roots outnumber yours."
+		var words := Text.say("notices.line.over")
 		if not e.over:
-			words = "The line holds%s: %d against %d." % [", even" if e.ink == e.paper else "", e.paper, e.ink]
+			words = Text.say("notices.line.holds_even" if e.ink == e.paper else "notices.line.holds",
+					{"paper": e.paper, "ink": e.ink})
 		t.stage.show_caption(words)
 		t.beats.sound("line_floods" if e.over else "line_holds")
 		var centre: Vector2 = t.symbols.get_global_transform().affine_inverse() * t.stage.slot(0, 1)
@@ -222,7 +223,7 @@ static func _pay(t: ArenaTable, e: Dictionary) -> void:
 	var unused: int = e.plays_left
 	var for_round: int = int(e.pay) - unused * dials.unused_play_pay
 	t.beats.add_call(func() -> void:
-		t.stage.show_caption("Round won.", WON_SIZE)
+		t.stage.show_caption(Text.say("notices.won"), WON_SIZE)
 		t.beats.sound("round_won"))
 	for i in for_round:
 		t.beats.add(func() -> void:
@@ -257,7 +258,7 @@ static func _reward(t: ArenaTable) -> void:
 			card.modulate.a = 0.0
 			nodes.append(card)
 			t.beats.tween().tween_property(card, "modulate:a", 1.0, ArenaPace.TRAVEL * 0.5)
-		t.stage.show_caption("Take a card for the deck, or none.")
+		t.stage.show_caption(Text.say("notices.reward"))
 		var lays := t.beats.tween()
 		for i in nodes.size():
 			lays.tween_callback(t.beats.sound.bind("lay", Sfx.vary() * 1.1, 0.7))

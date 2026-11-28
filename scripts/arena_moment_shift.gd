@@ -75,8 +75,8 @@ static func store(t: ArenaTable, n: int) -> void:
 		return
 	var pay := n * t.run.dials.restraint_pay
 	t.beats.add_call(func() -> void:
-		t.stage.show_caption("%s restraint stored: +%d mult on his first hand."
-				% [ArenaCaptions.NUMBERS[mini(n, ArenaCaptions.NUMBERS.size() - 1)].capitalize(), pay]))
+		t.stage.show_caption(Text.say("notices.store",
+				{"n": Text.number(mini(n, 8)).capitalize(), "mult": pay})))
 	for i in n:
 		t.beats.add(func() -> void:
 			t.mark("restraint/meter", n - i - 1)
@@ -119,7 +119,7 @@ static func page(t: ArenaTable, to_hyde: bool) -> void:
 				ArenaShake.hit(HIT)
 				t.follow(_border(t).flare(Palette.HYDE))
 			t.follow(t.hand.turn_to(t.entry, true, TURN_GAP if staged(t) else 0.0))
-			name_across(t, "Hyde", true)
+			name_across(t, Text.say("notices.name.hyde"), true)
 			await t.beats.wait(NAME_TIME + NAME_FADE_WAIT))
 		return
 	t.beats.add(func() -> void:
@@ -133,7 +133,7 @@ static func page(t: ArenaTable, to_hyde: bool) -> void:
 		t.shown.set_value("stance", "jekyll")
 		t.numbers.is_jekyll = true
 		t.follow(t.hand.turn_to(t.entry, false, TURN_GAP if staged(t) else 0.0))
-		name_across(t, "Jekyll", false)
+		name_across(t, Text.say("notices.name.jekyll"), false)
 		await t.beats.wait(NAME_TIME + NAME_FADE_WAIT))
 
 
@@ -269,7 +269,7 @@ static func stained(t: ArenaTable, e: Dictionary) -> void:
 
 ## Whoever arrived brings his Roots to the hand, from the pile each was found in.
 static func brought(t: ArenaTable, e: Dictionary) -> void:
-	var man := "Hyde" if e.who == "hyde" else "Jekyll"
+	var man := Text.say("notices.name." + ("hyde" if e.who == "hyde" else "jekyll"))
 	var by_pile := {}
 	for c: Dictionary in e.cards:
 		var pile := "discards" if c.from == "discard" else "draw"

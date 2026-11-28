@@ -46,19 +46,19 @@ static func _steps_in(t: ArenaTable, e: Dictionary, state: Dictionary) -> void:
 	# What the round end's notice sums up: the gap he covers and the Roots he takes.
 	t.set_meta(SUMMARY, {"short": gap, "before": [], "after": []})
 	t.beats.add(func() -> void:
-		t.stage.show_caption("%s short." % ArenaMomentRound.thousands(gap))
+		t.stage.show_caption(Text.say("notices.rescue.short", {"short": ArenaMomentRound.thousands(gap)}))
 		t.beats.sound("low_note")
 		await t.beats.wait(ArenaPace.HOLD)
 		await t.stage.clear_caption())
 	t.beats.add(func() -> void:
-		t.stage.show_caption("He covers the rest.")
+		t.stage.show_caption(Text.say("notices.rescue.covers"))
 		t.beats.sound("rescue")
 		t.hand.lift(true)
 		for id: int in t.hand.ids():
 			var card := t.hand.card_of(id)
 			card.dimmed = card.ink or not RulesConfig.ROOT.has(card.key)
 		t.numbers.is_jekyll = false
-		await t.follow(t.numbers.name_hand("The last play", state.last, 1)).finished
+		await t.follow(t.numbers.name_hand(Text.say("notices.rescue.last_play"), state.last, 1)).finished
 		await t.stage.clear_caption())
 
 

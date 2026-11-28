@@ -48,8 +48,8 @@ var _warning := Label.new()
 var _numbers: ArenaNumbers
 ## What the rules say: Pass is offered; why PLAY and DISCARD cannot be pressed ("" if they can).
 var _passing := false
-var _play_why := "Not now."
-var _discard_why := "Not now."
+var _play_why := Text.say("notices.not_now")
+var _discard_why := Text.say("notices.not_now")
 ## The chosen play would make him break out.
 var _breaks := false
 ## False while a move is played back.
@@ -78,9 +78,9 @@ func _init() -> void:
 		button.draw.connect(_draw_dashes.bind(button))
 		button.gui_input.connect(_refuse_if_off.bind(button))
 		add_child(button)
-	_play.text = "PLAY"
-	_discard.text = "DISCARD"
-	_warning.text = "he breaks out"
+	_play.text = Text.say("notices.controls.play")
+	_discard.text = Text.say("notices.controls.discard")
+	_warning.text = Text.say("notices.controls.breaks")
 	_warning.visible = false
 	_warning.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -119,27 +119,27 @@ func show_table(table: Dictionary, chosen: int) -> void:
 	var play: Variant = table.play
 	_breaks = false
 	_passing = playing and table.can_pass.ok
-	_play.text = "PASS" if _passing else "PLAY"
+	_play.text = Text.say("notices.controls.pass" if _passing else "notices.controls.play")
 	_play_why = ""
 	if _passing:
-		_play.tooltip_text = "Nothing can be played and no discard is left: the play is passed."
+		_play.tooltip_text = Text.say("notices.controls.pass_tip")
 	else:
 		if not playing:
-			_play_why = "Not now."
+			_play_why = Text.say("notices.not_now")
 		elif table.plays <= 0:
-			_play_why = "No plays left."
+			_play_why = Text.say("notices.controls.no_plays")
 		elif play == null:
-			_play_why = "Choose cards for a hand."
+			_play_why = Text.say("notices.controls.choose_hand")
 		elif not play.ok:
 			_play_why = play.reason
 		_play.tooltip_text = _play_why
 	_discard_why = ""
 	if not playing:
-		_discard_why = "Not now."
+		_discard_why = Text.say("notices.not_now")
 	elif table.discards <= 0:
-		_discard_why = "No discards left."
+		_discard_why = Text.say("notices.controls.no_discards")
 	elif chosen < 1:
-		_discard_why = "Choose cards to discard."
+		_discard_why = Text.say("notices.controls.choose_discard")
 	_discard.tooltip_text = _discard_why
 	_apply()
 

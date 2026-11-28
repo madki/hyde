@@ -34,7 +34,7 @@ static func add(t: ArenaTable, result: Dictionary) -> void:
 			"shift":
 				# Night 4's scene: the drink's shift without the flask.
 				ArenaMomentShift.cue_to_hyde(t, ArenaPace.CAPTION_MIN + int(e.ev.stored) * ArenaMomentShift.STORE_STEP)
-				t.beats.add_call(func() -> void: t.stage.show_caption("The window. He comes unasked."))
+				t.beats.add_call(func() -> void: t.stage.show_caption(Text.say("notices.window")))
 				t.beats.add_call(func() -> void: (t.arena.get_node("Twist") as ArenaTwist).pulse())
 				t.beats.add_wait(ArenaPace.CAPTION_MIN)
 				ArenaStory.add(t, ["window"])
@@ -127,15 +127,16 @@ static func _begin(t: ArenaTable, deck: int, before: Dictionary) -> void:
 		t.shown.set_value("draw_count", deck)
 		t.shown.set_value("discard_count", 0))
 	var words := {
-		"head": "Night %d — %s" % [night.no, "The Scene" if night.scene else "Round %d" % night.round],
-		"target": "Target %s" % thousands(table.target),
+		"head": Text.say("notices.heading.scene" if night.scene else "notices.heading.round",
+				{"night": night.no, "round": night.round}),
+		"target": Text.say("notices.heading.target", {"target": thousands(table.target)}),
 	}
 	if night.scene:
-		words.twist = "Scene: %s" % night.twist_text
+		words.twist = Text.say("notices.heading.scene_twist", {"twist": night.twist_text})
 		words.large = true
 	elif night.round == 1:
 		words.title = night.title
-		words.twist = "Its scene: %s" % night.twist_text
+		words.twist = Text.say("notices.heading.twist", {"twist": night.twist_text})
 	if int(night.round) == 1:
 		ArenaStory.night_begins(t, int(night.no))
 	t.beats.add(func() -> void:

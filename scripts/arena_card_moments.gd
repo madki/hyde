@@ -115,7 +115,7 @@ func _lay_joining(cards: Array, caption: String, from: Vector2, nodes: Array) ->
 	beats.add_wait(ArenaPace.HOLD)
 
 
-## 6.2. `man` ("Jekyll" or "Hyde") brings `cards`, found in `pile` ("draw" or "discards").
+## 6.2. `man` (his name, Jekyll's or Hyde's) brings `cards`, found in `pile` ("draw" or "discards").
 ## `to_hand` is the hand's own move, awaited with the card nodes: it takes them into the hand
 ## and closes the fan. With no cards, only the caption is shown.
 func bring_to_hand(man: String, cards: Array, pile: String, to_hand: Callable,
@@ -129,16 +129,17 @@ func bring_to_hand(man: String, cards: Array, pile: String, to_hand: Callable,
 			brought.emit(cards))
 		return
 	var nodes: Array = []
+	var hyde := man == Text.say("notices.name.hyde")
 	beats.add(func() -> void:
 		for data: Dictionary in cards:
 			nodes.append(piles.take(pile, data))
 		stage.show_caption(caption)
 		# Hyde's cards come out lower and thicker than Jekyll's.
-		beats.sound("draw_%d" % randi_range(1, 3), Sfx.vary() * (0.8 if man == "Hyde" else 1.0), 0.6)
+		beats.sound("draw_%d" % randi_range(1, 3), Sfx.vary() * (0.8 if hyde else 1.0), 0.6)
 		await stage.lay(travel, nodes))
 	beats.add_wait(ArenaPace.HOLD)
 	beats.add(func() -> void:
-		beats.sound("draw_%d" % randi_range(1, 3), Sfx.vary() * (0.8 if man == "Hyde" else 1.0), 0.6)
+		beats.sound("draw_%d" % randi_range(1, 3), Sfx.vary() * (0.8 if hyde else 1.0), 0.6)
 		await to_hand.call(nodes))
 	beats.add(func() -> void:
 		await stage.clear_caption()
