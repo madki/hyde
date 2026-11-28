@@ -168,7 +168,7 @@ func turn(step: int) -> void:
 ## Prints every page's words with how many they are: for a check of the pages' length.
 func print_pages() -> void:
 	for number in range(1, HelpPages.count() + 1):
-		print("Page %d: %s (%d words)" % [number, HelpPages.PAGES[number - 1].title,
+		print("Page %d: %s (%d words)" % [number, HelpPages.title(number),
 				HelpPages.word_count(number, _dials)])
 		for paragraph in HelpPages.words(number, _dials):
 			print("  ", paragraph)
@@ -303,7 +303,7 @@ func _draw_sheet() -> void:
 	# The words.
 	var width := fold - SIDE * 2.0
 	var y := TOP
-	_sheet.draw_string(_heavy, Vector2(SIDE, y + _heavy.get_ascent(TITLE_SIZE)), HelpPages.PAGES[_page - 1].title,
+	_sheet.draw_string(_heavy, Vector2(SIDE, y + _heavy.get_ascent(TITLE_SIZE)), HelpPages.title(_page),
 			HORIZONTAL_ALIGNMENT_LEFT, width, TITLE_SIZE, tone.light)
 	y += TITLE_SIZE + 16.0
 	_sheet.draw_line(Vector2(SIDE, y), Vector2(SIDE + width, y), Color(tone.light, 0.35), 1.0)
@@ -314,9 +314,9 @@ func _draw_sheet() -> void:
 		y += _light.get_multiline_string_size(paragraph, HORIZONTAL_ALIGNMENT_LEFT, width, WORD_SIZE).y + PARAGRAPH_GAP
 	# The foot: which page this is, and how to go on.
 	var foot := SHEET.y - 24.0
-	_sheet.draw_string(_light, Vector2(SIDE, foot), "Page %d of %d" % [_page, HelpPages.count()],
+	_sheet.draw_string(_light, Vector2(SIDE, foot), Text.say("help.foot.page", {"page": _page, "pages": HelpPages.count()}),
 			HORIZONTAL_ALIGNMENT_LEFT, width, NOTE_SIZE, Palette.CHALK_2)
-	_sheet.draw_string(_light, Vector2(fold + SIDE, foot), "The arrow keys turn the page. Esc closes.",
+	_sheet.draw_string(_light, Vector2(fold + SIDE, foot), Text.say("help.foot.keys"),
 			HORIZONTAL_ALIGNMENT_RIGHT, width, NOTE_SIZE, Palette.CHALK_3)
 	for side: int in [-1, 1]:
 		if (side < 0 and _page == 1) or (side > 0 and _page == HelpPages.count()):
@@ -443,11 +443,13 @@ func _build_round() -> void:
 	var y := PIC.position.y + 222.0
 	var column := Vector2(PIC.position.x, 0.0)
 	_say(hand.name, column + Vector2(0.0, y), 24, _light_colour(), true, HORIZONTAL_ALIGNMENT_CENTER, PIC.size.x)
-	_say("%s = %d chips" % [sum, chips], column + Vector2(0.0, y + 44.0), WORD_SIZE, Palette.CHALK, false,
+	_say(Text.say("help.picture.round.sum", {"sum": sum, "chips": chips}), column + Vector2(0.0, y + 44.0), WORD_SIZE, Palette.CHALK, false,
 			HORIZONTAL_ALIGNMENT_CENTER, PIC.size.x)
-	_say("%d chips × %d mult = %s" % [chips, hand.mult, ArenaMomentRound.thousands(chips * int(hand.mult))],
+	_say(Text.say("help.picture.round.score", {"chips": chips, "mult": hand.mult,
+			"score": ArenaMomentRound.thousands(chips * int(hand.mult))}),
 			column + Vector2(0.0, y + 76.0), WORD_SIZE, Palette.CHALK, true, HORIZONTAL_ALIGNMENT_CENTER, PIC.size.x)
-	_say("The first round's target is %s." % ArenaMomentRound.thousands(int(RulesConfig.targets(_dials, 0)[0])),
+	_say(Text.say("help.picture.round.target",
+			{"target": ArenaMomentRound.thousands(int(RulesConfig.targets(_dials, 0)[0]))}),
 			column + Vector2(0.0, y + 124.0), NOTE_SIZE, Palette.CHALK_2, false, HORIZONTAL_ALIGNMENT_CENTER, PIC.size.x)
 
 
@@ -458,7 +460,8 @@ func _build_men() -> void:
 	var left := PIC.position.x + 84.0
 	var right := PIC.end.x - 84.0
 	var top := PIC.position.y + 30.0
-	var men := [["Jekyll", "Paper Roots", left, false], ["Hyde", "Ink Roots", right, true]]
+	var men := [[Text.say("help.picture.men.jekyll"), Text.say("help.picture.men.jekyll_roots"), left, false],
+			[Text.say("help.picture.men.hyde"), Text.say("help.picture.men.hyde_roots"), right, true]]
 	for man: Array in men:
 		var x: float = man[2]
 		_card(HelpPages.root(sym, man[3], _dials), Vector2(x, top + 70.0))
@@ -467,10 +470,10 @@ func _build_men() -> void:
 	# Between them, who the table goes to: the draught one way, salt the other.
 	var from := left + 66.0
 	var to := right - 66.0
-	_say("the draught", Vector2(from, top + 22.0), NOTE_SIZE, Palette.HYDE, false, HORIZONTAL_ALIGNMENT_CENTER, to - from)
+	_say(Text.say("help.picture.men.draught"), Vector2(from, top + 22.0), NOTE_SIZE, Palette.HYDE, false, HORIZONTAL_ALIGNMENT_CENTER, to - from)
 	_arrow(Vector2(from + 6.0, top + 54.0), Vector2(to - 6.0, top + 54.0), Palette.HYDE)
 	_arrow(Vector2(to - 6.0, top + 92.0), Vector2(from + 6.0, top + 92.0), Palette.SALT)
-	_say("salt", Vector2(from, top + 100.0), NOTE_SIZE, Palette.SALT, false, HORIZONTAL_ALIGNMENT_CENTER, to - from)
+	_say(Text.say("help.picture.men.salt"), Vector2(from, top + 100.0), NOTE_SIZE, Palette.SALT, false, HORIZONTAL_ALIGNMENT_CENTER, to - from)
 	# The restraint, as the table shows it.
 	var zoom := 1.4
 	var zone := ArenaLayout.restraint(TABLE_PAGE)
@@ -493,7 +496,7 @@ func _build_hands() -> void:
 	var x := PIC.position.x
 	# Jekyll's column begins far enough right that the widest row label keeps clear of it, lit or
 	# not; the two columns share what is left of the picture's width.
-	var label_w := _light.get_string_size("Roots in the play", HORIZONTAL_ALIGNMENT_LEFT, -1.0, NOTE_SIZE).x
+	var label_w := _light.get_string_size(Text.say("help.picture.hands.roots"), HORIZONTAL_ALIGNMENT_LEFT, -1.0, NOTE_SIZE).x
 	for row: Dictionary in RulesConfig.ROWS:
 		label_w = maxf(label_w, _light.get_string_size(row.label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, NOTE_SIZE).x)
 	var lit_pad := 8.0
@@ -511,9 +514,9 @@ func _build_hands() -> void:
 	var pitch := 64.0
 	_rects.append({"rect": Rect2(columns[_stance()] - lit_pad, top - 6.0, column_w, 32.0 + pitch * RulesConfig.ROWS.size()),
 			"colour": Color(_light_colour(), 0.09)})
-	_say("Roots in the play", Vector2(x, top + 2.0), NOTE_SIZE, Palette.CHALK_2)
-	_say("Jekyll", Vector2(columns.jekyll, top), 18, Palette.JEKYLL, true)
-	_say("Hyde", Vector2(columns.hyde, top), 18, Palette.HYDE, true)
+	_say(Text.say("help.picture.hands.roots"), Vector2(x, top + 2.0), NOTE_SIZE, Palette.CHALK_2)
+	_say(Text.say("help.picture.hands.jekyll"), Vector2(columns.jekyll, top), 18, Palette.JEKYLL, true)
+	_say(Text.say("help.picture.hands.hyde"), Vector2(columns.hyde, top), 18, Palette.HYDE, true)
 	var y := top + 32.0
 	for row: Dictionary in RulesConfig.ROWS:
 		_rects.append({"rect": Rect2(x, y - 4.0, PIC.size.x, 1.0), "colour": Color(Palette.RULE, 0.8)})
@@ -535,17 +538,17 @@ func _build_hands() -> void:
 		var numbers_y := name_top + most * line_step + 3.0
 		for stance: String in columns:
 			if String(row[stance]) == "":
-				_say("none", Vector2(columns[stance], name_top), NOTE_SIZE, Palette.CHALK_3)
+				_say(Text.say("help.picture.hands.none"), Vector2(columns[stance], name_top), NOTE_SIZE, Palette.CHALK_3)
 				continue
 			var hand: Dictionary = RulesConfig.HANDS[stance][row[stance]]
 			var shown: PackedStringArray = lines[stance]
 			for i in shown.size():
 				_say(shown[i], Vector2(columns[stance], name_top + (most - shown.size() + i) * line_step), name_size,
 						Palette.JEKYLL if stance == "jekyll" else Palette.HYDE, true)
-			_say("%d × %d" % [hand.chips, hand.mult], Vector2(columns[stance], numbers_y), NOTE_SIZE,
+			_say(Text.say("help.picture.hands.numbers", {"chips": hand.chips, "mult": hand.mult}), Vector2(columns[stance], numbers_y), NOTE_SIZE,
 					Palette.CHALK)
 		y += pitch
-	_say("Each hand gives chips × mult.", Vector2(x, y + 2.0), NOTE_SIZE, Palette.CHALK_2)
+	_say(Text.say("help.picture.hands.foot"), Vector2(x, y + 2.0), NOTE_SIZE, Palette.CHALK_2)
 
 
 # `text` broken into lines no wider than `width` in the heavy font at `px`, at its spaces.
@@ -579,8 +582,9 @@ func _build_gauges() -> void:
 	# The pips lie between the symbol's sketch and the bar before Temper.
 	var craving := Vector2(temper.x - 37.0 * zoom, temper.y)
 	var gauge_top := at.y + grow.y * zoom - 2.0
-	var names := [["Habit", habit.x, 44.0, ArenaSymbols.HABIT], ["Craving", craving.x, 78.0, ArenaSymbols.INK],
-			["Temper", temper.x, 44.0, ArenaSymbols.TEMPER]]
+	var names := [[Text.say("help.picture.gauges.habit"), habit.x, 44.0, ArenaSymbols.HABIT],
+			[Text.say("help.picture.gauges.craving"), craving.x, 78.0, ArenaSymbols.INK],
+			[Text.say("help.picture.gauges.temper"), temper.x, 44.0, ArenaSymbols.TEMPER]]
 	for count: Array in names:
 		var x: float = count[1]
 		var label_top: float = gauge_top - float(count[2])
@@ -591,7 +595,7 @@ func _build_gauges() -> void:
 	for i in RulesConfig.ROOTS.size():
 		var middle := at.y + (grow.y + ArenaSymbols.GAUGE_H * 0.5 + i * ArenaSymbols.GAUGE_STEP) * zoom
 		_say(RulesConfig.ROOT[RulesConfig.ROOTS[i]].label, Vector2(names_x, middle - 12.0), 18, Palette.CHALK, true)
-	_say("One gauge for each symbol, for the Roots of that symbol. What a count pays, it pays for each of its marks.",
+	_say(Text.say("help.picture.gauges.foot"),
 			Vector2(PIC.position.x, at.y + (zone.size.y + grow.y * 2.0) * zoom + 22.0), NOTE_SIZE, Palette.CHALK_2,
 			false, HORIZONTAL_ALIGNMENT_LEFT, PIC.size.x)
 
@@ -607,8 +611,8 @@ func _build_line() -> void:
 			paper += 1
 	var ink := RulesConfig.FIRST_ARRIVAL.size()
 	var lines := [
-		["Paper ahead: the line holds.", paper, ink, Palette.CHALK],
-		["Ink ahead when a round ends: the run is lost.", paper - SAMPLE_BEHIND.x, ink + SAMPLE_BEHIND.y, Palette.HYDE],
+		[Text.say("help.picture.line.holds"), paper, ink, Palette.CHALK],
+		[Text.say("help.picture.line.lost"), paper - SAMPLE_BEHIND.x, ink + SAMPLE_BEHIND.y, Palette.HYDE],
 	]
 	var y := PIC.position.y + 8.0
 	for line: Array in lines:
@@ -617,7 +621,7 @@ func _build_line() -> void:
 		y += 28.0 + (zone.size.y + grow.y * 2.0) * zoom + 28.0
 	# The night's road, as the table's heading has it.
 	y += 16.0
-	_say("A night: rounds 1 and 2, the scene, and dawn in the place of the man at the table.",
+	_say(Text.say("help.picture.line.night"),
 			Vector2(PIC.position.x, y), NOTE_SIZE, Palette.CHALK, false, HORIZONTAL_ALIGNMENT_LEFT, PIC.size.x)
 	var road_zoom := 1.6
 	var road_grow := Vector2(10.0, 8.0)
