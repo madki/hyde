@@ -114,11 +114,11 @@ static func _breed(t: ArenaTable, e: Dictionary) -> void:
 		t.shown.set_value("symbols/%s/habit" % sym, e.habit)
 		t.beats.sound("rollover")
 		await t.play(t.symbols.rollover.bind(sym, e.habit)))
-	grown(t, sym, "habit", ArenaCaptions.grows("rollover", RulesConfig.ROOT[sym].label))
+	grown(t, sym, "habit", ArenaCaptions.grows("rollover", RulesConfig.root_label(sym)))
 	var copy := t.card_data(e.id)
 	ArenaMomentShift.hyde_joins(t)
 	t.moments.join_deck([copy], ArenaCaptions.joins("rollover", [copy.name]), t.symbols.sketch_place(sym), true,
-			ArenaMomentShift.joins_notice.bind(t, "rollover", 1, RulesConfig.ROOT[sym].label))
+			ArenaMomentShift.joins_notice.bind(t, "rollover", 1, RulesConfig.root_label(sym)))
 	t.beats.add(func() -> void:
 		t.shown.add("line/ink", 1)
 		t.line_sound(true)
@@ -133,19 +133,19 @@ static func _turn(t: ArenaTable, e: Dictionary, order: Array) -> void:
 		t.shown.set_value("symbols/%s/temper" % sym, e.temper)
 		t.beats.sound("temper")
 		await t.play(t.symbols.turn.bind(sym, e.temper)))
-	grown(t, sym, "temper", ArenaCaptions.grows("turn", RulesConfig.ROOT[sym].label))
+	grown(t, sym, "temper", ArenaCaptions.grows("turn", RulesConfig.root_label(sym)))
 	var card := t.hand.card_of(e.id)
 	var after := t.card_data(e.id)
 	var before := after.duplicate()
 	before.ink = true
-	before.name = RulesConfig.ROOT[sym].ink
+	before.name = RulesConfig.root_ink(sym)
 	if card:
 		before.chips = card.chips
 	var slot := t.stage.slot(maxi(order.find(e.id), 0), maxi(order.size(), 1))
 	var said := func() -> Dictionary:
 		return ArenaCaptions.changes_notice("turn", before.name, after.name,
 				int(t.shown.value("line/paper", 0)), int(t.shown.value("line/ink", 0)),
-				RulesConfig.ROOT[sym].label, int(e.gain), int(e.temper))
+				RulesConfig.root_label(sym), int(e.gain), int(e.temper))
 	t.moments.change_side(before, after, "hand", ArenaCaptions.changes("turn", before.name, after.name),
 			card, slot, 0.0, Callable(), said)
 	t.beats.add(func() -> void:

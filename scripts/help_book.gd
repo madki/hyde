@@ -442,7 +442,7 @@ func _build_round() -> void:
 		sum += " + %d" % cards[i].chips
 	var y := PIC.position.y + 222.0
 	var column := Vector2(PIC.position.x, 0.0)
-	_say(hand.name, column + Vector2(0.0, y), 24, _light_colour(), true, HORIZONTAL_ALIGNMENT_CENTER, PIC.size.x)
+	_say(RulesConfig.hand_name(key), column + Vector2(0.0, y), 24, _light_colour(), true, HORIZONTAL_ALIGNMENT_CENTER, PIC.size.x)
 	_say(Text.say("help.picture.round.sum", {"sum": sum, "chips": chips}), column + Vector2(0.0, y + 44.0), WORD_SIZE, Palette.CHALK, false,
 			HORIZONTAL_ALIGNMENT_CENTER, PIC.size.x)
 	_say(Text.say("help.picture.round.score", {"chips": chips, "mult": hand.mult,
@@ -498,7 +498,7 @@ func _build_hands() -> void:
 	# not; the two columns share what is left of the picture's width.
 	var label_w := _light.get_string_size(Text.say("help.picture.hands.roots"), HORIZONTAL_ALIGNMENT_LEFT, -1.0, NOTE_SIZE).x
 	for row: Dictionary in RulesConfig.ROWS:
-		label_w = maxf(label_w, _light.get_string_size(row.label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, NOTE_SIZE).x)
+		label_w = maxf(label_w, _light.get_string_size(RulesConfig.row_label(row.key), HORIZONTAL_ALIGNMENT_LEFT, -1.0, NOTE_SIZE).x)
 	var lit_pad := 8.0
 	var gap := 14.0
 	var left := ceilf(label_w) + gap + lit_pad
@@ -526,13 +526,13 @@ func _build_hands() -> void:
 			var ink := mark.ends_with("*")
 			_card_picture(ArenaCardPictures.picture_of(mark.trim_suffix("*"), ink),
 					Rect2(x + i * 36.0, y - 1.0, 32.0, 32.0), Palette.HYDE if ink else Palette.CHALK)
-		_say(row.label, Vector2(x, y + 33.0), NOTE_SIZE, Palette.CHALK)
+		_say(RulesConfig.row_label(row.key), Vector2(x, y + 33.0), NOTE_SIZE, Palette.CHALK)
 		var lines := {}
 		var most := 1
 		for stance: String in columns:
 			lines[stance] = PackedStringArray()
 			if String(row[stance]) != "":
-				lines[stance] = _wrap(RulesConfig.HANDS[stance][row[stance]].name, name_size, name_w)
+				lines[stance] = _wrap(RulesConfig.hand_name(row[stance]), name_size, name_w)
 			most = maxi(most, lines[stance].size())
 		var name_top := y + (3.0 if most == 1 else -2.0)
 		var numbers_y := name_top + most * line_step + 3.0
@@ -594,7 +594,7 @@ func _build_gauges() -> void:
 	var names_x := at.x + (grow.x + 172.0) * zoom
 	for i in RulesConfig.ROOTS.size():
 		var middle := at.y + (grow.y + ArenaSymbols.GAUGE_H * 0.5 + i * ArenaSymbols.GAUGE_STEP) * zoom
-		_say(RulesConfig.ROOT[RulesConfig.ROOTS[i]].label, Vector2(names_x, middle - 12.0), 18, Palette.CHALK, true)
+		_say(RulesConfig.root_label(RulesConfig.ROOTS[i]), Vector2(names_x, middle - 12.0), 18, Palette.CHALK, true)
 	_say(Text.say("help.picture.gauges.foot"),
 			Vector2(PIC.position.x, at.y + (zone.size.y + grow.y * 2.0) * zoom + 22.0), NOTE_SIZE, Palette.CHALK_2,
 			false, HORIZONTAL_ALIGNMENT_LEFT, PIC.size.x)

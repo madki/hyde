@@ -94,7 +94,8 @@ static func make(changes: Dictionary = {}) -> RulesDials:
 	return d
 
 
-## What is wrong with these changes, as a message for each name that cannot be used: an
+## What is wrong with these changes, as a message for each name that cannot be used (for the
+## developer, in lower case so it is not taken for the player's words): an
 ## unknown name, a value that is not a number, a fraction for a whole number, a negative
 ## value, or one too small to play with.
 static func problems(changes: Dictionary) -> Dictionary:
@@ -105,11 +106,11 @@ static func problems(changes: Dictionary) -> Dictionary:
 	for k: Variant in changes:
 		var value: Variant = changes[k]
 		if not k is String or not known.has(k):
-			out[k] = "Unknown rules number: %s" % k
+			out[k] = "unknown rules number: %s" % k
 		elif not (value is int or value is float) or is_nan(value) or is_inf(value) or (known[k] is int and value != floor(value)):
-			out[k] = "The rules number %s cannot be %s" % [k, value]
+			out[k] = "the rules number %s cannot be %s" % [k, value]
 		elif value < (1 if _AT_LEAST_ONE.has(k) else 0) or ((k == "target_scale" or k == "first_night_scale") and value <= 0):
-			out[k] = "The rules number %s is too small: %s" % [k, value]
+			out[k] = "the rules number %s is too small: %s" % [k, value]
 	return out
 
 

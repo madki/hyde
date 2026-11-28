@@ -6,7 +6,10 @@ uid="uid://dfsj6mq5tpgn3"
 
 [deps]
 
+files=["res://text/rules.en.translation"]
+
 source_file="res://text/rules.csv"
+dest_files=["res://text/rules.en.translation"]
 
 [params]
 

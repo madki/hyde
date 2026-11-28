@@ -78,7 +78,7 @@ static func word_count(number: int, dials: RulesDials) -> int:
 static func values(dials: RulesDials) -> Dictionary:
 	var labels: Array = []
 	for sym: String in RulesConfig.ROOTS:
-		labels.append(RulesConfig.ROOT[sym].label)
+		labels.append(RulesConfig.root_label(sym))
 	return {
 		"max_play": dials.max_play,
 		"plays": dials.plays,
@@ -88,8 +88,8 @@ static func values(dials: RulesDials) -> Dictionary:
 		"limit": dials.restraint_limit,
 		"breakout": dials.breakout_roots,
 		"symbols": Text.say("help.symbols", {"first": labels[0], "second": labels[1], "third": labels[2]}),
-		"rise": RulesConfig.HANDS.hyde.stirring.name,
-		"turn": RulesConfig.HANDS.jekyll.sublimation.name,
+		"rise": RulesConfig.hand_name("stirring"),
+		"turn": RulesConfig.hand_name("sublimation"),
 		"cap": dials.craving_cap,
 		"craving_chips": dials.craving_chips,
 		"habit_chips": dials.habit_chips,
@@ -120,8 +120,7 @@ static func cards_of(stance: String, hand: String, dials: RulesDials) -> Array[D
 
 ## One Root as the data a card is made from: the Paper Root of `sym`, or its Ink twin.
 static func root(sym: String, ink: bool, dials: RulesDials, id: int = 0) -> Dictionary:
-	var names: Dictionary = RulesConfig.ROOT[sym]
-	return {"id": id, "t": "root", "key": sym, "ink": ink, "name": names.ink if ink else names.paper,
+	return {"id": id, "t": "root", "key": sym, "ink": ink, "name": RulesConfig.root_name(sym, ink),
 			"chips": dials.root_chips, "text": ""}
 
 

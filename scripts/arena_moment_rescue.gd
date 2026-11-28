@@ -66,7 +66,7 @@ static func _takes(t: ArenaTable, e: Dictionary, state: Dictionary) -> void:
 	var after := t.card_data(e.id)
 	var before := after.duplicate()
 	before.ink = false
-	before.name = RulesConfig.ROOT[e.sym].paper
+	before.name = RulesConfig.root_paper(e.sym)
 	var card := t.hand.card_of(e.id)
 	if card:
 		before.chips = card.chips

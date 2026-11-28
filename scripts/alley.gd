@@ -346,7 +346,7 @@ func _habit_heading() -> String:
 	var o := _lit_habit()
 	if o.is_empty():
 		return "A Habit, free"
-	return "Habit on the %s" % RulesConfig.ROOT[o.sym].label
+	return "Habit on the %s" % RulesConfig.root_label(o.sym)
 
 
 func _habit_text() -> String:
@@ -356,7 +356,7 @@ func _habit_text() -> String:
 	var o := _lit_habit()
 	if o.is_empty():
 		if _place.taken.habit != "":
-			return "Taken, on the %s." % RulesConfig.ROOT[_place.taken.habit].label
+			return "Taken, on the %s." % RulesConfig.root_label(_place.taken.habit)
 		return ("One, on one of his Roots. Each point of Habit makes every Root of that symbol "
 				+ "worth %d more chips, and gives %d mult for each one he plays.") % [
 				dials.habit_chips, dials.habit_mult]

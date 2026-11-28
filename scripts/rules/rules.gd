@@ -165,14 +165,15 @@ static func is_factor(c: RulesCard) -> bool:
 ## A Root has one name for good. A Factor is named by whoever has the table.
 static func name_of(c: RulesCard, stance: String) -> String:
 	if c.is_root():
-		return RulesConfig.ROOT[c.sym].ink if c.ink else RulesConfig.ROOT[c.sym].paper
-	return RulesConfig.FACTOR[c.kind].ink if stance == "hyde" else RulesConfig.FACTOR[c.kind].paper
+		return RulesConfig.root_name(c.sym, c.ink)
+	return RulesConfig.factor_name(c.kind, stance)
 
 
 ## The name of a symbol's Root or of a Factor, on its ink or its paper side.
 static func key_name(key: String, ink: bool) -> String:
-	var entry: Dictionary = RulesConfig.ROOT[key] if RulesConfig.ROOT.has(key) else RulesConfig.FACTOR[key]
-	return entry.ink if ink else entry.paper
+	if RulesConfig.ROOT.has(key):
+		return RulesConfig.root_name(key, ink)
+	return RulesConfig.factor_ink(key) if ink else RulesConfig.factor_paper(key)
 
 
 ## The chips a card is worth now. `craving`, if given, is used in place of its symbol's.
@@ -490,31 +491,31 @@ static func _break_out(run: RulesRun, how: String) -> Dictionary:
 ## Whether the draught can be drunk now: {ok, why}.
 static func can_drink(run: RulesRun) -> Dictionary:
 	if run.phase != "play":
-		return {"ok": false, "why": "Not now."}
+		return {"ok": false, "why": Text.say("rules.why.not_now")}
 	if run.stance != "jekyll":
-		return {"ok": false, "why": "He already has the table."}
+		return {"ok": false, "why": Text.say("rules.why.drink.has_table")}
 	if run.night * 3 + run.round < run.dials.draught_from:
-		return {"ok": false, "why": "The draught does not exist yet."}
+		return {"ok": false, "why": Text.say("rules.why.drink.not_yet")}
 	if twist_now(run) == "last":
-		return {"ok": false, "why": "No draught works in this scene."}
+		return {"ok": false, "why": Text.say("rules.why.drink.scene")}
 	return {"ok": true, "why": ""}
 
 
 ## Whether a dose of salt can be taken now: {ok, why}.
 static func can_salt(run: RulesRun) -> Dictionary:
 	if run.phase != "play":
-		return {"ok": false, "why": "Not now."}
+		return {"ok": false, "why": Text.say("rules.why.not_now")}
 	if run.stance != "hyde":
-		return {"ok": false, "why": "You are yourself."}
+		return {"ok": false, "why": Text.say("rules.why.salt.yourself")}
 	var from: int = run.dials.salt_from
 	if run.night * 3 + run.round < from:
 		@warning_ignore("integer_division")
 		var night: int = from / 3 + 1
-		return {"ok": false, "why": "The salt comes with the scene." if from == 2 else "The salt comes on night %d." % night}
+		return {"ok": false, "why": Text.say("rules.why.salt.with_scene") if from == 2 else Text.say("rules.why.salt.night", {"night": night})}
 	if twist_now(run) == "last":
-		return {"ok": false, "why": "No salt works in this scene."}
+		return {"ok": false, "why": Text.say("rules.why.salt.scene")}
 	if run.salt <= 0:
-		return {"ok": false, "why": "No doses left."}
+		return {"ok": false, "why": Text.say("rules.why.salt.none")}
 	return {"ok": true, "why": ""}
 
 
@@ -602,9 +603,9 @@ static func play_fast(run: RulesRun, ids: Array) -> Dictionary:
 
 static func _play(run: RulesRun, ids: Array, bare: bool) -> Dictionary:
 	if run.phase != "play":
-		return {"ok": false, "reason": "Not now."}
+		return {"ok": false, "reason": Text.say("rules.why.not_now")}
 	if not _in_hand(run, ids):
-		return {"ok": false, "reason": "Choose cards for a hand."}
+		return {"ok": false, "reason": Text.say("rules.why.play.choose")}
 	var cards: Array = []
 	for id: int in ids:
 		cards.append(card(run, id))
@@ -628,7 +629,7 @@ static func _play(run: RulesRun, ids: Array, bare: bool) -> Dictionary:
 		stats.hyde_hands += 1
 		if ev.kind == "hand":
 			if run.stored > 0:
-				entry.notes.append("stored restraint paid +%d mult" % (run.stored * d.restraint_pay))
+				entry.notes.append(Text.say("rules.log.stored", {"mult": run.stored * d.restraint_pay}))
 				_emit(run, {"t": "stored_spent", "n": run.stored, "mult": run.stored * d.restraint_pay})
 				run.stored = 0
 			for sym in RulesConfig.ROOTS:
@@ -642,14 +643,14 @@ static func _play(run: RulesRun, ids: Array, bare: bool) -> Dictionary:
 					var copy := add_card(run, sym, true, true)
 					stats.bred += 1
 					_emit(run, {"t": "breed", "sym": sym, "habit": run.habit[sym], "id": copy.id, "at": run.draw.find(copy.id)})
-					entry.notes.append("%s became a Habit and left a copy" % RulesConfig.ROOT[sym].ink)
+					entry.notes.append(Text.say("rules.log.habit", {"ink": RulesConfig.root_ink(sym)}))
 				_emit(run, {"t": "craving", "sym": sym, "n": run.craving[sym]})
 			if ev.no_craving:
-				entry.notes.append("no Craving")
+				entry.notes.append(Text.say("rules.step.no_craving"))
 			if has_inst(run, "cheque"):
 				run.sov += 1
 				_emit(run, {"t": "cheque", "sov": run.sov})
-				entry.notes.append("Cheque book paid 1")
+				entry.notes.append(Text.say("rules.log.cheque", {"instrument": RulesConfig.instrument_name("cheque")}))
 	else:
 		stats.jekyll_hands += 1
 		if ev.kind == "sublimation":
@@ -663,12 +664,13 @@ static func _play(run: RulesRun, ids: Array, bare: bool) -> Dictionary:
 				stats.turns += 1
 				stats.temper += gain
 				_emit(run, {"t": "turn", "id": id, "sym": sym, "gain": gain, "temper": run.temper[sym]})
-				entry.notes.append("%s turned to %s%s" % [RulesConfig.ROOT[sym].ink, RulesConfig.ROOT[sym].paper, ", Temper +%d" % gain if gain > 0 else ""])
+				var turned := {"ink": RulesConfig.root_ink(sym), "paper": RulesConfig.root_paper(sym), "gain": gain}
+				entry.notes.append(Text.say("rules.log.turned_gain" if gain > 0 else "rules.log.turned", turned))
 		elif ev.adds_restraint:
 			run.restraint += 1
 			_emit(run, {"t": "restraint", "n": run.restraint})
 		else:
-			entry.notes.append("no restraint")
+			entry.notes.append(Text.say("rules.step.no_restraint"))
 	# 3. The played cards leave. What stays in hand now is what a rescue may convert.
 	_to_discards(run, ids, "play")
 	var held: Array = run.hand.duplicate()
@@ -700,13 +702,13 @@ static func _settle(run: RulesRun, st: String, last_score: int, last_name: Strin
 ## Throws away 1 to 5 cards of the hand and refills it. Uses one of the round's discards.
 static func discard(run: RulesRun, ids: Array) -> Dictionary:
 	if run.phase != "play":
-		return {"ok": false, "reason": "Not now."}
+		return {"ok": false, "reason": Text.say("rules.why.not_now")}
 	if run.discards <= 0:
-		return {"ok": false, "reason": "No discards left."}
+		return {"ok": false, "reason": Text.say("rules.why.discard.none")}
 	if not _in_hand(run, ids):
-		return {"ok": false, "reason": "Choose cards to discard."}
+		return {"ok": false, "reason": Text.say("rules.why.discard.choose")}
 	if ids.size() > run.dials.max_discard:
-		return {"ok": false, "reason": "Discard up to %d cards." % run.dials.max_discard}
+		return {"ok": false, "reason": Text.say("rules.why.discard.too_many", {"max": run.dials.max_discard})}
 	var events := _begin(run)
 	run.discards -= 1
 	_to_discards(run, ids, "discard")
@@ -729,11 +731,11 @@ static func has_play(run: RulesRun) -> bool:
 ## or with an empty hand, which leaves nothing to discard either.
 static func can_pass(run: RulesRun) -> Dictionary:
 	if run.phase != "play":
-		return {"ok": false, "why": "Not now."}
+		return {"ok": false, "why": Text.say("rules.why.not_now")}
 	if has_play(run):
-		return {"ok": false, "why": "A card in hand can be played."}
+		return {"ok": false, "why": Text.say("rules.why.pass.playable")}
 	if run.discards > 0 and not run.hand.is_empty():
-		return {"ok": false, "why": "Discard first."}
+		return {"ok": false, "why": Text.say("rules.why.pass.discard")}
 	return {"ok": true, "why": ""}
 
 
@@ -749,8 +751,9 @@ static func pass_play(run: RulesRun) -> Dictionary:
 	if st == "jekyll":
 		run.restraint += 1
 		_emit(run, {"t": "restraint", "n": run.restraint})
-	run.log.append({"t": "play", "who": st, "name": "No play", "key": "pass", "chips": 0, "mult": 0, "score": 0, "notes": ["nothing in hand could be played"]})
-	_settle(run, st, 0, "No play", run.hand.duplicate(), out)
+	run.log.append({"t": "play", "who": st, "name": RulesConfig.hand_name("pass"), "key": "pass", "chips": 0, "mult": 0, "score": 0,
+			"notes": [Text.say("rules.log.nothing")]})
+	_settle(run, st, 0, RulesConfig.hand_name("pass"), run.hand.duplicate(), out)
 	out.phase = run.phase
 	return out
 
@@ -805,7 +808,7 @@ static func _rescue(run: RulesRun, last_score: int, last_name: String, held: Arr
 	var names: Array = []
 	for i in plan.ids.size():
 		var c := card(run, plan.ids[i])
-		names.append([RulesConfig.ROOT[c.sym].paper, RulesConfig.ROOT[c.sym].ink])
+		names.append([RulesConfig.root_paper(c.sym), RulesConfig.root_ink(c.sym)])
 		c.ink = true
 		_emit(run, {"t": "converted", "id": c.id, "sym": c.sym, "score": prior + last_score * (1 << (i + 1))})
 	run.stats.converted += int(plan.k)
@@ -837,7 +840,7 @@ static func _rescue(run: RulesRun, last_score: int, last_name: String, held: Arr
 ## Gives up the run: it ends as Mr Hyde. A convenience, not a rule.
 static func give_up(run: RulesRun) -> Dictionary:
 	if run.phase != "play":
-		return {"ok": false, "reason": "Not now."}
+		return {"ok": false, "reason": Text.say("rules.why.not_now")}
 	_end_round(run, {"how": "lost", "reason": "gaveup"})
 	return {"ok": true}
 
@@ -912,7 +915,7 @@ static func _round_end(run: RulesRun, res: Dictionary) -> void:
 ## the Roots the dawn brings (joined, "dawn").
 static func continue_result(run: RulesRun, pick: Variant = null) -> Dictionary:
 	if run.phase != "result":
-		return {"ok": false, "reason": "Not now."}
+		return {"ok": false, "reason": Text.say("rules.why.not_now")}
 	var events: Array = []
 	if run.offer != null and pick != null and int(pick) >= 0 and int(pick) < run.offer.size():
 		var c := make_card(run, run.offer[int(pick)], false)
@@ -1065,13 +1068,13 @@ static func _next_night(run: RulesRun) -> Array:
 ## Whether the alley's Habit can be taken on this symbol now: {ok, why}.
 static func can_alley_habit(run: RulesRun, sym: String) -> Dictionary:
 	if run.phase != "alley":
-		return {"ok": false, "why": "Not now."}
+		return {"ok": false, "why": Text.say("rules.why.not_now")}
 	if run.alley.habit != null:
-		return {"ok": false, "why": "Already taken."}
+		return {"ok": false, "why": Text.say("rules.why.taken")}
 	if not RulesConfig.ROOT.has(sym):
-		return {"ok": false, "why": "Not on offer."}
+		return {"ok": false, "why": Text.say("rules.why.not_offered")}
 	if count_roots(run, true, sym) == 0:
-		return {"ok": false, "why": "No Root of his with that symbol."}
+		return {"ok": false, "why": Text.say("rules.why.no_root")}
 	return {"ok": true, "why": ""}
 
 
@@ -1089,13 +1092,13 @@ static func alley_habit(run: RulesRun, sym: String) -> Dictionary:
 ## Whether this instrument of his can be taken in the alley now: {ok, why}.
 static func can_alley_instrument(run: RulesRun, key: String) -> Dictionary:
 	if run.phase != "alley":
-		return {"ok": false, "why": "Not now."}
+		return {"ok": false, "why": Text.say("rules.why.not_now")}
 	if run.alley.inst != null:
-		return {"ok": false, "why": "Already taken."}
+		return {"ok": false, "why": Text.say("rules.why.taken")}
 	if not run.alley.options.has(key):
-		return {"ok": false, "why": "Not on offer."}
+		return {"ok": false, "why": Text.say("rules.why.not_offered")}
 	if run.instruments.size() >= RulesConfig.MAX_INSTRUMENTS:
-		return {"ok": false, "why": "%d instruments held. Drop one first." % RulesConfig.MAX_INSTRUMENTS}
+		return {"ok": false, "why": Text.say("rules.why.instruments_full", {"n": RulesConfig.MAX_INSTRUMENTS})}
 	return {"ok": true, "why": ""}
 
 
@@ -1112,9 +1115,9 @@ static func alley_instrument(run: RulesRun, key: String) -> Dictionary:
 ## Whether a dose of salt can be bought now in this place ("lab" or "alley"): {ok, why}.
 static func can_buy_salt(run: RulesRun, where: String) -> Dictionary:
 	if run.phase != where or (where != "lab" and where != "alley"):
-		return {"ok": false, "why": "Not now."}
+		return {"ok": false, "why": Text.say("rules.why.not_now")}
 	if run.sov < salt_cost(run, where):
-		return {"ok": false, "why": "Not enough sovereigns."}
+		return {"ok": false, "why": Text.say("rules.why.sovereigns")}
 	return {"ok": true, "why": ""}
 
 
@@ -1133,7 +1136,7 @@ static func alley_salt(run: RulesRun) -> Dictionary:
 ## Leaves the back alley: the next night begins.
 static func alley_leave(run: RulesRun) -> Dictionary:
 	if run.phase != "alley":
-		return {"ok": false, "reason": "Not now."}
+		return {"ok": false, "reason": Text.say("rules.why.not_now")}
 	return {"ok": true, "events": _next_night(run)}
 
 
@@ -1142,12 +1145,12 @@ static func alley_leave(run: RulesRun) -> Dictionary:
 ## Whether the card at this place of the shelf can be bought now: {ok, why}.
 static func can_buy_card(run: RulesRun, index: int) -> Dictionary:
 	if run.phase != "lab":
-		return {"ok": false, "why": "Not now."}
+		return {"ok": false, "why": Text.say("rules.why.not_now")}
 	var shelf: Array = run.shop.cards
 	if index < 0 or index >= shelf.size() or shelf[index].sold:
-		return {"ok": false, "why": "Sold."}
+		return {"ok": false, "why": Text.say("rules.why.sold")}
 	if run.sov < int(shelf[index].price):
-		return {"ok": false, "why": "Not enough sovereigns."}
+		return {"ok": false, "why": Text.say("rules.why.sovereigns")}
 	return {"ok": true, "why": ""}
 
 
@@ -1166,14 +1169,14 @@ static func buy_card(run: RulesRun, index: int) -> Dictionary:
 ## Whether the instrument at this place of the shelf can be bought now: {ok, why}.
 static func can_buy_instrument(run: RulesRun, index: int) -> Dictionary:
 	if run.phase != "lab":
-		return {"ok": false, "why": "Not now."}
+		return {"ok": false, "why": Text.say("rules.why.not_now")}
 	var shelf: Array = run.shop.instruments
 	if index < 0 or index >= shelf.size() or shelf[index].sold:
-		return {"ok": false, "why": "Sold."}
+		return {"ok": false, "why": Text.say("rules.why.sold")}
 	if run.instruments.size() >= RulesConfig.MAX_INSTRUMENTS:
-		return {"ok": false, "why": "%d instruments held. Drop one first." % RulesConfig.MAX_INSTRUMENTS}
+		return {"ok": false, "why": Text.say("rules.why.instruments_full", {"n": RulesConfig.MAX_INSTRUMENTS})}
 	if run.sov < int(shelf[index].price):
-		return {"ok": false, "why": "Not enough sovereigns."}
+		return {"ok": false, "why": Text.say("rules.why.sovereigns")}
 	return {"ok": true, "why": ""}
 
 
@@ -1192,9 +1195,9 @@ static func buy_instrument(run: RulesRun, index: int) -> Dictionary:
 ## Drops a held instrument. Only at dawn, in either place.
 static func drop_instrument(run: RulesRun, key: String) -> Dictionary:
 	if run.phase != "lab" and run.phase != "alley":
-		return {"ok": false, "reason": "Instruments are dropped at dawn."}
+		return {"ok": false, "reason": Text.say("rules.why.drop_at_dawn")}
 	if not has_inst(run, key):
-		return {"ok": false, "reason": "Not held."}
+		return {"ok": false, "reason": Text.say("rules.why.not_held")}
 	run.instruments.erase(key)
 	return {"ok": true}
 
@@ -1218,12 +1221,12 @@ static func strike_price(c: RulesCard) -> int:
 ## Whether this card can be struck from the deck now: {ok, why}.
 static func can_strike(run: RulesRun, id: int) -> Dictionary:
 	if run.phase != "lab":
-		return {"ok": false, "why": "Not now."}
+		return {"ok": false, "why": Text.say("rules.why.not_now")}
 	var c := card(run, id)
 	if c == null:
-		return {"ok": false, "why": "No such card."}
+		return {"ok": false, "why": Text.say("rules.why.no_card")}
 	if run.sov < strike_price(c):
-		return {"ok": false, "why": "Not enough sovereigns."}
+		return {"ok": false, "why": Text.say("rules.why.sovereigns")}
 	return {"ok": true, "why": ""}
 
 
@@ -1242,5 +1245,5 @@ static func strike(run: RulesRun, id: int) -> Dictionary:
 ## Leaves the laboratory: the next night begins.
 static func leave_lab(run: RulesRun) -> Dictionary:
 	if run.phase != "lab":
-		return {"ok": false, "reason": "Not now."}
+		return {"ok": false, "reason": Text.say("rules.why.not_now")}
 	return {"ok": true, "events": _next_night(run)}

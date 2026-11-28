@@ -16,15 +16,6 @@ const DEVELOPER_CALLS := ["push_error(", "print(", "Shot."]
 ## Scripts whose words are not yet moved into the tables. Each group is taken out as its words
 ## move, until the list is empty.
 const NOT_YET := [
-	# The rules' words.
-	"res://scripts/rules/rules.gd",
-	"res://scripts/rules/rules_card.gd",
-	"res://scripts/rules/rules_config.gd",
-	"res://scripts/rules/rules_dials.gd",
-	"res://scripts/rules/rules_hands.gd",
-	"res://scripts/rules/rules_rng.gd",
-	"res://scripts/rules/rules_run.gd",
-	"res://scripts/rules/rules_view.gd",
 	# The screens, and every other script.
 	"res://scripts/alley.gd",
 	"res://scripts/alley_background.gd",
