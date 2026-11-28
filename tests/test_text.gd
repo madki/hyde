@@ -16,8 +16,6 @@ const DEVELOPER_CALLS := ["push_error(", "print(", "Shot."]
 ## Scripts whose words are not yet moved into the tables. Each group is taken out as its words
 ## move, until the list is empty.
 const NOT_YET := [
-	# The first night's notes.
-	"res://scripts/arena_firsts.gd",
 	# Notices and captions in play.
 	"res://scripts/arena_beats.gd",
 	"res://scripts/arena_captions.gd",
