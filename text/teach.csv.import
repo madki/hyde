@@ -6,7 +6,10 @@ uid="uid://dhgduf1yssmpc"
 
 [deps]
 
+files=["res://text/teach.en.translation"]
+
 source_file="res://text/teach.csv"
+dest_files=["res://text/teach.en.translation"]
 
 [params]
 

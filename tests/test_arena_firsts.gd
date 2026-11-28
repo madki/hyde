@@ -33,8 +33,8 @@ func test_the_table_of_notes_is_well_formed() -> void:
 	for note: Dictionary in ArenaFirsts.NOTES:
 		keys[note.key] = true
 		ok(zones.has(note.rings), "%s rings a zone of the page" % note.key)
-		ok(note.lines.size() <= 2, "%s has two lines at most" % note.key)
 		var what := ArenaFirsts.sheet(note, table, run.dials, Vector2(1152.0, 648.0))
+		ok(what.lines.size() in [1, 2], "%s has one line or two" % note.key)
 		eq(what.tone, "plain", "%s is a plain notice" % note.key)
 		ok(what.at == zones[note.rings], "%s is rung where its zone lies" % note.key)
 		for text: String in [what.title] + what.lines:

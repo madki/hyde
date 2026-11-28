@@ -6,15 +6,17 @@ class_name ArenaFirsts
 ## (by a click meant to hurry the move before it) is owed once more, and is then kept as shown
 ## however soon it is dismissed. It is not shown again at the very next move.
 ##
-## The words are in NOTES, one entry for each note, in the order they are weighed:
+## The notes are in NOTES, one entry for each note, in the order they are weighed:
 ##
 ## - `key`: the name it is remembered by. Two entries with one key are two wordings of one
 ##   note (the dawn's, by its place): the first to be shown is the only one.
 ## - `when`: which of the conditions of `_holds` makes it owed.
-## - `title`, `lines`: the words. A name in braces is filled in from the run (see `values`),
-##   so a number is never written here.
 ## - `rings`: the zone of the page (ArenaLayout.zones) the notice rings.
 ## - `urgent`: the player cannot play on well without it. See the pacing below.
+##
+## The words are rows of text/teach.csv: `teach.<key>.title`, `teach.<key>.1`, `.2`, and for a
+## note with two wordings `teach.<key>.<when>.title` and its lines (see `words`). A name in
+## braces is filled in from the run (see `values`), so a number is never written there.
 ##
 ## The arena calls `show_due` when a move has been played back. Pacing, so that a first round
 ## is not all reading:
@@ -42,102 +44,18 @@ const READ := 1.0
 const STOPPING := ["breed", "stained", "converted", "turn"]
 
 const NOTES: Array[Dictionary] = [
-	{
-		"key": "goal", "when": "deal", "rings": "goal",
-		"title": "The round",
-		"lines": [
-			"Choose up to {max_play} cards that make a hand, and press PLAY.",
-			"Reach the target of {target} before your {plays} plays run out.",
-		],
-	},
-	{
-		"key": "score", "when": "scored", "rings": "goal",
-		"title": "The score",
-		"lines": [
-			"A play scores chips times mult. The hand gives some of each, and every card adds its chips.",
-			"Jekyll's best hand is {best}: one Root of each symbol, {symbols}.",
-		],
-	},
-	{
-		"key": "restraint", "when": "restraint", "rings": "restraint",
-		"title": "Restraint",
-		"lines": [
-			"Every play of Jekyll's fills one step.",
-			"Fill all {limit} and Hyde breaks out: he takes the table, and Roots of his join your deck.",
-		],
-	},
-	{
-		"key": "draught", "when": "draught", "rings": "draught",
-		"title": "The draught",
-		"lines": [
-			"Press the flask, and Hyde has the table. He scores more, but each drink leaves more Ink Roots in your deck.",
-			"It is never forced. But a drink empties the restraint, and a breakout brings more of them.",
-		],
-	},
-	{
-		"key": "hyde", "when": "hyde", "rings": "hand", "urgent": true,
-		"title": "Hyde plays",
-		"lines": [
-			"Hyde cannot play your Paper Roots: only his Ink Roots, and the Factors, which both men play.",
-			"His hands want Roots alike: two of one symbol make {pair}, three make {three}.",
-		],
-	},
-	{
-		"key": "craving", "when": "craving", "rings": "symbols",
-		"title": "Craving",
-		"lines": [
-			"Hyde's hands add Craving to the symbols he plays. Each pip makes his Roots of that symbol worth more.",
-			"At {cap} pips it becomes a Habit, which stays for good, and a copy of that Ink Root joins your deck.",
-		],
-	},
-	{
-		"key": "stored", "when": "stored", "rings": "readout",
-		"title": "Restraint in store",
-		"lines": [
-			"The drink put Jekyll's restraint in store: these drops.",
-			"Hyde's first hand with a Root spends them, for {pay} mult a drop. Salt throws them away.",
-		],
-	},
-	{
-		"key": "salt", "when": "salt", "rings": "salt",
-		"title": "Salt",
-		"lines": [
-			"Press the salt, and Jekyll has the table again, with the restraint empty.",
-			"It costs one dose of the {doses} you hold. More are bought only at dawn.",
-		],
-	},
-	{
-		"key": "won", "when": "won", "rings": "sovereigns",
-		"title": "The pay",
-		"lines": [
-			"A round won pays {round_pay} sovereigns, and {unused_pay} more for each play left over.",
-			"The first two rounds of a night, won as Jekyll, also offer a card for your deck.",
-		],
-	},
-	{
-		"key": "dawn", "when": "lab", "rings": "sovereigns",
-		"title": "The laboratory",
-		"lines": [
-			"Jekyll has the table at dawn, so the laboratory opens before the next night.",
-			"Your sovereigns buy cards, instruments and salt there, or strike a card out of the deck.",
-		],
-	},
-	{
-		"key": "dawn", "when": "alley", "rings": "sovereigns",
-		"title": "The back alley",
-		"lines": [
-			"Hyde has the table at dawn, so it is the back alley, not the laboratory.",
-			"He is given a Habit and an instrument there. Sovereigns buy only salt, at a higher price.",
-		],
-	},
-	{
-		"key": "line", "when": "line", "rings": "balance", "urgent": true,
-		"title": "The line",
-		"lines": [
-			"Ink is within {near} of Paper, and the page's edges beat to say so. Ink must not be ahead when a round ends.",
-			"Push it back with {sublimation}: Jekyll plays a Paper Root with the Ink Root of its symbol, which turns to paper.",
-		],
-	},
+	{"key": "goal", "when": "deal", "rings": "goal"},
+	{"key": "score", "when": "scored", "rings": "goal"},
+	{"key": "restraint", "when": "restraint", "rings": "restraint"},
+	{"key": "draught", "when": "draught", "rings": "draught"},
+	{"key": "hyde", "when": "hyde", "rings": "hand", "urgent": true},
+	{"key": "craving", "when": "craving", "rings": "symbols"},
+	{"key": "stored", "when": "stored", "rings": "readout"},
+	{"key": "salt", "when": "salt", "rings": "salt"},
+	{"key": "won", "when": "won", "rings": "sovereigns"},
+	{"key": "dawn", "when": "lab", "rings": "sovereigns"},
+	{"key": "dawn", "when": "alley", "rings": "sovereigns"},
+	{"key": "line", "when": "line", "rings": "balance", "urgent": true},
 ]
 
 ## Where the notes that have been shown are kept.
@@ -257,14 +175,27 @@ static func stops(events: Array) -> bool:
 ## and the place of its ring on a page of this size.
 static func sheet(note: Dictionary, table: Dictionary, dials: RulesDials, page: Vector2) -> Dictionary:
 	var filled := values(table, dials)
+	var part := words(note)
 	var lines: Array = []
-	for line: String in note.lines:
-		lines.append(line.format(filled))
-	var what := {"title": (note.title as String).format(filled), "lines": lines, "tone": "plain"}
+	var n := 1
+	while TranslationServer.translate("teach." + part + str(n)) != "teach." + part + str(n):
+		lines.append(Text.say("teach." + part + str(n), filled))
+		n += 1
+	var what := {"title": Text.say("teach." + part + "title", filled), "lines": lines, "tone": "plain"}
 	var zones := ArenaLayout.zones(page)
 	if zones.has(note.get("rings", "")):
 		what.at = zones[note.rings]
 	return what
+
+
+## The keys of `note`'s words in text/teach.csv, after "teach." and ending in a dot: its key,
+## and its `when` too when another entry has the same key.
+static func words(note: Dictionary) -> String:
+	var same := 0
+	for other: Dictionary in NOTES:
+		if other.key == note.key:
+			same += 1
+	return note.key + ("." + note.when if same > 1 else "") + "."
 
 
 ## What the names in braces stand for: the round's and the run's numbers, and the names of
@@ -286,7 +217,7 @@ static func values(table: Dictionary, dials: RulesDials) -> Dictionary:
 		"unused_pay": dials.unused_play_pay,
 		"near": ArenaExtraSound.NEAR,
 		"best": hands.jekyll.lucid.name,
-		"symbols": "%s, %s and %s" % labels,
+		"symbols": Text.list(labels),
 		"sublimation": hands.jekyll.sublimation.name,
 		"pair": hands.hyde.fixation.name,
 		"three": hands.hyde.mania.name,
