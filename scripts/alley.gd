@@ -33,8 +33,8 @@ extends Control
 ## - `--purse`, `--held`, `--select`, `--press`, `--point` and `--click`, as ShopKeys says.
 
 const WHERE := "alley"
-const HEADING := "The back alley"
-const HINT := "Arrows to choose, Enter to take. D opens the deck."
+const HEADING := "screens.alley.heading"
+const HINT := "screens.alley.hint"
 ## The sheet, in the part of the page the picture leaves free: from the window's left edge,
 ## and from its top and its bottom.
 const LEFT := 48.0
@@ -89,7 +89,7 @@ func _ready() -> void:
 	_heavy.base_font = ThemeDB.fallback_font
 	_heavy.variation_embolden = 0.6
 	_sheet.tone = "hyde"
-	_sheet.set_place(HEADING)
+	_sheet.set_place(Text.say(HEADING))
 	_sheet.leave.connect(_on_leave)
 	SettingsCog.add_to(self, Palette.HYDE, Palette.HYDE, _sheet, true)
 	_sheet.add_child(_strip)
@@ -133,7 +133,7 @@ func _show() -> void:
 	else:
 		_place = place
 		_sheet.set_purse(place.sov, place.salt.doses)
-		_sheet.set_leave("Night %d: %s" % [place.night.no, place.night.title])
+		_sheet.set_leave(Text.say("screens.alley.leave", {no = place.night.no, title = place.night.title}))
 		_strip.show_run(_run)
 		_show_habits(seen)
 		_show_goods(seen)
@@ -175,8 +175,8 @@ func _show_goods(seen: Dictionary) -> void:
 		_set_free(ware, o, settled)
 		_goods.append(ware)
 	var salt := _ware("salt", seen, "salt", "")
-	salt.show_salt("A dose of salt", "You hold %d dose%s." % [_place.salt.doses,
-			"" if _place.salt.doses == 1 else "s"])
+	salt.show_salt(Text.say("screens.alley.salt.name"), Text.say("screens.alley.salt.doses.one"
+			if _place.salt.doses == 1 else "screens.alley.salt.doses.many", {doses = _place.salt.doses}))
 	salt.set_offer(_place.salt, _place.sov)
 	_goods.append(salt)
 
@@ -188,7 +188,7 @@ func _show_held(seen: Dictionary) -> void:
 		var fresh := not _wares.has(id)
 		var ware := _ware(id, seen, "drop", o.key)
 		if fresh:
-			ware.show_instrument(o.key, o.name, "%s Dropped, it is gone." % o.text)
+			ware.show_instrument(o.key, o.name, Text.say("screens.alley.held.drop", {text = o.text}))
 		_held.append(ware)
 	for i: int in _place.slots_free:
 		var id := "free:%d" % i
@@ -196,7 +196,7 @@ func _show_held(seen: Dictionary) -> void:
 		var ware := _ware(id, seen, "", "")
 		if fresh:
 			ware.show_instrument("")
-			ware.set_state(ShopWare.State.BOUGHT, "", "empty")
+			ware.set_state(ShopWare.State.BOUGHT, "", Text.say("screens.alley.held.empty"))
 		_held.append(ware)
 
 
@@ -221,9 +221,9 @@ func _ware(id: String, seen: Dictionary, act: String, arg: String) -> ShopWare:
 func _set_free(ware: ShopWare, o: Dictionary, settled: bool) -> void:
 	ware.set_price(0)
 	if o.taken:
-		ware.set_state(ShopWare.State.BOUGHT, "", "taken")
+		ware.set_state(ShopWare.State.BOUGHT, "", Text.say("screens.alley.taken"))
 	elif settled:
-		ware.set_state(ShopWare.State.BOUGHT, "", "gone")
+		ware.set_state(ShopWare.State.BOUGHT, "", Text.say("screens.alley.gone"))
 	elif o.ok:
 		ware.set_state(ShopWare.State.AVAILABLE)
 	else:
@@ -251,7 +251,7 @@ func _lay_out() -> void:
 
 	# The cards, from the left, and the writing in the room they leave.
 	var y := room.position.y + ShopDeckStrip.HEIGHT + gap
-	headings.append({text = "Cards", at = Vector2(room.position.x, y), width = room.size.x})
+	headings.append({text = Text.say("screens.alley.cards"), at = Vector2(room.position.x, y), width = room.size.x})
 	y += ShopSheet.HEADING_HEIGHT
 	var x := room.position.x
 	for ware in _cards:
@@ -275,12 +275,12 @@ func _lay_out() -> void:
 	for i in _held.size():
 		_held[i].position = Vector2(held_left + i * pitch + inset, slots_top)
 	if _held.is_empty():
-		headings.append({text = "Instruments & salt", at = Vector2(room.position.x, y), width = room.size.x})
+		headings.append({text = Text.say("screens.alley.instruments"), at = Vector2(room.position.x, y), width = room.size.x})
 	else:
 		var split := held_left - GROUP_GAP
-		headings.append({text = "Instruments & salt", at = Vector2(room.position.x, y),
+		headings.append({text = Text.say("screens.alley.instruments"), at = Vector2(room.position.x, y),
 				width = split - GROUP_GAP - room.position.x})
-		headings.append({text = "Held · %d of %d" % [_place.held.size(), _place.slots],
+		headings.append({text = Text.say("screens.alley.held", {held = _place.held.size(), slots = _place.slots}),
 				at = Vector2(held_left, y), width = room.end.x - held_left})
 		dividers.append([Vector2(split, y), Vector2(split, slots_top + ShopWare.SMALL_SLOT.y)])
 	_hint_at = Vector2(room.position.x, slots_top + ShopWare.SMALL_SLOT.y + 8.0)
@@ -305,9 +305,9 @@ func _draw_words() -> void:
 		if ware.state() == ShopWare.State.BOUGHT:
 			continue
 		var base := ware.position.y + tile.end.y + ShopWare.TAG_GAP + _plain.get_ascent(TEXT_SIZE) + 2.0
-		_words.draw_string(_plain, Vector2(ware.position.x, base), "drop", HORIZONTAL_ALIGNMENT_CENTER,
+		_words.draw_string(_plain, Vector2(ware.position.x, base), Text.say("screens.alley.held.drop_word"), HORIZONTAL_ALIGNMENT_CENTER,
 				ware.size.x, TEXT_SIZE, Palette.CHALK if ware.is_lit() else Palette.CHALK_2)
-	var foot := _refusal if _refusal != "" else HINT
+	var foot := _refusal if _refusal != "" else Text.say(HINT)
 	_words.draw_string(_heavy if _refusal != "" else _plain, _hint_at + Vector2(0.0, _plain.get_ascent(HINT_SIZE)),
 			foot, HORIZONTAL_ALIGNMENT_LEFT, _sheet.room().size.x, HINT_SIZE,
 			Palette.WARN if _refusal != "" else Palette.CHALK_3)
@@ -326,12 +326,14 @@ func _write(text: String, font: Font, colour: Color, top: float) -> float:
 # What the dawn brought.
 func _lead() -> String:
 	var dawn: Dictionary = _place.dawn
-	var lines := "Dawn %d." % dawn.no
+	var values := {no = dawn.no, brings = dawn.brings_name, unlocks = dawn.unlocks_name}
+	if dawn.brings_name != "" and dawn.unlocks_name != "":
+		return Text.say("screens.alley.dawn.both", values)
 	if dawn.brings_name != "":
-		lines = "Dawn %d brought two more %s." % [dawn.no, dawn.brings_name]
+		return Text.say("screens.alley.dawn.brings", values)
 	if dawn.unlocks_name != "":
-		lines += " The laboratory may sell %s now." % dawn.unlocks_name
-	return lines
+		return Text.say("screens.alley.dawn.unlocks", values)
+	return Text.say("screens.alley.dawn.nothing", values)
 
 
 # The Habit the pointer or the keys are on, {} for none.
@@ -345,24 +347,21 @@ func _lit_habit() -> Dictionary:
 func _habit_heading() -> String:
 	var o := _lit_habit()
 	if o.is_empty():
-		return "A Habit, free"
-	return "Habit on the %s" % RulesConfig.root_label(o.sym)
+		return Text.say("screens.alley.habit.heading")
+	return Text.say("screens.alley.habit.heading.on", {root = RulesConfig.root_label(o.sym)})
 
 
 func _habit_text() -> String:
 	if _place.habit.is_empty():
-		return "No Habit to take: none of his Roots is in the deck."
+		return Text.say("screens.alley.habit.none")
 	var dials := _run.dials
 	var o := _lit_habit()
 	if o.is_empty():
 		if _place.taken.habit != "":
-			return "Taken, on the %s." % RulesConfig.root_label(_place.taken.habit)
-		return ("One, on one of his Roots. Each point of Habit makes every Root of that symbol "
-				+ "worth %d more chips, and gives %d mult for each one he plays.") % [
-				dials.habit_chips, dials.habit_mult]
-	return ("%d now, %d more here. Each point makes every %s worth %d more chips, and gives "
-			+ "%d mult for each one he plays.") % [o.habit, o.adds, o.name, dials.habit_chips,
-			dials.habit_mult]
+			return Text.say("screens.alley.habit.taken", {root = RulesConfig.root_label(_place.taken.habit)})
+		return Text.say("screens.alley.habit.text", {chips = dials.habit_chips, mult = dials.habit_mult})
+	return Text.say("screens.alley.habit.text.on", {habit = o.habit, adds = o.adds, name = o.name,
+			chips = dials.habit_chips, mult = dials.habit_mult})
 
 
 # --- The keys -------------------------------------------------------------------------------
@@ -404,7 +403,7 @@ func _on_chosen(act: String, arg: String) -> void:
 		# Taken, not bought: a hand sliding it off a ledge. The chemist's salt is paid for.
 		Sfx.play({"salt": "buy", "drop": "lock"}.get(act, "take"), 0.7 if act == "drop" else 1.0)
 	# A move the rules refuse although its slot could be taken: their reason is shown.
-	_refusal = "" if result.ok else String(result.get("reason", "Not now."))
+	_refusal = "" if result.ok else String(result.get("reason", Text.say("screens.alley.not_now")))
 	# The slots are set again and the focus put where it belongs, once, with no slot's sound
 	# over the move's own.
 	var from := get_viewport().gui_get_focus_owner()

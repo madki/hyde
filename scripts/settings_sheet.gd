@@ -29,10 +29,11 @@ enum Row { MUSIC, EFFECTS, FULL_SCREEN, REDUCE_FLASHES, QUIT, CLOSE }
 
 ## Above every layer a screen has of its own.
 const LAYER := 100
-const HEADING := "Settings"
-const ROWS: Array[String] = ["Music", "Effects", "Full screen", "Reduce flashes", "Quit game",
-		"Close"]
-const NOTE := "Up and Down choose, Left and Right change, Esc closes"
+const HEADING := "screens.settings.heading"
+const ROWS: Array[String] = ["screens.settings.music", "screens.settings.effects",
+		"screens.settings.full_screen", "screens.settings.reduce_flashes", "screens.settings.quit",
+		"screens.settings.close"]
+const NOTE := "screens.settings.note"
 ## The panel's width; it widens itself if its writing needs more.
 const WIDTH := 460.0
 ## How long the button sound is let play before the game quits, in seconds.
@@ -86,14 +87,14 @@ func _init() -> void:
 	add_child(_shade)
 	_panel.sheet = self
 	add_child(_panel)
-	_panel.set_heading(HEADING)
-	_panel.note = NOTE
+	_panel.set_heading(Text.say(HEADING))
+	_panel.note = Text.say(NOTE)
 	var rows: Array = []
 	for row in Row.values():
 		if row == Row.QUIT and not can_quit():
 			continue
 		_rows.append(row)
-		rows.append({text = ROWS[row]})
+		rows.append({text = Text.say(ROWS[row])})
 	_panel.size.x = WIDTH
 	_panel.set_rows(rows, false)
 	_is_open = true
@@ -424,7 +425,7 @@ class _Panel extends PlacePanel:
 			_list.draw_rect(box, light if on or chosen else Palette.RULE, false, 1.0)
 			var knob_x := box.end.x - SWITCH.y * 0.5 if on else box.position.x + SWITCH.y * 0.5
 			_list.draw_circle(Vector2(knob_x, mid), KNOB, Palette.NIGHT_1 if on else Palette.CHALK_3)
-			var word := "On" if on else "Off"
+			var word := Text.say("screens.settings.on") if on else Text.say("screens.settings.off")
 			var width := _text_width(word, SMALL)
 			_list.draw_string(_font, Vector2(size.x - PAD + 4.0 - width, base), word,
 					HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL, Palette.CHALK if chosen else Palette.CHALK_2)

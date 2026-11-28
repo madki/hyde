@@ -62,7 +62,7 @@ const NAME_SIZE := 40
 const LINE_SIZE := 16
 const FACT_SIZE := 17
 const BUTTON_SIZE := 18
-const BUTTON_TEXT := "Close the journal"
+const BUTTON_TEXT := "screens.ending.close"
 
 ## The facts: how long after the letter is whole the first comes, and the time between two.
 const FACTS_AFTER := 0.4
@@ -287,7 +287,7 @@ func _build() -> void:
 
 	# The button, bottom right, level with the foot of the column.
 	_button = Button.new()
-	_button.text = BUTTON_TEXT
+	_button.text = Text.say(BUTTON_TEXT)
 	_button.focus_mode = Control.FOCUS_NONE
 	_button.visible = false
 	_button.add_theme_font_size_override("font_size", BUTTON_SIZE)
@@ -393,23 +393,23 @@ static func facts(ended: RulesRun) -> Array[String]:
 	var last: Dictionary = ended.last if ended.last is Dictionary else {}
 	var night := int(last.get("night", ended.night))
 	var round_no := int(last.get("round", ended.round))
-	lines.append("Night %d of %d, %s" % [night + 1, Rules.night_count(),
-			"the Scene" if round_no == 2 else "round %d" % (round_no + 1)])
+	lines.append(Text.say("screens.ending.where.scene" if round_no == 2 else "screens.ending.where.round",
+			{night = night + 1, nights = Rules.night_count(), round = round_no + 1}))
 	var stats := ended.stats
 	if String(stats.best_name) != "":
-		lines.append("Best hand: %s, %d" % [stats.best_name, int(stats.best)])
-	lines.append("Hands played: %d as Jekyll, %d as Hyde" % [int(stats.jekyll_hands), int(stats.hyde_hands)])
-	lines.append("Draughts: %d, salts: %d" % [int(stats.drinks), int(stats.salts)])
+		lines.append(Text.say("screens.ending.best", {name = stats.best_name, score = int(stats.best)}))
+	lines.append(Text.say("screens.ending.hands", {jekyll = int(stats.jekyll_hands), hyde = int(stats.hyde_hands)}))
+	lines.append(Text.say("screens.ending.draughts", {drinks = int(stats.drinks), salts = int(stats.salts)}))
 	if last.has("paper"):
-		lines.append("The line at the end: %d Paper against %d Ink" % [int(last.paper), int(last.ink)])
+		lines.append(Text.say("screens.ending.line", {paper = int(last.paper), ink = int(last.ink)}))
 	if ended.ending == "hyde":
 		match ended.ended_by:
 			"line":
-				lines.append("His Roots outnumbered yours: %d against %d" % [int(last.get("ink", 0)), int(last.get("paper", 0))])
+				lines.append(Text.say("screens.ending.lost.line", {ink = int(last.get("ink", 0)), paper = int(last.get("paper", 0))}))
 			"short":
-				lines.append("Short of the target: %d against %d" % [int(last.get("score", 0)), int(last.get("target", 0))])
+				lines.append(Text.say("screens.ending.lost.short", {score = int(last.get("score", 0)), target = int(last.get("target", 0))}))
 			"gaveup":
-				lines.append("Given up")
+				lines.append(Text.say("screens.ending.lost.gaveup"))
 	return lines
 
 

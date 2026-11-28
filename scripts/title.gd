@@ -39,12 +39,12 @@ const SHAKE := 0.006
 ## into the other through the dark.
 @export var change := Change.VISIT
 
-const ROW_SHIFT := "Press SHIFT"
-const ROW_BEGIN := "Begin"
-const ROW_RESUME := "Resume"
-const ROW_HELP := "How to play"
-const ROW_SETTINGS := "Settings"
-const ROW_QUIT := "Quit"
+const ROW_SHIFT := "screens.title.shift"
+const ROW_BEGIN := "screens.title.begin"
+const ROW_RESUME := "screens.title.resume"
+const ROW_HELP := "screens.title.help"
+const ROW_SETTINGS := "screens.title.settings"
+const ROW_QUIT := "screens.title.quit"
 const RAIN := "amb_title" ## the street's loop
 
 var _visit: Tween
@@ -179,8 +179,8 @@ func _show_rows(first: Array[String], keep: bool = true) -> void:
 		rows.append(ROW_QUIT)
 	_rows = rows
 	var given: Array = []
-	for text in rows:
-		given.append({text = text})
+	for key in rows:
+		given.append({text = Text.say(key)})
 	_panel.set_rows(given, keep)
 
 

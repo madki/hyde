@@ -10,51 +10,10 @@ const STORY_HEADER := ["key", "en", "_when", "_limit", "_hand", "_from"]
 ## Where the scripts are that read the tables.
 const READERS := ["res://scripts", "res://sim"]
 ## Scripts whose strings only a developer sees.
-const STAYS := ["res://scripts/perf.gd", "res://scripts/shot.gd", "res://scripts/arena_cards.gd"]
+const STAYS := ["res://scripts/perf.gd", "res://scripts/shot.gd", "res://scripts/arena_cards.gd",
+		"res://scripts/title_arrange.gd"]
 ## Calls whose strings only a developer sees.
-const DEVELOPER_CALLS := ["push_error(", "print(", "Shot."]
-## Scripts whose words are not yet moved into the tables. Each group is taken out as its words
-## move, until the list is empty.
-const NOT_YET := [
-	# The screens, and every other script.
-	"res://scripts/alley.gd",
-	"res://scripts/alley_background.gd",
-	"res://scripts/arena.gd",
-	"res://scripts/arena_border.gd",
-	"res://scripts/arena_burst.gd",
-	"res://scripts/arena_card_pictures.gd",
-	"res://scripts/arena_crack.gd",
-	"res://scripts/arena_ghost_marks.gd",
-	"res://scripts/arena_ink.gd",
-	"res://scripts/arena_layout.gd",
-	"res://scripts/arena_numbers_preview.gd",
-	"res://scripts/arena_pour.gd",
-	"res://scripts/arena_shake.gd",
-	"res://scripts/arena_stage.gd",
-	"res://scripts/ending.gd",
-	"res://scripts/lab.gd",
-	"res://scripts/lab_background.gd",
-	"res://scripts/music.gd",
-	"res://scripts/palette.gd",
-	"res://scripts/pencil.gd",
-	"res://scripts/place_panel.gd",
-	"res://scripts/run_save.gd",
-	"res://scripts/scene_flow.gd",
-	"res://scripts/settings.gd",
-	"res://scripts/settings_cog.gd",
-	"res://scripts/settings_sheet.gd",
-	"res://scripts/sfx.gd",
-	"res://scripts/shop_deck_strip.gd",
-	"res://scripts/shop_deck_view.gd",
-	"res://scripts/shop_keys.gd",
-	"res://scripts/shop_sheet.gd",
-	"res://scripts/shop_ware.gd",
-	"res://scripts/split_transition.gd",
-	"res://scripts/title.gd",
-	"res://scripts/title_arrange.gd",
-	"res://scripts/title_background.gd",
-	"res://scripts/wordmark.gd",
-]
+const DEVELOPER_CALLS := ["push_error(", "push_warning(", "assert(", "print(", "Shot."]
 
 
 func test_each_file_is_well_formed() -> void:
@@ -112,7 +71,7 @@ func test_no_words_left_in_the_scripts() -> void:
 		chapters[row._from] = true
 	var upper := RegEx.create_from_string("[A-Z]")
 	for path: String in _scripts(["res://scripts"]):
-		if path in STAYS or path in NOT_YET or path.ends_with("_bench.gd"):
+		if path in STAYS or path.ends_with("_bench.gd"):
 			continue
 		for line: String in FileAccess.get_file_as_string(path).split("\n"):
 			var developer := false

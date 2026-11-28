@@ -1,1 +1,101 @@
 key,en,_when,_limit
+screens.title.shift,Press SHIFT,"The title, before the first Shift: the only row of the menu",14 chars
+screens.title.resume,Resume,"The title menu, when a run was kept",14 chars
+screens.title.begin,Begin,"The title menu, to start a new run",14 chars
+screens.title.help,How to play,"The title menu, opens the help book",14 chars
+screens.title.settings,Settings,"The title menu, opens the settings",14 chars
+screens.title.quit,Quit,"The title menu on a desktop, quits the game",14 chars
+screens.settings.heading,Settings,"The settings sheet, its heading",30 chars
+screens.settings.music,Music,"The settings sheet, the music volume row",14 chars
+screens.settings.effects,Effects,"The settings sheet, the sound effects volume row",14 chars
+screens.settings.full_screen,Full screen,"The settings sheet, the full screen switch",14 chars
+screens.settings.reduce_flashes,Reduce flashes,"The settings sheet, the switch that softens flashes",14 chars
+screens.settings.quit,Quit game,"The settings sheet on a desktop, quits the game",14 chars
+screens.settings.close,Close,"The settings sheet, closes it",14 chars
+screens.settings.on,On,"The settings sheet, beside a switch that is on",14 chars
+screens.settings.off,Off,"The settings sheet, beside a switch that is off",14 chars
+screens.settings.note,"Up and Down choose, Left and Right change, Esc closes","The settings sheet, the keys at its foot",80 chars
+screens.panel.sold,sold,"A menu panel, on a row that was bought",14 chars
+screens.panel.free,free,"A menu panel, on a row whose price is nothing",14 chars
+screens.panel.salt,salt,"A menu panel, beside the doses of salt held",14 chars
+screens.passage.lab,Dawn. Jekyll held the table: the laboratory.,The passage from the table to the laboratory,80 chars
+screens.passage.alley,Dawn. Hyde held the table: the back alley.,The passage from the table to the back alley,80 chars
+screens.lab.heading,The Laboratory,"The laboratory, its heading",30 chars
+screens.shop.salt,Salt ×{n},"The laboratory or the alley, the doses of salt in the header",14 chars
+screens.shop.leave,Leave,"The laboratory or the alley, the button that goes on to the night",14 chars
+screens.lab.leave,Night {no}: {title},"The laboratory, beside Leave: the night it goes on to",80 chars
+screens.lab.dawn.nothing,Dawn {no} brought nothing new.,"The laboratory, its opening line, when the dawn brought nothing",80 chars
+screens.lab.dawn.brings,Dawn {no} brought two of his {brings}.,"The laboratory, its opening line, when the dawn brought two of his cards",80 chars
+screens.lab.dawn.unlocks,Dawn {no} brought {unlocks} to buy.,"The laboratory, its opening line, when the dawn brought a card to buy",80 chars
+screens.lab.dawn.both,"Dawn {no} brought two of his {brings}, and {unlocks} to buy.","The laboratory, its opening line, when the dawn brought both",80 chars
+screens.lab.held,Held: {held} of {slots},"The laboratory, at the left of the rack of instruments held",30 chars
+screens.lab.held.drop,{text} Enter or a click drops it.,"The laboratory, an instrument held, pointed at",80 chars
+screens.lab.cards,Cards,"The laboratory, the heading over the cards for sale",30 chars
+screens.lab.instruments,Instruments & salt,"The laboratory, the heading over the instruments and the salt",30 chars
+screens.lab.service,Service,"The laboratory, the heading over the service",30 chars
+screens.lab.salt.name,A dose of salt,"The laboratory, the salt for sale",80 chars
+screens.lab.salt.text,One more dose for the nights ahead.,"The laboratory, the salt for sale, pointed at",80 chars
+screens.lab.service.name,Strike a card,"The laboratory, the service",80 chars
+screens.lab.service.text,"Take a card out of his deck for good, for that card's price.","The laboratory, the service, pointed at",80 chars
+screens.lab.service.none,No card is left in his deck.,"The laboratory, the service, when the deck is empty",80 chars
+screens.lab.strike.heading,Strike a card,"The laboratory, the deck opened to strike a card: its heading",30 chars
+screens.lab.strike.lead,A card struck here leaves his deck for good.,"The laboratory, the deck opened to strike a card: under its heading",80 chars
+screens.shop.salt.name,A dose of salt,"A shop, the salt, when its place gives it no name",80 chars
+screens.shop.free,free,"The laboratory or the alley, the price of a thing that costs nothing",14 chars
+screens.shop.sold,sold,"The laboratory or the alley, the empty slot of a thing bought",14 chars
+screens.shop.taken,taken,"The laboratory or the alley, the empty slot of a thing taken",14 chars
+screens.alley.heading,The back alley,"The back alley, its heading",30 chars
+screens.alley.leave,Night {no}: {title},"The back alley, beside Leave: the night it goes on to",80 chars
+screens.alley.cards,Cards,"The back alley, the heading over the Habits",30 chars
+screens.alley.dawn.nothing,Dawn {no}.,"The back alley, beside the cards, when the dawn brought nothing",80 chars
+screens.alley.dawn.brings,Dawn {no} brought two more {brings}.,"The back alley, beside the cards, when the dawn brought two of his cards",80 chars
+screens.alley.dawn.unlocks,Dawn {no}. The laboratory may sell {unlocks} now.,"The back alley, beside the cards, when the dawn brought a card to buy",80 chars
+screens.alley.dawn.both,Dawn {no} brought two more {brings}. The laboratory may sell {unlocks} now.,"The back alley, beside the cards, when the dawn brought both",80 chars
+screens.alley.habit.heading,"A Habit, free","The back alley, beside the cards, no Habit pointed at",30 chars
+screens.alley.habit.heading.on,Habit on the {root},"The back alley, beside the cards, a Habit pointed at",30 chars
+screens.alley.habit.text,"One, on one of his Roots. Each point of Habit makes every Root of that symbol worth {chips} more chips, and gives {mult} mult for each one he plays.","The back alley, beside the cards, no Habit pointed at and none taken",80 chars
+screens.alley.habit.text.on,"{habit} now, {adds} more here. Each point makes every {name} worth {chips} more chips, and gives {mult} mult for each one he plays.","The back alley, beside the cards, a Habit pointed at",80 chars
+screens.alley.habit.taken,"Taken, on the {root}.","The back alley, beside the cards, once the Habit is taken",80 chars
+screens.alley.habit.none,No Habit to take: none of his Roots is in the deck.,"The back alley, beside the cards, when he has no Root in the deck",80 chars
+screens.alley.taken,taken,"The back alley, the slot of the free thing taken",14 chars
+screens.alley.gone,gone,"The back alley, the slots of the free things not taken, once one is",14 chars
+screens.alley.instruments,Instruments & salt,"The back alley, the heading over the instruments and the salt",30 chars
+screens.alley.salt.name,A dose of salt,"The back alley, the street chemist's salt",80 chars
+screens.alley.salt.doses.one,You hold {doses} dose.,"The back alley, the salt, pointed at, when one dose is held",80 chars
+screens.alley.salt.doses.many,You hold {doses} doses.,"The back alley, the salt, pointed at, when other than one dose is held",80 chars
+screens.alley.held,Held · {held} of {slots},"The back alley, the heading over the rack, when an instrument is held",30 chars
+screens.alley.held.drop,"{text} Dropped, it is gone.","The back alley, an instrument held, pointed at",80 chars
+screens.alley.held.drop_word,drop,"The back alley, under each instrument held",14 chars
+screens.alley.held.empty,empty,"The back alley, a free place in the rack",14 chars
+screens.alley.hint,"Arrows to choose, Enter to take. D opens the deck.","The back alley, at the foot of the page",80 chars
+screens.alley.not_now,Not now.,"The back alley, a move refused with no reason given",80 chars
+screens.deck.strip,Deck,"The laboratory or the alley, the strip of the deck: its name",14 chars
+screens.deck.strip.one,· {n} card,"The strip of the deck, after its name, when it holds one card",30 chars
+screens.deck.strip.many,· {n} cards,"The strip of the deck, after its name, when it holds other than one card",30 chars
+screens.deck.paper,Paper {n},"The strip of the deck, the gauge's left end",14 chars
+screens.deck.ink,{n} Ink,"The strip of the deck, the gauge's right end",14 chars
+screens.deck.tooltip,See the deck,The pointer rests on the strip of the deck,80 chars
+screens.deck.tooltip.key,See the deck ({key}),"The pointer rests on the strip of the deck, which has a key",80 chars
+screens.deck.heading.empty,"Deck, {n} cards","The deck opened, its heading, when it is empty",30 chars
+screens.deck.heading.one,"Deck, {n} card  ·  Paper {paper} : {ink} Ink","The deck opened, its heading, when it holds one card",80 chars
+screens.deck.heading.many,"Deck, {n} cards  ·  Paper {paper} : {ink} Ink","The deck opened, its heading, when it holds more than one card",80 chars
+screens.deck.choose,Choose a card,"The deck opened to choose a card, when its place gives no heading",30 chars
+screens.deck.foot.empty,Nothing is in the deck.,"The deck opened to look at, when it is empty",80 chars
+screens.deck.foot.close,Escape or a click to close,"The deck opened to look at, at its foot",80 chars
+screens.deck.foot.none,There is no card to choose.  Escape to go back,"The deck opened to choose, when no card is pointed at",80 chars
+screens.deck.foot.cannot,It cannot be chosen now.,"The deck opened to choose, a card pointed at that cannot be, with no reason given",80 chars
+screens.deck.foot.choose,"{name}  ·  Enter or a click to choose, Escape to go back","The deck opened to choose, a card pointed at that costs nothing",80 chars
+screens.deck.foot.choose.price.one,"{name} for {price} sovereign  ·  Enter or a click to choose, Escape to go back","The deck opened to choose, a card pointed at that costs one sovereign",80 chars
+screens.deck.foot.choose.price.many,"{name} for {price} sovereigns  ·  Enter or a click to choose, Escape to go back","The deck opened to choose, a card pointed at that costs more than one sovereign",80 chars
+screens.deck.this_card,This card,"The deck opened to choose, a card pointed at that has no name",80 chars
+screens.deck.not_now,not now,"The deck opened to choose, on a card that cannot be chosen",14 chars
+screens.ending.where.round,"Night {night} of {nights}, round {round}","The ending, the first fact: where the run ended, in a round",80 chars
+screens.ending.where.scene,"Night {night} of {nights}, the Scene","The ending, the first fact: where the run ended, in the Scene",80 chars
+screens.ending.best,"Best hand: {name}, {score}","The ending, a fact: the best hand of the run",80 chars
+screens.ending.hands,"Hands played: {jekyll} as Jekyll, {hyde} as Hyde","The ending, a fact: the hands played as each man",80 chars
+screens.ending.draughts,"Draughts: {drinks}, salts: {salts}","The ending, a fact: the draughts and salts taken",80 chars
+screens.ending.line,The line at the end: {paper} Paper against {ink} Ink,"The ending, a fact: the line when the run ended",80 chars
+screens.ending.lost.line,His Roots outnumbered yours: {ink} against {paper},"The ending of a loss to the line, its last fact",80 chars
+screens.ending.lost.short,Short of the target: {score} against {target},"The ending of a loss short of the target, its last fact",80 chars
+screens.ending.lost.gaveup,Given up,"The ending of a run given up, its last fact",80 chars
+screens.ending.close,Close the journal,"The ending, the button that goes back to the title",14 chars

@@ -158,7 +158,7 @@ func open(cards: Array, hyde_has_table: bool, picker: bool, heading: String, lea
 				coin.draw.connect(_draw_coin.bind(coin, card, not can))
 				card.add_child(coin)
 			elif not can:
-				card.set_tag("not now", true)
+				card.set_tag(Text.say("screens.deck.not_now"), true)
 		_body.add_child(card)
 		_cards.append(card)
 	_scroll = 0.0
@@ -379,21 +379,21 @@ func _show_lit() -> void:
 		_cards[i].position = _places[i] - Vector2(0.0, LIFT if lit else 0.0)
 	_foot.add_theme_color_override("font_color", Palette.CHALK_2)
 	if not _picker:
-		_foot.text = "Nothing is in the deck." if _cards.is_empty() else "Escape or a click to close"
+		_foot.text = Text.say("screens.deck.foot.empty") if _cards.is_empty() else Text.say("screens.deck.foot.close")
 		return
 	if _at < 0:
-		_foot.text = "There is no card to choose.  Escape to go back"
+		_foot.text = Text.say("screens.deck.foot.none")
 		return
 	var entry: Dictionary = _entries[_at]
 	if not bool(entry.get("ok", true)):
-		_foot.text = String(entry.get("why", "It cannot be chosen now."))
+		_foot.text = String(entry.get("why", Text.say("screens.deck.foot.cannot")))
 		_foot.add_theme_color_override("font_color", Palette.WARN)
 		return
 	var price := int(entry.get("price", 0))
-	var cost := ""
+	var key := "screens.deck.foot.choose"
 	if price > 0:
-		cost = " for %d sovereign%s" % [price, "" if price == 1 else "s"]
-	_foot.text = "%s%s  ·  Enter or a click to choose, Escape to go back" % [entry.get("name", "This card"), cost]
+		key = "screens.deck.foot.choose.price.one" if price == 1 else "screens.deck.foot.choose.price.many"
+	_foot.text = Text.say(key, {name = entry.get("name", Text.say("screens.deck.this_card")), price = price})
 
 
 # The coin before a price in a card's foot: at the left end of the tag's words, where the tag

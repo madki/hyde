@@ -169,8 +169,8 @@ func show_racked(key: String, ware_name: String = "", detail: String = "") -> vo
 
 
 ## Shows a dose of salt as its folded paper.
-func show_salt(ware_name: String = "A dose of salt", detail: String = "") -> void:
-	_show_small("salt", "", ware_name, detail)
+func show_salt(ware_name: String = "", detail: String = "") -> void:
+	_show_small("salt", "", ware_name if ware_name != "" else Text.say("screens.shop.salt.name"), detail)
 
 
 ## Shows a service done to a card (striking one): a card with a stroke across it.
@@ -219,9 +219,9 @@ func set_offer(offer: Dictionary, purse: int) -> void:
 	var price := int(offer.get("price", 0))
 	set_price(price)
 	if offer.get("sold", false):
-		set_state(State.BOUGHT, "", "sold")
+		set_state(State.BOUGHT, "", Text.say("screens.shop.sold"))
 	elif offer.get("taken", false):
-		set_state(State.BOUGHT, "", "taken")
+		set_state(State.BOUGHT, "", Text.say("screens.shop.taken"))
 	elif offer.get("ok", true):
 		set_state(State.AVAILABLE)
 	else:
@@ -522,7 +522,7 @@ func _draw_tag(top: float) -> void:
 		return
 	var dear := _state == State.TOO_DEAR
 	var colour := Palette.WARN if dear else Color(Palette.GOLD, faint)
-	var words := "free" if _price == 0 else str(_price)
+	var words := Text.say("screens.shop.free") if _price == 0 else str(_price)
 	var width := _heavy.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, PRICE_SIZE).x
 	var coin := 0.0 if _price == 0 else COIN * 2.0 + 5.0
 	var left := mid - (coin + width) * 0.5
