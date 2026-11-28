@@ -12,7 +12,7 @@ static func add(t: ArenaTable, result: Dictionary) -> void:
 		if e.t == "shift":
 			if int(e.ev.lost_stored) > 0:
 				t.beats.add(func() -> void:
-					t.stage.show_caption("The stored restraint is lost.")
+					t.stage.show_caption(Text.say("notices.salt"))
 					t.beats.sound("low_note", 0.84, 0.8)
 					t.mark("restraint/stored", 0)
 					await t.stage.clear_caption())

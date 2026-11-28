@@ -90,8 +90,8 @@ static func add(t: ArenaTable, result: Dictionary) -> void:
 				score_to = e.to
 				_total(t, score_to)
 				for step: Dictionary in steps:
-					if step.kind == "effect" and step.label in ["no restraint", "no Craving"]:
-						ArenaMomentAfter.unlock(t, step.label == "no restraint")
+					if step.kind == "effect" and _lock(step) != "":
+						ArenaMomentAfter.unlock(t, _lock(step) == "restraint")
 			"stored_spent":
 				pass # performed with the score, a drop at a time
 			"restraint", "craving", "breed", "turn", "cheque":
@@ -153,7 +153,7 @@ static func _lay(t: ArenaTable, order: Array, laid: Dictionary) -> void:
 static func _score(t: ArenaTable, steps: Array, laid: Dictionary, eyes: Array, colour: Color,
 		stinger: String) -> void:
 	var base: Dictionary = steps[0]
-	var note := "(hunted)" if str(base.label).ends_with(", hunted") else ""
+	var note := Text.say("notices.pop.hunted") if str(base.label).ends_with(", hunted") else ""
 	var hand_name := str(base.label).trim_suffix(", hunted")
 	t.beats.add_call(func() -> void: _began_ms = Time.get_ticks_msec())
 	t.beats.add(func() -> void:
@@ -212,7 +212,7 @@ static func _step(t: ArenaTable, step: Dictionary, n: int, laid: Dictionary, eye
 	if step.chips != 0:
 		words = "+%d" % step.chips
 	elif step.mult != 0:
-		words = "+%d mult" % step.mult
+		words = Text.say("notices.pop.mult", {"mult": step.mult})
 	var pays: bool = step.kind == "gauge" and step.gauge in ["temper", "habit"]
 	match step.kind:
 		"root", "factor":
@@ -236,10 +236,10 @@ static func _step(t: ArenaTable, step: Dictionary, n: int, laid: Dictionary, eye
 				ArenaPop.hop(t.beats, laid.get(step.of), hop)
 			if step.chips == 0 and step.mult == 0:
 				words = step.label
-				if step.label == "no restraint":
+				if _lock(step) == "restraint":
 					t.beats.sound("lock")
 					t.follow(t.numbers.restraint.set_lock(true))
-				elif step.label == "no Craving":
+				elif _lock(step) == "craving":
 					t.beats.sound("lock")
 					t.play(t.symbols.set_lock.bind(true))
 				if str(step.label).begins_with("draws") and card:
@@ -302,7 +302,7 @@ static func _gauge_chips(t: ArenaTable, step: Dictionary, card: ArenaCard, colou
 	var at := _above(card)
 	var big := _pop_size(20, climb)
 	ArenaPop.text(t.beats, t.travel, at, "+%d" % (step.chips - given), colour, big, _pop_rise(climb))
-	ArenaPop.text(t.beats, t.travel, at + Vector2(0.0, big), "+%d %s" % [given, row.capitalize()],
+	ArenaPop.text(t.beats, t.travel, at + Vector2(0.0, big), Text.say("notices.pop." + row, {"chips": given}),
 			_gauge_colour(row), _pop_size(15, climb), _pop_rise(climb))
 	return true
 
@@ -327,8 +327,20 @@ static func _pay(t: ArenaTable, step: Dictionary, card: ArenaCard, paid: Diction
 	pulse.tween_method(func(a: float) -> void: t.symbols.set_pay(sym, row, 1.0, sin(a * PI)), 0.0, 1.0,
 			beat * PAY_PULSE)
 	await pulse.finished
-	await ArenaPop.fly_text(t.beats, t.travel, t.symbols.pay_from(sym), t.numbers.mult_place(), "+%d mult" % step.mult, tint,
+	await ArenaPop.fly_text(t.beats, t.travel, t.symbols.pay_from(sym), t.numbers.mult_place(),
+			Text.say("notices.pop.mult", {"mult": step.mult}), tint,
 			beat * PAY_FLIGHT)
+
+
+# What a step of the Mask locks, read from the rules' words for it: "restraint" (Jekyll's
+# face), "craving" (Hyde's) or "" for any other step.
+static func _lock(step: Dictionary) -> String:
+	match str(step.label).to_lower():
+		"no restraint":
+			return "restraint"
+		"no craving":
+			return "craving"
+	return ""
 
 
 static func _gauge_colour(row: String) -> Color:

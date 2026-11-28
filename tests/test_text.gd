@@ -16,27 +16,6 @@ const DEVELOPER_CALLS := ["push_error(", "print(", "Shot."]
 ## Scripts whose words are not yet moved into the tables. Each group is taken out as its words
 ## move, until the list is empty.
 const NOT_YET := [
-	# Notices and captions in play.
-	"res://scripts/arena_beats.gd",
-	"res://scripts/arena_captions.gd",
-	"res://scripts/arena_card_moments.gd",
-	"res://scripts/arena_controls.gd",
-	"res://scripts/arena_moment_after.gd",
-	"res://scripts/arena_moment_breakout.gd",
-	"res://scripts/arena_moment_cards.gd",
-	"res://scripts/arena_moment_discard.gd",
-	"res://scripts/arena_moment_drink.gd",
-	"res://scripts/arena_moment_end.gd",
-	"res://scripts/arena_moment_pass.gd",
-	"res://scripts/arena_moment_play.gd",
-	"res://scripts/arena_moment_rescue.gd",
-	"res://scripts/arena_moment_round.gd",
-	"res://scripts/arena_moment_salt.gd",
-	"res://scripts/arena_moment_shift.gd",
-	"res://scripts/arena_notice.gd",
-	"res://scripts/arena_pace.gd",
-	"res://scripts/arena_pop.gd",
-	"res://scripts/arena_reward.gd",
 	# Hover notes, the Shift sheet and tooltips.
 	"res://scripts/arena_card.gd",
 	"res://scripts/arena_card_note.gd",

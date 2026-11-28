@@ -163,13 +163,13 @@ func _init() -> void:
 	_holder.add_child(_sheet)
 	_title.add_theme_font_override("font", _heavy)
 	_title.add_theme_font_size_override("font_size", TITLE_SIZE)
-	_hint.text = "click or press Space"
+	_hint.text = Text.say("notices.notice.hint")
 	_hint.add_theme_font_override("font", _light)
 	_hint.add_theme_font_size_override("font_size", HINT_SIZE)
 	for label: Label in [_title, _hint]:
 		_dress_label(label)
 		_sheet.add_child(label)
-	_button.text = "Continue"
+	_button.text = Text.say("notices.notice.continue")
 	_button.focus_mode = Control.FOCUS_NONE
 	_button.add_theme_font_override("font", _heavy)
 	_button.add_theme_font_size_override("font_size", LINE_SIZE)
@@ -287,7 +287,7 @@ func _build() -> void:
 	_clear()
 	_tone_name = _what.get("tone", "plain")
 	if not TONES.has(_tone_name):
-		push_warning("A notice has no tone '%s': it is shown plain." % _tone_name)
+		push_warning("a notice has no tone '%s': it is shown plain." % _tone_name)
 		_tone_name = "plain"
 	_tone = TONES[_tone_name]
 	_title.text = _what.get("title", "")

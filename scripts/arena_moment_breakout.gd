@@ -41,7 +41,7 @@ static func add(t: ArenaTable, _e: Dictionary) -> void:
 			var gap := ArenaMomentShift.TURN_GAP if ArenaMomentShift.staged(t) else 0.0
 			t.follow(t.hand.turn_to(t.entry, true, gap))
 			t.mark("restraint/meter", 0)
-			ArenaMomentShift.name_across(t, "He breaks out.", true))
+			ArenaMomentShift.name_across(t, Text.say("notices.breakout.name"), true))
 		burst.queue_free())
 	# The words stay while the ink thins away, and a little longer.
 	t.beats.add_wait(ArenaMomentShift.NAME_TIME + ArenaMomentShift.NAME_FADE_WAIT - ArenaBurst.THIN_TIME)

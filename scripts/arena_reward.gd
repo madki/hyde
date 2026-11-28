@@ -57,7 +57,7 @@ func _init() -> void:
 	var font := FontVariation.new()
 	font.base_font = ThemeDB.fallback_font
 	font.variation_embolden = 0.9
-	_none.text = "Take none"
+	_none.text = Text.say("notices.reward.none")
 	_none.focus_mode = Control.FOCUS_NONE
 	_none.visible = false
 	_none.add_theme_font_override("font", font)

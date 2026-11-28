@@ -3,9 +3,10 @@ class_name ArenaCaptions
 ## bringing Roots to the hand, and a Root changing side. Each takes the names the engine gives
 ## (in the stance the table is in) and writes the line; it works out no rule.
 
+## The number words, kept for the help book's page until it reads them with Text.number.
 const NUMBERS := ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"]
-## What an Ink Root in the deck means, in the rules' words.
-const INK_MEANS := "Only Hyde plays Ink Roots; Jekyll only when he tames the Other. If Ink Roots outnumber Paper Roots when a round ends, the run is lost."
+## The causes of `joins` that are his first arrival, each a group of four.
+const ARRIVALS := ["arrival", "first_breakout", "first_window", "first_other"]
 
 
 ## Why cards join the deck, for `joins`:
@@ -19,21 +20,19 @@ const INK_MEANS := "Only Hyde plays Ink Roots; Jekyll only when he tames the Oth
 ## - "dawn": his two Roots at dawn.
 ## - "reward", "bought": a card taken after a won round, or bought.
 static func joins(cause: String, names: Array) -> String:
+	if cause in ARRIVALS:
+		return Text.say("notices.joins.arrival")
 	match cause:
-		"arrival", "first_breakout", "first_window", "first_other":
-			return "He arrives. Four of his Roots join the deck."
-		"breakout":
-			return "He breaks out. %s join the deck." % _capital(list(names))
+		"breakout", "dawn":
+			return Text.say("notices.joins." + cause, {"names": _capital(list(names))})
 		"rollover":
-			return "%s joins the deck." % _first(names)
+			return Text.say("notices.joins.rollover", {"name": _first(names)})
 		"no_paper":
-			return "Nothing is left to stain. %s joins the deck." % _capital(_a(_first(names)))
-		"dawn":
-			return "Dawn. %s join the deck." % _capital(list(names))
+			return Text.say("notices.joins.no_paper", {"name": _capital(_a(_first(names)))})
 	# A reward or a card bought.
 	if names.size() == 1:
-		return "%s joins the deck." % _first(names)
-	return "%s join the deck." % _capital(list(names))
+		return Text.say("notices.joins.card.one", {"name": _first(names)})
+	return Text.say("notices.joins.card.many", {"names": _capital(list(names))})
 
 
 ## The notice shown when Roots of his join the deck by a rule: {title, lines}, the lines being
@@ -42,78 +41,31 @@ static func joins(cause: String, names: Array) -> String:
 ## no notice; `symbol` is the label of the symbol whose Craving rolled over, for "rollover".
 static func joins_notice(cause: String, paper: int, ink: int,
 		symbol: String = "") -> Dictionary:
-	var said: Array
-	match cause:
-		"arrival":
-			said = arrival()
-		"first_breakout":
-			said = first_breakout()
-		"first_window":
-			said = first_window()
-		"first_other":
-			said = first_other()
-		"breakout":
-			said = breakout()
-		"rollover":
-			said = rollover(symbol)
-		"no_paper":
-			said = no_paper()
-		_:
-			said = dawn()
-	return {"title": said[0], "lines": [said[1], INK_MEANS, line_stands(paper, ink)]}
-
-
-## Each cause's title and why, for `joins_notice`.
-static func arrival() -> Array:
-	return ["Hyde arrives", "The first draught brings him, and four of his Roots come with him."]
-
-
-static func first_breakout() -> Array:
-	return ["Hyde arrives", "He breaks out without the draught, and four of his Roots come with him."]
-
-
-static func first_window() -> Array:
-	return ["Hyde arrives", "The window lets him in unasked, and four of his Roots come with him."]
-
-
-static func first_other() -> Array:
-	return ["Hyde arrives", "He is here at last, and four of his Roots come with him."]
-
-
-static func breakout() -> Array:
-	return ["He breaks out", "Restraint gave way, and two of his Roots come with him."]
-
-
-static func rollover(symbol: String) -> Array:
-	return ["A Habit forms", "Craving for the %s reached 3, and the Habit breeds a copy." % symbol]
-
-
-static func no_paper() -> Array:
-	return ["Nothing left to stain", "The draught found no Paper Root to stain, so an Ink Root joins."]
-
-
-static func dawn() -> Array:
-	return ["Dawn", "The night is over, and it leaves two of his Roots in the deck."]
+	if not cause in ARRIVALS + ["breakout", "rollover", "no_paper"]:
+		cause = "dawn"
+	return {"title": Text.say("notices.arrival." + cause + ".title"),
+		"lines": [Text.say("notices.arrival." + cause + ".1", {"symbol": symbol}),
+		Text.say("notices.ink_means"), line_stands(paper, ink)]}
 
 
 ## The line as it will stand.
 static func line_stands(paper: int, ink: int) -> String:
-	return "The line: Paper %d, Ink %d." % [paper, ink]
+	return Text.say("notices.line.stands", {"paper": paper, "ink": ink})
 
 
 ## Why a gauge grew, said while its new value stands beside it: `cause` is "rollover" (a
 ## Craving of three became a Habit) or "turn" (Tame the Other), `symbol` the symbol's name.
 static func grows(cause: String, symbol: String) -> String:
 	if cause == "turn":
-		return "%s: its Craving is turned to Temper." % RulesConfig.HANDS.jekyll.sublimation.name
-	return "Craving reached 3: %s is a Habit now." % symbol
+		return Text.say("notices.grows.turn", {"name": RulesConfig.HANDS.jekyll.sublimation.name})
+	return Text.say("notices.grows.rollover", {"symbol": symbol})
 
 
-## A man brings Roots to the hand: `man` is "Jekyll" or "Hyde", `names` what he brings.
+## A man brings Roots to the hand: `man` is his name, `names` what he brings.
 static func brings(man: String, names: Array) -> String:
 	if names.is_empty():
-		return "He finds none of his Roots to bring."
-	return "%s brings %s." % [man, list(names)]
+		return Text.say("notices.brings.none")
+	return Text.say("notices.brings", {"man": man, "names": list(names)})
 
 
 ## A Root changes side: `change` is "stain" (a drink), "convert" (the rescue) or "turn" (Tame
@@ -121,10 +73,10 @@ static func brings(man: String, names: Array) -> String:
 static func changes(change: String, from: String, to: String) -> String:
 	match change:
 		"stain":
-			return "The draught stains %s. It is %s now." % [_a(from), _a(to)]
+			return Text.say("notices.changes.stain", {"from": _a(from), "to": _a(to)})
 		"convert":
-			return "He takes the %s." % from
-	return "%s is turned to %s." % [from, to]
+			return Text.say("notices.changes.convert", {"name": from})
+	return Text.say("notices.changes.turn", {"from": from, "to": to})
 
 
 ## The notice shown when a Root changes side: {title, lines}. `change` is "stain" (a drink)
@@ -134,15 +86,15 @@ static func changes(change: String, from: String, to: String) -> String:
 static func changes_notice(change: String, from: String, to: String, paper: int, ink: int,
 		symbol: String = "", gain: int = 0, temper: int = 0) -> Dictionary:
 	if change == "turn":
-		var temper_line := "The %s had no Craving to turn to Temper." % symbol
+		var temper_line := Text.say("notices.changes.turn.none", {"symbol": symbol})
 		if gain > 0:
-			temper_line = "Its Craving is turned to Temper: the %s's Temper rises by %d, to %d." % [symbol, gain, temper]
+			temper_line = Text.say("notices.changes.turn.gain", {"symbol": symbol, "gain": gain, "temper": temper})
 		return {"title": RulesConfig.HANDS.jekyll.sublimation.name, "lines": [
-			"%s is %s again." % [from, _a(to)], temper_line,
+			Text.say("notices.changes.turn.1", {"from": from, "to": _a(to)}), temper_line,
 			line_moves(paper, ink, paper + 1, ink - 1)]}
-	return {"title": "The draught stains a Root", "lines": [
-		"He drank, so %s is %s now." % [from, _a(to)],
-		"He stains a Paper Root where it lies, and it becomes his.",
+	return {"title": Text.say("notices.changes.stain.title"), "lines": [
+		Text.say("notices.changes.stain.1", {"from": from, "to": _a(to)}),
+		Text.say("notices.changes.stain.2"),
 		line_moves(paper, ink, paper - 1, ink + 1)]}
 
 
@@ -150,15 +102,15 @@ static func changes_notice(change: String, from: String, to: String, paper: int,
 ## Paper names), `short` what the score lacked, and the line as it stands after (`paper`, `ink`).
 static func rescued_notice(names: Array, short: int, paper: int, ink: int) -> Dictionary:
 	var count := names.size()
-	return {"title": "Rescued", "lines": [
-		"He took %s, and covered the %s the score was short." % [list(names), ArenaMomentRound.thousands(short)],
-		"No pay, no card.",
+	return {"title": Text.say("notices.rescued.title"), "lines": [
+		Text.say("notices.rescued.1", {"names": list(names), "short": ArenaMomentRound.thousands(short)}),
+		Text.say("notices.rescued.2"),
 		line_moves(paper + count, ink - count, paper, ink)]}
 
 
-## The line moving from one standing to another, in the words of `line_stands`.
+## The line moving from one standing to another.
 static func line_moves(paper: int, ink: int, to_paper: int, to_ink: int) -> String:
-	return "%s to Paper %d, Ink %d." % [line_stands(paper, ink).trim_suffix("."), to_paper, to_ink]
+	return Text.say("notices.line.moves", {"paper": paper, "ink": ink, "to_paper": to_paper, "to_ink": to_ink})
 
 
 ## Names as a phrase: "a Corruption", "two Corruption", "a Piety and a Composure", "two Corruption and a Brutality".
@@ -166,17 +118,16 @@ static func list(names: Array) -> String:
 	var counts := {}
 	for name: String in names:
 		counts[name] = counts.get(name, 0) + 1
-	var parts: Array[String] = []
+	var parts: Array = []
 	for name: String in counts:
 		var n: int = counts[name]
-		parts.append(_a(name) if n == 1 else "%s %s" % [NUMBERS[mini(n, NUMBERS.size() - 1)], name])
-	if parts.size() == 1:
-		return parts[0]
-	return ", ".join(parts.slice(0, parts.size() - 1)) + " and " + parts[-1]
+		parts.append(_a(name) if n == 1 else Text.say("notices.count", {"n": Text.number(mini(n, 8)), "name": name}))
+	return Text.list(parts)
 
 
 static func _a(name: String) -> String:
-	return ("an " if name.left(1).to_lower() in ["a", "e", "i", "o", "u"] else "a ") + name
+	var vowel: bool = name.left(1).to_lower() in ["a", "e", "i", "o", "u"]
+	return Text.say("notices.an" if vowel else "notices.a", {"name": name})
 
 
 static func _first(names: Array) -> String:
