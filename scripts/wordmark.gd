@@ -59,7 +59,7 @@ func _ready() -> void:
 	resized.connect(queue_redraw)
 	_follow()
 	if Shot.has_arg("arrange"):
-		add_sibling.call_deferred(TitleArrange.new(self))
+		get_parent().add_child.call_deferred(TitleArrange.new(self)) # over everything, the menu too
 
 
 ## Where a place on the street's baked picture (in its 1920 x 1080 pixels) is on this control.
