@@ -282,9 +282,9 @@ func _quit() -> void:
 	quitting.emit()
 	if not is_inside_tree():
 		return
+	# The tree's own timer, so that closing the sheet meanwhile does not call the quit off.
 	var tree := get_tree()
-	await tree.create_timer(QUIT_DELAY, true, false, true).timeout
-	tree.quit()
+	tree.create_timer(QUIT_DELAY, true, false, true).timeout.connect(tree.quit)
 
 
 ## Sets a slider to `value` (to the nearest step, within 0 and 100). True if it changed.

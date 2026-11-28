@@ -58,6 +58,9 @@ func _ready() -> void:
 	rect = RECT
 	resized.connect(queue_redraw)
 	_follow()
+	# Every frame, after the tweens have moved the street: reading it in _process would be a
+	# frame late.
+	RenderingServer.frame_pre_draw.connect(_follow)
 	if Shot.has_arg("arrange"):
 		get_parent().add_child.call_deferred(TitleArrange.new(self)) # over everything, the menu too
 
@@ -79,8 +82,6 @@ func _input(event: InputEvent) -> void:
 		_mouse_seen = true
 
 
-func _process(_delta: float) -> void:
-	_follow()
 
 
 # Takes the street's face, lamps and dark, and leans with it.

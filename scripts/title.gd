@@ -117,7 +117,8 @@ func _on_row_chosen(index: int) -> void:
 		_open_settings()
 	elif row == ROW_QUIT:
 		Sfx.play("button")
-		get_tree().quit()
+		# After the sound has been heard, as the settings sheet's Quit does.
+		get_tree().create_timer(SettingsSheet.QUIT_DELAY).timeout.connect(get_tree().quit)
 	elif row == ROW_RESUME:
 		if SceneFlow.is_changing():
 			return
@@ -174,7 +175,7 @@ func _offer_begin() -> void:
 func _show_rows(first: Array[String], keep: bool = true) -> void:
 	var rows: Array[String] = first.duplicate()
 	rows.append_array([ROW_HELP, ROW_SETTINGS])
-	if not OS.has_feature("web"):
+	if SettingsSheet.can_quit():
 		rows.append(ROW_QUIT)
 	_rows = rows
 	var given: Array = []
