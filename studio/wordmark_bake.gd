@@ -1,6 +1,6 @@
 extends Node
-## Bakes the game's name for the title street, art/bg/title_wordmark.png: the name in two cuts
-## of one serif (upright, then italic), a small line under it and a plate under that. Desktop
+## Bakes the game's name for the title street, art/bg/title_wordmark.png: the name in two faces
+## (a pen-drawn display face, then the italic of a book serif), a small line under it and a plate under that. Desktop
 ## only; run it with tools/bake_wordmark.sh.
 ##
 ## The sheet holds drawing data as the figure layers' sheets do (studio/figure_data.gdshaderinc),
@@ -23,7 +23,8 @@ extends Node
 ## `--frames=/abs/dir` also writes the flat drawing and the sheet's light on black.
 
 const OUT := "res://art/bg/title_wordmark.png"
-const UPRIGHT := "res://studio/fonts/EBGaramond.ttf"
+const DISPLAY := "res://studio/fonts/AlmendraDisplay-Regular.ttf" # the name's first half
+const UPRIGHT := "res://studio/fonts/EBGaramond.ttf" # the small letters
 const ITALIC := "res://studio/fonts/EBGaramond-Italic.ttf"
 
 const WORK := Vector2i(2048, 1024) # twice the sheet
@@ -34,7 +35,9 @@ const PLATE := "CASE I: JEKYLL & HYDE"
 
 # The layout, in pixels of the working size.
 const NAME_WIDTH := 1700.0
-const NAME_WEIGHT := 500
+const NAME_WEIGHT := 500 # of the italic
+const DISPLAY_SIZE := 1.0 # how large the first half is set, next to the italic
+const DISPLAY_EMBOLDEN := 0.35 # how much its thin strokes are thickened, to hold the light
 const NAME_BASE := 470.0 # baselines, from the top
 const NAME_GAP := -6.0 # between the upright cut and the italic
 const SAYING_BASE := 610.0
@@ -72,7 +75,9 @@ func _ready() -> void:
 	for ch in SAYING + PLATE + NAME_UPRIGHT:
 		if not _upright.has_char(ch.unicode_at(0)) and ch != "ʌ":
 			push_warning("the upright font has no '%s'" % ch)
-	_name_font = _weighted(_upright, NAME_WEIGHT)
+	_name_font = FontVariation.new()
+	_name_font.base_font = load(DISPLAY)
+	_name_font.variation_embolden = DISPLAY_EMBOLDEN
 	_name_italic = _weighted(_italic, NAME_WEIGHT)
 
 	_viewport = SubViewport.new()
@@ -125,14 +130,15 @@ func _paint() -> void:
 
 	# The name: sized to its width, the two cuts set close.
 	var probe := 400
-	var w := _name_font.get_string_size(NAME_UPRIGHT, HORIZONTAL_ALIGNMENT_LEFT, -1, probe).x \
+	var w := _name_font.get_string_size(NAME_UPRIGHT, HORIZONTAL_ALIGNMENT_LEFT, -1, int(probe * DISPLAY_SIZE)).x \
 			+ _name_italic.get_string_size(NAME_ITALIC, HORIZONTAL_ALIGNMENT_LEFT, -1, probe).x
 	var px := int(probe * NAME_WIDTH / w)
-	var first := _name_font.get_string_size(NAME_UPRIGHT, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var first_px := int(px * DISPLAY_SIZE)
+	var first := _name_font.get_string_size(NAME_UPRIGHT, HORIZONTAL_ALIGNMENT_LEFT, -1, first_px).x
 	var second := _name_italic.get_string_size(NAME_ITALIC, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var left := mid - (first + NAME_GAP + second) * 0.5
 	_join = left + first + NAME_GAP * 0.5
-	c.draw_string(_name_font, Vector2(left, NAME_BASE), NAME_UPRIGHT, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color.RED)
+	c.draw_string(_name_font, Vector2(left, NAME_BASE), NAME_UPRIGHT, HORIZONTAL_ALIGNMENT_LEFT, -1, first_px, Color.RED)
 	c.draw_string(_name_italic, Vector2(left + first + NAME_GAP, NAME_BASE), NAME_ITALIC,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color.RED)
 
