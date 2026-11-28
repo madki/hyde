@@ -7,8 +7,9 @@ extends CanvasLayer
 ##   sheet.closed.connect(_on_settings_closed)
 ##
 ## Rows: Music and Effects (sliders, 0 to 100 by 10), Full screen and Reduce flashes
-## (switches), Close. Up and Down choose a row, Left and Right move a slider or flip a switch,
-## Enter (or Space) flips a switch or closes on Close, Escape closes. The mouse works on every
+## (switches), Quit game, Close. Up and Down choose a row, Left and Right move a slider or flip
+## a switch, Enter (or Space) flips a switch, quits on Quit game or closes on Close, Escape
+## closes. On the Web there is no Quit game row (a page is not quit), and Close is the fifth. The mouse works on every
 ## row: a click flips a switch, a click or a drag on a slider sets it. A click outside the panel
 ## closes the sheet. The sheet takes the pointer in its own `_input`, before any screen's, so
 ## no click goes through it. Every change is applied and kept at once (Settings.set_*). Letting go of
@@ -20,16 +21,22 @@ extends CanvasLayer
 
 ## The sheet has been closed (it is freed after).
 signal closed
+## Quit game was chosen: the game quits once its sound has been heard.
+signal quitting
 
-enum Row { MUSIC, EFFECTS, FULL_SCREEN, REDUCE_FLASHES, CLOSE }
+## The rows, in their places on a desktop: on the Web, QUIT is left out and CLOSE is fourth.
+enum Row { MUSIC, EFFECTS, FULL_SCREEN, REDUCE_FLASHES, QUIT, CLOSE }
 
 ## Above every layer a screen has of its own.
 const LAYER := 100
 const HEADING := "Settings"
-const ROWS: Array[String] = ["Music", "Effects", "Full screen", "Reduce flashes", "Close"]
+const ROWS: Array[String] = ["Music", "Effects", "Full screen", "Reduce flashes", "Quit game",
+		"Close"]
 const NOTE := "Up and Down choose, Left and Right change, Esc closes"
 ## The panel's width; it widens itself if its writing needs more.
 const WIDTH := 460.0
+## How long the button sound is let play before the game quits, in seconds.
+const QUIT_DELAY := 0.15
 ## A slider's step, and its ends.
 const STEP := 10
 const MOST := 100
@@ -44,6 +51,8 @@ var settings: Node
 var _shade := ColorRect.new()
 var _panel := _Panel.new()
 var _is_open := false
+## The rows shown, in their places (each a Row).
+var _rows: Array[int] = []
 
 
 ## Opens a sheet over `parent`'s screen (added under `parent`, drawn above all of it) and
@@ -55,6 +64,11 @@ static func open(parent: Node, accent: Color = Palette.JEKYLL) -> SettingsSheet:
 	sheet._panel.accent = accent
 	parent.add_child(sheet)
 	return sheet
+
+
+## True where the game can quit itself: not on the Web.
+static func can_quit() -> bool:
+	return not OS.has_feature("web")
 
 
 ## True while any settings sheet is open.
@@ -75,8 +89,11 @@ func _init() -> void:
 	_panel.set_heading(HEADING)
 	_panel.note = NOTE
 	var rows: Array = []
-	for text in ROWS:
-		rows.append({text = text})
+	for row in Row.values():
+		if row == Row.QUIT and not can_quit():
+			continue
+		_rows.append(row)
+		rows.append({text = ROWS[row]})
 	_panel.size.x = WIDTH
 	_panel.set_rows(rows, false)
 	_is_open = true
@@ -119,12 +136,19 @@ func close() -> void:
 
 ## The selected row (a Row).
 func selected() -> int:
-	return _panel.selected()
+	return row_at(_panel.selected())
 
 
-## Selects a row (a Row).
+## Selects a row (a Row; on the Web, QUIT selects nothing).
 func select(row: int) -> void:
-	_panel.select(row)
+	var place := _rows.find(row)
+	if place >= 0:
+		_panel.select(place)
+
+
+## The row (a Row) in a place on the panel, or -1.
+func row_at(place: int) -> int:
+	return _rows[place] if place >= 0 and place < _rows.size() else -1
 
 
 ## A key pressed, as the sheet takes it. True if it was one of the sheet's keys.
@@ -243,9 +267,24 @@ func _change(row: int, direction: int) -> void:
 func _take(row: int) -> void:
 	if is_switch(row):
 		_flip(row)
+	elif row == Row.QUIT:
+		_quit()
 	elif row == Row.CLOSE:
 		_play("button")
 		close()
+
+
+# A run kept is saved at every rest (RunSave), so nothing more is kept before quitting.
+func _quit() -> void:
+	if not can_quit():
+		return
+	_play("button")
+	quitting.emit()
+	if not is_inside_tree():
+		return
+	# The tree's own timer, so that closing the sheet meanwhile does not call the quit off.
+	var tree := get_tree()
+	tree.create_timer(QUIT_DELAY, true, false, true).timeout.connect(tree.quit)
 
 
 ## Sets a slider to `value` (to the nearest step, within 0 and 100). True if it changed.
@@ -327,16 +366,17 @@ class _Panel extends PlacePanel:
 			accept_event()
 			return
 		if button and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
-			var row := _row_at(button.position)
+			var place := _row_at(button.position)
+			var row := sheet.row_at(place)
 			if SettingsSheet.is_slider(row):
-				select(row)
+				select(place)
 				_dragging = row
 				if sheet.set_level(row, _level_at(button.position.x)) and row == SettingsSheet.Row.MUSIC:
 					tick()
 				accept_event()
 				return
 			if row >= 0:
-				select(row)
+				select(place)
 				sheet._take(row)
 			accept_event()
 			return
@@ -354,14 +394,14 @@ class _Panel extends PlacePanel:
 
 	func _draw_row(index: int, rect: Rect2) -> void:
 		super._draw_row(index, rect)
-		var level := sheet.level(index) if sheet else -1
+		var level := sheet.level(sheet.row_at(index)) if sheet else -1
 		if level < 0:
 			return
 		var chosen := index == selected()
 		var light := accent if chosen else Palette.CHALK_2
 		var mid := rect.get_center().y
 		var base := mid + (_font.get_ascent(SMALL) - _font.get_descent(SMALL)) * 0.5
-		if SettingsSheet.is_slider(index):
+		if SettingsSheet.is_slider(sheet.row_at(index)):
 			var track := _track()
 			var at := lerpf(track.x, track.y, level / float(SettingsSheet.MOST))
 			_list.draw_line(Vector2(track.x, mid), Vector2(track.y, mid), Palette.RULE, 2.0)

@@ -54,3 +54,30 @@ func test_the_sheet_moves_a_slider_by_key_and_closes_with_escape() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SETTINGS.path))
 	SETTINGS.path = kept
 	ArenaPace.reduce_flashes = flashes
+
+
+func test_quit_game_comes_before_close_and_quits() -> void:
+	var settings: Node = SETTINGS.new()
+	var screen := Control.new()
+	var sheet := SettingsSheet.open(screen)
+	sheet.settings = settings
+	ok(SettingsSheet.can_quit(), "a desktop build can quit")
+	eq(sheet.row_at(4), SettingsSheet.Row.QUIT, "Quit game is the fifth row")
+	eq(sheet.row_at(5), SettingsSheet.Row.CLOSE, "Close is the last")
+	eq(sheet.row_at(6), -1, "and nothing after it")
+	sheet.select(SettingsSheet.Row.CLOSE)
+	_key(sheet, KEY_UP)
+	eq(sheet.selected(), SettingsSheet.Row.QUIT, "Up from Close: Quit game")
+	var quit := [0]
+	sheet.quitting.connect(func() -> void: quit[0] += 1)
+	_key(sheet, KEY_LEFT)
+	_key(sheet, KEY_RIGHT)
+	eq(quit[0], 0, "Left and Right do nothing on it")
+	ok(SettingsSheet.is_open(), "and leave the sheet open")
+	_key(sheet, KEY_ENTER)
+	eq(quit[0], 1, "Enter on Quit game quits")
+	_key(sheet, KEY_SPACE)
+	eq(quit[0], 2, "so does Space")
+	_key(sheet, KEY_ESCAPE)
+	screen.free()
+	settings.free()
