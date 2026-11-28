@@ -1,1 +1,129 @@
 key,en,_when,_limit
+rules.root.lamp.label,Cloak,"The name of the lamp symbol, on its gauges, notes and help pages",24 chars
+rules.root.lamp.paper,Piety,"The name of the lamp symbol's Paper Root, Jekyll's card",24 chars
+rules.root.lamp.ink,Corruption,"The name of the lamp symbol's Ink Root, Hyde's card",24 chars
+rules.root.lamp.domain,Soul,The part of the man the lamp symbol stands for; shown nowhere yet,24 chars
+rules.root.heart.label,Quill,"The name of the heart symbol, on its gauges, notes and help pages",24 chars
+rules.root.heart.paper,Reason,"The name of the heart symbol's Paper Root, Jekyll's card",24 chars
+rules.root.heart.ink,Madness,"The name of the heart symbol's Ink Root, Hyde's card",24 chars
+rules.root.heart.domain,Mind,The part of the man the heart symbol stands for; shown nowhere yet,24 chars
+rules.root.mirror.label,Cane,"The name of the mirror symbol, on its gauges, notes and help pages",24 chars
+rules.root.mirror.paper,Composure,"The name of the mirror symbol's Paper Root, Jekyll's card",24 chars
+rules.root.mirror.ink,Brutality,"The name of the mirror symbol's Ink Root, Hyde's card",24 chars
+rules.root.mirror.domain,Body,The part of the man the mirror symbol stands for; shown nowhere yet,24 chars
+rules.factor.cup.label,Chalice,The name of the cup Factor's symbol,24 chars
+rules.factor.cup.paper,Temperance,The cup Factor's name while Jekyll has the table,24 chars
+rules.factor.cup.ink,Indulgence,The cup Factor's name while Hyde has the table,24 chars
+rules.factor.cup.paper_text,Adds {cheer_mult} mult.,"What the cup Factor does for Jekyll, on its card's note and in the shop",90 chars
+rules.factor.cup.ink_text,Adds {glee_chips} chips.,"What the cup Factor does for Hyde, on its card's note and in the shop",90 chars
+rules.factor.eye.label,Hourglass,The name of the eye Factor's symbol,24 chars
+rules.factor.eye.paper,Patience,The eye Factor's name while Jekyll has the table,24 chars
+rules.factor.eye.ink,Impulse,The eye Factor's name while Hyde has the table,24 chars
+rules.factor.eye.paper_text,Draws one more card after the hand refills.,"What the eye Factor does for Jekyll, on its card's note and in the shop",90 chars
+rules.factor.eye.ink_text,Draws one more card after the hand refills.,"What the eye Factor does for Hyde, on its card's note and in the shop",90 chars
+rules.factor.lock.label,Mask,The name of the lock Factor's symbol,24 chars
+rules.factor.lock.paper,Truth,The lock Factor's name while Jekyll has the table,24 chars
+rules.factor.lock.ink,Deceit,The lock Factor's name while Hyde has the table,24 chars
+rules.factor.lock.paper_text,The play adds no restraint.,"What the lock Factor does for Jekyll, on its card's note and in the shop",90 chars
+rules.factor.lock.ink_text,The play adds no Craving.,"What the lock Factor does for Hyde, on its card's note and in the shop",90 chars
+rules.factor.pen.label,Scale,The name of the pen Factor's symbol,24 chars
+rules.factor.pen.paper,Balance,The pen Factor's name while Jekyll has the table,24 chars
+rules.factor.pen.ink,Obsession,The pen Factor's name while Hyde has the table,24 chars
+rules.factor.pen.paper_text,Adds {pen_mult} mult for each different Paper Root in the play.,"What the pen Factor does for Jekyll, on its card's note and in the shop",90 chars
+rules.factor.pen.ink_text,Adds {pen_mult} mult for each Ink Root in the largest matching set in the play.,"What the pen Factor does for Hyde, on its card's note and in the shop",90 chars
+rules.factor.cane.label,Key,The name of the cane Factor's symbol,24 chars
+rules.factor.cane.paper,Resolve,The cane Factor's name while Jekyll has the table,24 chars
+rules.factor.cane.ink,Surrender,The cane Factor's name while Hyde has the table,24 chars
+rules.factor.cane.paper_text,Scores the play's best Root a second time and adds {cane_mult} mult.,"What the cane Factor does for Jekyll, on its card's note and in the shop",90 chars
+rules.factor.cane.ink_text,"Scores the play's best Root a second time, adds {cane_mult} mult, and adds 1 more Craving to that Root.","What the cane Factor does for Hyde, on its card's note and in the shop",90 chars
+rules.hand.spark.name,Kindle Virtue,Jekyll's hand of one Root: its name when played and on the help page,24 chars
+rules.hand.rumination.name,Strengthen Conviction,Jekyll's hand of two alike: its name when played and on the help page,24 chars
+rules.hand.goodwork.name,Weave Harmony,Jekyll's hand of two different: its name when played and on the help page,24 chars
+rules.hand.dogma.name,Impose Order,Jekyll's hand of three or more alike: its name when played and on the help page,24 chars
+rules.hand.lucid.name,Master the Self,Jekyll's hand of all three symbols: its name when played and on the help page,24 chars
+rules.hand.sublimation.name,Tame the Other,"Jekyll's hand of a Root and its ink twin, which turns his Roots: its name when played and on the help page",24 chars
+rules.hand.stirring.name,Indulge Vice,Hyde's hand of one Root: its name when played and on the help page,24 chars
+rules.hand.fixation.name,Stoke Compulsion,Hyde's hand of two alike: its name when played and on the help page,24 chars
+rules.hand.lapse.name,Sow Discord,Hyde's hand of two different: its name when played and on the help page,24 chars
+rules.hand.mania.name,Spread Ruin,Hyde's hand of three or more alike: its name when played and on the help page,24 chars
+rules.hand.turmoil.name,Unchain the Beast,Hyde's hand of all three symbols: its name when played and on the help page,24 chars
+rules.hand.thought.name,Guard the Veil,"A play of Factors only, with no Root: its name when played and on the help page",24 chars
+rules.hand.pass.name,No play,The play recorded when nothing in hand could be played and the hand was passed: its name when played and on the help page,24 chars
+rules.row.one.label,One Root,The help page of hands: the pattern of Roots a row's hands are made of,24 chars
+rules.row.pair.label,Two alike,The help page of hands: the pattern of Roots a row's hands are made of,24 chars
+rules.row.two.label,Two different,The help page of hands: the pattern of Roots a row's hands are made of,24 chars
+rules.row.three.label,Three or more alike,The help page of hands: the pattern of Roots a row's hands are made of,24 chars
+rules.row.all.label,All three symbols,The help page of hands: the pattern of Roots a row's hands are made of,24 chars
+rules.row.sub.label,A Root and its ink twin,The help page of hands: the pattern of Roots a row's hands are made of,24 chars
+rules.step.again,{name} again,A play's score: the best Root scored a second time by a Key,24 chars
+rules.step.hunted,", hunted",A play's score: put after the name of Hyde's hand when he is hunted (night 2's scene); the arena looks for it at the end of the name,24 chars
+rules.step.bonus,{name} bonus,A play's score: Hyde's chips added by Indulgence,24 chars
+rules.step.habit,Habit,A play's score: the mult a Root's Habit adds,24 chars
+rules.step.temper,Temper,"A play's score: the mult a Root's Temper adds, step by step",24 chars
+rules.step.temper_of,"Temper, {symbol}",A play's score: the mult a symbol's Temper adds to Jekyll's hand,24 chars
+rules.step.turning,turning {name},A play's score: the mult an Ink Root adds as Tame the Other turns it,24 chars
+rules.step.burst,burst,A play's score: the step of an Ink Root's burst as it turns,24 chars
+rules.step.draws,draws 1 more,A play's score: what an Hourglass does; the arena looks for the first word,24 chars
+rules.step.no_restraint,no restraint,A play's score: what a Mask does for Jekyll; the arena looks for these words,24 chars
+rules.step.no_craving,no Craving,A play's score: what a Mask does for Hyde; the arena looks for these words,24 chars
+rules.step.stored,stored restraint,A play's score: the mult Hyde gets from the restraint stored,24 chars
+rules.instrument.spirit.name,Spirit lamp,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
+rules.instrument.spirit.text,One more discard a round.,"What the instrument Spirit lamp does, on the shelf and on hover",90 chars
+rules.instrument.notebook.name,Notebook,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
+rules.instrument.notebook.text,Shows the next three cards of the draw pile.,"What the instrument Notebook does, on the shelf and on hover",90 chars
+rules.instrument.balance.name,Balance,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
+rules.instrument.balance.text,Restraint holds {balance_bonus} more.,"What the instrument Balance does, on the shelf and on hover",90 chars
+rules.instrument.saucers.name,Glass saucers,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
+rules.instrument.saucers.text,Tame the Other may turn two of his Roots.,"What the instrument Glass saucers does, on the shelf and on hover",90 chars
+rules.instrument.hcane.name,The Cane,"The name of an instrument, his, bought in the back alley, on the shelf and on hover",24 chars
+rules.instrument.hcane.text,Spread Ruin gains {hcane_mult} mult when he plays it.,"What the instrument The Cane does, on the shelf and on hover",90 chars
+rules.instrument.cheque.name,Cheque book,"The name of an instrument, his, bought in the back alley, on the shelf and on hover",24 chars
+rules.instrument.cheque.text,Each of his hands from Indulge Vice up pays 1 sovereign.,"What the instrument Cheque book does, on the shelf and on hover",90 chars
+rules.night.1.title,Story of the Door,"Night 1's title, at the top of the page and when the night opens",30 chars
+rules.night.1.twist,None.,"What night 1's scene (round 3) bends, on the night's note and its opening",90 chars
+rules.night.2.title,Search for Mr Hyde,"Night 2's title, at the top of the page and when the night opens",30 chars
+rules.night.2.twist,"Hyde is hunted: the base mult of his hands is halved, rounded up.","What night 2's scene (round 3) bends, on the night's note and its opening",90 chars
+rules.night.3.title,The Carew Murder Case,"Night 3's title, at the top of the page and when the night opens",30 chars
+rules.night.3.twist,Restraint holds {tight_drop} fewer.,"What night 3's scene (round 3) bends, on the night's note and its opening",90 chars
+rules.night.4.title,Incident at the Window,"Night 4's title, at the top of the page and when the night opens",30 chars
+rules.night.4.twist,"The scene begins as Hyde, whoever ended round 2. That shift is free and stains nothing.","What night 4's scene (round 3) bends, on the night's note and its opening",90 chars
+rules.night.5.title,The Last Night,"Night 5's title, at the top of the page and when the night opens",30 chars
+rules.night.5.twist,No draught and no salt work in the scene.,"What night 5's scene (round 3) bends, on the night's note and its opening",90 chars
+rules.why.not_now,Not now.,A move asked for at a time it cannot be made,60 chars
+rules.why.play.choose,Choose cards for a hand.,Play pressed with no card chosen,60 chars
+rules.why.play.too_many,A hand is up to {max} cards.,Play pressed with more cards chosen than a hand may hold,60 chars
+rules.why.play.paper_as_hyde,Jekyll's Roots cannot be played while Hyde has the table.,A Paper Root chosen while Hyde has the table,60 chars
+rules.why.tame.one,{hand} turns one of his Roots.,"Tame the Other with more than one Ink Root, without the Glass saucers",60 chars
+rules.why.tame.two,{hand} turns two of his Roots at most.,"Tame the Other with more than two Ink Roots, with the Glass saucers",60 chars
+rules.why.tame.beside,{ink} turns only beside {paper}.,Tame the Other with an Ink Root whose Paper twin is not in the play,60 chars
+rules.why.tame.spare.one,"{hand} takes one of Jekyll's Roots, its ink twin, and one Factor at most.","Tame the Other with a Paper Root to spare, without the Glass saucers",60 chars
+rules.why.tame.spare.two,"{hand} takes his Roots beside their paper twins, and one Factor at most.","Tame the Other with a Paper Root to spare, with the Glass saucers",60 chars
+rules.why.tame.factors,{hand} holds one Factor at most.,Tame the Other with more than one Factor,60 chars
+rules.why.discard.none,No discards left.,Discard pressed with no discards left this round,60 chars
+rules.why.discard.choose,Choose cards to discard.,Discard pressed with no card chosen,60 chars
+rules.why.discard.too_many,Discard up to {max} cards.,Discard pressed with more cards chosen than a discard may take,60 chars
+rules.why.pass.playable,A card in hand can be played.,The hand passed while a card in it can be played,60 chars
+rules.why.pass.discard,Discard first.,The hand passed while a discard is left,60 chars
+rules.why.drink.has_table,He already has the table.,The draught asked for while Hyde has the table,60 chars
+rules.why.drink.not_yet,The draught does not exist yet.,The draught asked for before it is made,60 chars
+rules.why.drink.scene,No draught works in this scene.,The draught asked for in the last night's scene,60 chars
+rules.why.salt.yourself,You are yourself.,The salt asked for while Jekyll has the table,60 chars
+rules.why.salt.with_scene,The salt comes with the scene.,The salt asked for before the scene of the night it comes on,60 chars
+rules.why.salt.night,The salt comes on night {night}.,The salt asked for before the night it comes on,60 chars
+rules.why.salt.scene,No salt works in this scene.,The salt asked for in the last night's scene,60 chars
+rules.why.salt.none,No doses left.,The salt asked for with no doses left,60 chars
+rules.why.taken,Already taken.,The back alley: a second Habit or instrument asked for after one is taken,60 chars
+rules.why.not_offered,Not on offer.,A Habit or instrument asked for that is not on offer,60 chars
+rules.why.no_root,No Root of his with that symbol.,The back alley: a Habit asked for on a symbol with no Ink Root,60 chars
+rules.why.instruments_full,{n} instruments held. Drop one first.,An instrument asked for while the most are held,60 chars
+rules.why.sovereigns,Not enough sovereigns.,Something asked for that costs more than the purse holds,60 chars
+rules.why.sold,Sold.,A card or instrument on the shelf that is already sold,60 chars
+rules.why.drop_at_dawn,Instruments are dropped at dawn.,An instrument dropped outside the laboratory or the back alley,60 chars
+rules.why.not_held,Not held.,An instrument dropped that is not held,60 chars
+rules.why.no_card,No such card.,A card struck from the deck that is not in it,60 chars
+rules.log.stored,stored restraint paid +{mult} mult,"Not shown: the engine's note on a play, kept in the run's record",80 chars
+rules.log.habit,{ink} became a Habit and left a copy,"Not shown: the engine's note on a play, kept in the run's record",80 chars
+rules.log.cheque,{instrument} paid 1,"Not shown: the engine's note on a play, kept in the run's record",80 chars
+rules.log.turned,{ink} turned to {paper},"Not shown: the engine's note on a play, kept in the run's record",80 chars
+rules.log.turned_gain,"{ink} turned to {paper}, Temper +{gain}","Not shown: the engine's note on a play, kept in the run's record",80 chars
+rules.log.nothing,nothing in hand could be played,"Not shown: the engine's note on a play, kept in the run's record",80 chars

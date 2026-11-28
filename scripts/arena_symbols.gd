@@ -872,7 +872,7 @@ func _slip(r: Rect2, colour: Color) -> void:
 ## The words on the slip of a rollover's card, and the slip: at the gauge's right end, level
 ## with it, so that it lies on no other gauge.
 func _roll_words(sym: String) -> String:
-	return Text.say("hover.gauge.roll", {"n": int(_s[sym].habit) + 1, "ink": RulesConfig.ROOT[sym].ink})
+	return Text.say("hover.gauge.roll", {"n": int(_s[sym].habit) + 1, "ink": RulesConfig.root_ink(sym)})
 
 
 func _roll_slip(sym: String) -> Rect2:
@@ -1173,13 +1173,12 @@ static func _wrap(font: Font, text: String, px: int, width: float) -> PackedStri
 func _ledger_parts(sym: String) -> Array[Dictionary]:
 	var s: Dictionary = _s[sym]
 	var d := _dials
-	var root: Dictionary = RulesConfig.ROOT[sym]
-	var paper: String = root.paper
-	var ink: String = root.ink
+	var paper: String = RulesConfig.root_paper(sym)
+	var ink: String = RulesConfig.root_ink(sym)
 	var out: Array[Dictionary] = []
 	var add := func(text: String, font: Font, px: int, colour: Color, gap: float, rule: bool = false) -> void:
 		out.append({"text": text, "font": font, "size": px, "colour": colour, "gap": gap, "rule": rule})
-	add.call(Text.say("hover.ledger.head", {"root": root.label, "paper": paper, "ink": ink}), _heavy, LEDGER_HEAD,
+	add.call(Text.say("hover.ledger.head", {"root": RulesConfig.root_label(sym), "paper": paper, "ink": ink}), _heavy, LEDGER_HEAD,
 			Palette.CHALK, 0.0)
 	var habit := int(s.habit)
 	if habit > 0:
@@ -1197,8 +1196,8 @@ func _ledger_parts(sym: String) -> Array[Dictionary]:
 				"mult": int(d.temper_mult) * temper}), _heavy, LEDGER_SIZE, TEMPER, LEDGER_STEP)
 	else:
 		add.call(Text.say("hover.ledger.temper_none"), _heavy, LEDGER_SIZE, TEMPER, LEDGER_STEP)
-	var rise: String = RulesConfig.HANDS.hyde.stirring.name
-	var turn: String = RulesConfig.HANDS.jekyll.sublimation.name
+	var rise: String = RulesConfig.hand_name("stirring")
+	var turn: String = RulesConfig.hand_name("sublimation")
 	add.call(Text.say("hover.ledger.rise", {"ink": ink, "rise": rise, "turn": turn, "paper": paper}), _slanted,
 			LEDGER_SIZE, Palette.CHALK_2, LEDGER_STEP * 2.0, true)
 	add.call(Text.say("hover.ledger.in_deck", {"n": int(s.paper), "card": paper, "chips": int(s.paper_chips)}), _slanted,

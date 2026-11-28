@@ -23,10 +23,10 @@ static func evaluate(run: RulesRun, cards: Array) -> Dictionary:
 		"lit": {"lamp": false, "heart": false, "mirror": false},
 	}
 	if cards.is_empty():
-		res.reason = "Choose cards for a hand."
+		res.reason = Text.say("rules.why.play.choose")
 		return res
 	if cards.size() > d.max_play:
-		res.reason = "A hand is up to %d cards." % d.max_play
+		res.reason = Text.say("rules.why.play.too_many", {"max": d.max_play})
 		return res
 	var paper: Array = []
 	var ink: Array = []
@@ -45,7 +45,7 @@ static func evaluate(run: RulesRun, cards: Array) -> Dictionary:
 	res.scoring = scoring
 	res.draws = nf.eye
 	if st == "hyde" and not paper.is_empty():
-		res.reason = "Jekyll's Roots cannot be played while Hyde has the table."
+		res.reason = Text.say("rules.why.play.paper_as_hyde")
 		return res
 	if st == "jekyll" and not ink.is_empty():
 		return _sublimation(run, res, paper, ink, fac)
@@ -59,16 +59,16 @@ static func evaluate(run: RulesRun, cards: Array) -> Dictionary:
 		var fchips: int = d.factor_chips
 		res.kind = "thought"
 		res.key = "thought"
-		res.name = RulesConfig.THOUGHT_NAME
+		res.name = RulesConfig.thought_name()
 		res.chips = fchips
 		res.mult = 1
 		res.score = fchips
 		res.parts.append({"label": _factor_name(first.kind, st), "v": fchips, "id": first.id})
-		res.mult_parts.append({"label": RulesConfig.THOUGHT_NAME, "v": 1, "base": true})
+		res.mult_parts.append({"label": RulesConfig.thought_name(), "v": 1, "base": true})
 		res.scoring = [first.id]
 		res.adds_restraint = st == "jekyll" and nf.lock == 0
 		res.no_craving = true
-		res.steps = _steps(run, res, [], fac, fchips, 1, RulesConfig.THOUGHT_NAME)
+		res.steps = _steps(run, res, [], fac, fchips, 1, RulesConfig.thought_name())
 		return res
 
 	var cnt := {}
@@ -102,12 +102,12 @@ static func evaluate(run: RulesRun, cards: Array) -> Dictionary:
 	res.kind = "hand"
 	res.key = key
 	res.row = def.row
-	res.name = def.name
+	res.name = RulesConfig.hand_name(key)
 	var chips: int = def.chips
 	var mult: int = def.mult
 	var parts: Array = res.parts
 	var mult_parts: Array = res.mult_parts
-	parts.append({"label": def.name, "v": def.chips, "base": true})
+	parts.append({"label": res.name, "v": def.chips, "base": true})
 	for c: RulesCard in active:
 		var v := Rules.chips_of(run, c)
 		chips += v
@@ -120,38 +120,38 @@ static func evaluate(run: RulesRun, cards: Array) -> Dictionary:
 	if canes > 0:
 		var v := Rules.chips_of(run, top) * canes
 		chips += v
-		parts.append({"label": Rules.name_of(top, st) + " again", "v": v})
+		parts.append({"label": Text.say("rules.step.again", {"name": Rules.name_of(top, st)}), "v": v})
 
 	if st == "hyde":
 		var hunted := Rules.twist_now(run) == "hunted"
 		if hunted:
 			mult = int(ceil(mult / 2.0))
-		mult_parts.append({"label": str(def.name) + ", hunted" if hunted else str(def.name), "v": mult, "base": true})
+		mult_parts.append({"label": res.name + Text.say("rules.step.hunted") if hunted else res.name, "v": mult, "base": true})
 		if nf.cup > 0:
 			var v: int = d.glee_chips * int(nf.cup)
 			chips += v
-			parts.append({"label": "Indulgence bonus", "v": v})
+			parts.append({"label": Text.say("rules.step.bonus", {"name": RulesConfig.factor_ink("cup")}), "v": v})
 		var habit_bonus := 0
 		for c: RulesCard in active:
 			habit_bonus += d.habit_mult * run.habit[c.sym]
 		if habit_bonus > 0:
 			mult += habit_bonus
-			mult_parts.append({"label": "Habit", "v": habit_bonus})
+			mult_parts.append({"label": Text.say("rules.step.habit"), "v": habit_bonus})
 		if run.stored > 0:
 			var b: int = run.stored * d.restraint_pay
 			mult += b
-			mult_parts.append({"label": "stored restraint", "v": b})
+			mult_parts.append({"label": Text.say("rules.step.stored"), "v": b})
 			res.spends_stored = true
 		if nf.pen > 0:
 			var b: int = d.pen_mult * most * int(nf.pen)
 			mult += b
-			mult_parts.append({"label": "Obsession", "v": b})
+			mult_parts.append({"label": RulesConfig.factor_ink("pen"), "v": b})
 		if canes > 0:
 			mult += d.cane_mult * canes
-			mult_parts.append({"label": "Surrender", "v": d.cane_mult * canes})
+			mult_parts.append({"label": RulesConfig.factor_ink("cane"), "v": d.cane_mult * canes})
 		if key == "mania" and Rules.has_inst(run, "hcane"):
 			mult += d.hcane_mult
-			mult_parts.append({"label": "The Cane", "v": d.hcane_mult})
+			mult_parts.append({"label": RulesConfig.instrument_name("hcane"), "v": d.hcane_mult})
 		# Craving: 1 for each of his symbols in the play, 1 more on the best Root's symbol for
 		# each Surrender, none at all with Deceit.
 		res.no_craving = nf.lock > 0
@@ -170,22 +170,22 @@ static func evaluate(run: RulesRun, cards: Array) -> Dictionary:
 					res.breeds.append(sym)
 		res.cheque = Rules.has_inst(run, "cheque")
 	else:
-		mult_parts.append({"label": def.name, "v": mult, "base": true})
+		mult_parts.append({"label": res.name, "v": mult, "base": true})
 		for sym in RulesConfig.ROOTS:
 			if cnt.has(sym) and run.temper[sym] > 0:
 				var b: int = d.temper_mult * run.temper[sym]
 				mult += b
-				mult_parts.append({"label": "Temper, " + str(RulesConfig.ROOT[sym].label), "v": b})
+				mult_parts.append({"label": Text.say("rules.step.temper_of", {"symbol": RulesConfig.root_label(sym)}), "v": b})
 		if nf.cup > 0:
 			mult += d.cheer_mult * int(nf.cup)
-			mult_parts.append({"label": "Temperance", "v": d.cheer_mult * int(nf.cup)})
+			mult_parts.append({"label": RulesConfig.factor_paper("cup"), "v": d.cheer_mult * int(nf.cup)})
 		if nf.pen > 0:
 			var b: int = d.pen_mult * different * int(nf.pen)
 			mult += b
-			mult_parts.append({"label": "Balance", "v": b})
+			mult_parts.append({"label": RulesConfig.factor_paper("pen"), "v": b})
 		if canes > 0:
 			mult += d.cane_mult * canes
-			mult_parts.append({"label": "Resolve", "v": d.cane_mult * canes})
+			mult_parts.append({"label": RulesConfig.factor_paper("cane"), "v": d.cane_mult * canes})
 		res.adds_restraint = nf.lock == 0
 	res.chips = chips
 	res.mult = mult
@@ -278,7 +278,7 @@ static func _kind_code(c: RulesCard) -> int:
 
 
 static func _factor_name(kind: String, stance: String) -> String:
-	return RulesConfig.FACTOR[kind].ink if stance == "hyde" else RulesConfig.FACTOR[kind].paper
+	return RulesConfig.factor_name(kind, stance)
 
 
 # Tame the Other: Paper Roots beside their Ink twins, and one Factor at most. One Ink Root
@@ -289,47 +289,47 @@ static func _sublimation(run: RulesRun, res: Dictionary, paper: Array, ink: Arra
 	var d := run.dials
 	var cap := Rules.turn_cap(run)
 	if ink.size() > cap:
-		res.reason = "Tame the Other turns one of his Roots." if cap == 1 else "Tame the Other turns two of his Roots at most."
+		res.reason = Text.say("rules.why.tame.one" if cap == 1 else "rules.why.tame.two", {"hand": RulesConfig.hand_name("sublimation")})
 		return res
 	for c: RulesCard in ink:
 		if not _has_sym(paper, c.sym):
-			res.reason = "%s turns only beside %s." % [RulesConfig.ROOT[c.sym].ink, RulesConfig.ROOT[c.sym].paper]
+			res.reason = Text.say("rules.why.tame.beside", {"ink": RulesConfig.root_ink(c.sym), "paper": RulesConfig.root_paper(c.sym)})
 			return res
 	var spare := paper.size() > ink.size()
 	for p: RulesCard in paper:
 		if not _has_sym(ink, p.sym):
 			spare = true
 	if spare:
-		res.reason = ("Tame the Other takes one of Jekyll's Roots, its ink twin, and one Factor at most." if cap == 1
-				else "Tame the Other takes his Roots beside their paper twins, and one Factor at most.")
+		res.reason = Text.say("rules.why.tame.spare.one" if cap == 1 else "rules.why.tame.spare.two",
+				{"hand": RulesConfig.hand_name("sublimation")})
 		return res
 	if fac.size() > 1:
-		res.reason = "Tame the Other holds one Factor at most."
+		res.reason = Text.say("rules.why.tame.factors", {"hand": RulesConfig.hand_name("sublimation")})
 		return res
 	var def: Dictionary = RulesConfig.HANDS.jekyll.sublimation
 	res.ok = true
 	res.kind = "sublimation"
 	res.key = "sublimation"
 	res.row = def.row
-	res.name = def.name
+	res.name = RulesConfig.hand_name("sublimation")
 	var chips: int = def.chips
 	var mult: int = def.mult
 	var parts: Array = res.parts
 	var mult_parts: Array = res.mult_parts
-	parts.append({"label": def.name, "v": def.chips, "base": true})
-	mult_parts.append({"label": def.name, "v": def.mult, "base": true})
+	parts.append({"label": res.name, "v": def.chips, "base": true})
+	mult_parts.append({"label": res.name, "v": def.mult, "base": true})
 	var seen := {}
 	for c: RulesCard in paper:
 		var v := Rules.chips_of(run, c)
 		chips += v
-		parts.append({"label": RulesConfig.ROOT[c.sym].paper, "v": v, "id": c.id})
+		parts.append({"label": RulesConfig.root_paper(c.sym), "v": v, "id": c.id})
 		res.lit[c.sym] = true
 		if not seen.has(c.sym):
 			seen[c.sym] = true
 			if run.temper[c.sym] > 0:
 				var b: int = d.temper_mult * run.temper[c.sym]
 				mult += b
-				mult_parts.append({"label": "Temper, " + str(RulesConfig.ROOT[c.sym].label), "v": b})
+				mult_parts.append({"label": Text.say("rules.step.temper_of", {"symbol": RulesConfig.root_label(c.sym)}), "v": b})
 	var now: Dictionary = run.craving.duplicate()
 	var order := _in_order(ink)
 	for c: RulesCard in order:
@@ -337,34 +337,34 @@ static func _sublimation(run: RulesRun, res: Dictionary, paper: Array, ink: Arra
 		var v := Rules.chips_of(run, c, craving)
 		var b: int = d.burst_mult + d.burst_craving_mult * craving
 		chips += v
-		parts.append({"label": RulesConfig.ROOT[c.sym].ink, "v": v, "id": c.id})
+		parts.append({"label": RulesConfig.root_ink(c.sym), "v": v, "id": c.id})
 		mult += b
-		mult_parts.append({"label": "turning " + str(RulesConfig.ROOT[c.sym].ink), "v": b})
+		mult_parts.append({"label": Text.say("rules.step.turning", {"name": RulesConfig.root_ink(c.sym)}), "v": b})
 		res.temper_gain[c.sym] = int(res.temper_gain.get(c.sym, 0)) + craving
 		now[c.sym] = 0
 		res.turns.append(c.id)
 	if not fac.is_empty():
 		var f: RulesCard = fac[0]
 		chips += d.factor_chips
-		parts.append({"label": RulesConfig.FACTOR[f.kind].paper, "v": d.factor_chips, "id": f.id})
+		parts.append({"label": RulesConfig.factor_paper(f.kind), "v": d.factor_chips, "id": f.id})
 		if f.kind == "cup":
 			mult += d.cheer_mult
-			mult_parts.append({"label": "Temperance", "v": d.cheer_mult})
+			mult_parts.append({"label": RulesConfig.factor_paper("cup"), "v": d.cheer_mult})
 		elif f.kind == "pen":
 			var b: int = d.pen_mult * seen.size()
 			mult += b
-			mult_parts.append({"label": "Balance", "v": b})
+			mult_parts.append({"label": RulesConfig.factor_paper("pen"), "v": b})
 		elif f.kind == "cane":
 			var top := best_root(run, paper)
 			var v := Rules.chips_of(run, top)
 			chips += v
-			parts.append({"label": str(RulesConfig.ROOT[top.sym].paper) + " again", "v": v})
+			parts.append({"label": Text.say("rules.step.again", {"name": RulesConfig.root_paper(top.sym)}), "v": v})
 			mult += d.cane_mult
-			mult_parts.append({"label": "Resolve", "v": d.cane_mult})
+			mult_parts.append({"label": RulesConfig.factor_paper("cane"), "v": d.cane_mult})
 	res.chips = chips
 	res.mult = mult
 	res.score = chips * mult
-	res.steps = _steps(run, res, paper + ink, fac, def.chips, def.mult, def.name)
+	res.steps = _steps(run, res, paper + ink, fac, def.chips, def.mult, res.name)
 	return res
 
 
@@ -414,7 +414,7 @@ static func _steps(run: RulesRun, res: Dictionary, roots: Array, fac: Array, bas
 		if sub and c.ink:
 			var craving: int = now[c.sym]
 			_step(out, "root", c.id, -1, c.sym, Rules.chips_of(run, c, craving), 0, name)
-			_step(out, "gauge", c.id, -1, c.sym, 0, d.burst_mult + d.burst_craving_mult * craving, "burst", "burst")
+			_step(out, "gauge", c.id, -1, c.sym, 0, d.burst_mult + d.burst_craving_mult * craving, Text.say("rules.step.burst"), "burst")
 			now[c.sym] = 0
 			continue
 		_step(out, "root", c.id, -1, c.sym, Rules.chips_of(run, c), 0, name)
@@ -422,11 +422,11 @@ static func _steps(run: RulesRun, res: Dictionary, roots: Array, fac: Array, bas
 		if st == "hyde":
 			var h: int = d.habit_mult * run.habit[c.sym]
 			if h > 0:
-				_step(out, "gauge", c.id, -1, c.sym, 0, h, "Habit", "habit")
+				_step(out, "gauge", c.id, -1, c.sym, 0, h, Text.say("rules.step.habit"), "habit")
 		elif cnt[c.sym] == 1:
 			firsts.append(c)
 			if run.temper[c.sym] > 0:
-				_step(out, "gauge", c.id, -1, c.sym, 0, d.temper_mult * run.temper[c.sym], "Temper", "temper")
+				_step(out, "gauge", c.id, -1, c.sym, 0, d.temper_mult * run.temper[c.sym], Text.say("rules.step.temper"), "temper")
 	# The Roots Obsession counts: those of the largest matching set, first by Cloak, Quill, Cane.
 	var largest: Array = []
 	if st == "hyde":
@@ -450,28 +450,28 @@ static func _steps(run: RulesRun, res: Dictionary, roots: Array, fac: Array, bas
 				if thought:
 					pass
 				elif st == "hyde":
-					_step(out, "effect", f.id, -1, "", d.glee_chips, 0, "Indulgence")
+					_step(out, "effect", f.id, -1, "", d.glee_chips, 0, RulesConfig.factor_ink("cup"))
 				else:
-					_step(out, "effect", f.id, -1, "", 0, d.cheer_mult, "Temperance")
+					_step(out, "effect", f.id, -1, "", 0, d.cheer_mult, RulesConfig.factor_paper("cup"))
 			"eye":
-				_step(out, "effect", f.id, -1, "", 0, 0, "draws 1 more")
+				_step(out, "effect", f.id, -1, "", 0, 0, Text.say("rules.step.draws"))
 			"lock":
 				if st == "jekyll":
-					_step(out, "effect", f.id, -1, "", 0, 0, "no restraint")
+					_step(out, "effect", f.id, -1, "", 0, 0, Text.say("rules.step.no_restraint"))
 				elif not thought:
-					_step(out, "effect", f.id, -1, "", 0, 0, "no Craving")
+					_step(out, "effect", f.id, -1, "", 0, 0, Text.say("rules.step.no_craving"))
 			"pen":
 				for c: RulesCard in (largest if st == "hyde" else firsts):
 					_step(out, "effect", f.id, c.id, c.sym, 0, d.pen_mult, _factor_name(f.kind, st))
 			"cane":
 				if top != null:
-					_step(out, "again", f.id, top.id, top.sym, Rules.chips_of(run, top), 0, Rules.name_of(top, st) + " again")
+					_step(out, "again", f.id, top.id, top.sym, Rules.chips_of(run, top), 0, Text.say("rules.step.again", {"name": Rules.name_of(top, st)}))
 					_step(out, "effect", f.id, -1, "", 0, d.cane_mult, _factor_name(f.kind, st))
 	if st == "hyde" and not thought:
 		for i in run.stored:
-			_step(out, "stored", -1, -1, "", 0, d.restraint_pay, "stored restraint")
+			_step(out, "stored", -1, -1, "", 0, d.restraint_pay, Text.say("rules.step.stored"))
 		if res.key == "mania" and Rules.has_inst(run, "hcane"):
-			_step(out, "instrument", -1, -1, "", 0, d.hcane_mult, "The Cane")
+			_step(out, "instrument", -1, -1, "", 0, d.hcane_mult, RulesConfig.instrument_name("hcane"))
 	return out
 
 
@@ -711,7 +711,7 @@ static func _count_score(t: PackedInt32Array) -> int:
 	if (ni if hyde else np) == 0:
 		_r_kind = "thought"
 		_r_key = "thought"
-		_r_name = RulesConfig.THOUGHT_NAME
+		_r_name = RulesConfig.thought_name()
 		_r_chips = d.factor_chips
 		_r_mult = 1
 		_r_top = -1
@@ -805,7 +805,7 @@ static func _count_sublimation(t: PackedInt32Array, np: int, ni: int, nf: int) -
 			mult += d.cane_mult
 	_r_kind = "sublimation"
 	_r_key = "sublimation"
-	_r_name = def.name
+	_r_name = RulesConfig.hand_name("sublimation")
 	_r_chips = chips
 	_r_mult = mult
 	_r_top = -1
@@ -837,7 +837,7 @@ static func _hand_of(hyde: bool, different: int, most: int) -> Array:
 	for k in fits:
 		if int(table[k].chips) * int(table[k].mult) > int(table[key].chips) * int(table[key].mult):
 			key = k
-	var out: Array = [key, int(table[key].chips), int(table[key].mult), str(table[key].name)]
+	var out: Array = [key, int(table[key].chips), int(table[key].mult), RulesConfig.hand_name(key)]
 	_hand_cache[code] = out
 	return out
 

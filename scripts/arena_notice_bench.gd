@@ -126,11 +126,11 @@ func _what(which: String) -> Dictionary:
 
 
 func _root(key: String, ink: bool) -> Dictionary:
-	return {"id": key.length() + int(ink), "key": key, "ink": ink, "name": RulesConfig.ROOT[key]["ink" if ink else "paper"], "chips": 15}
+	return {"id": key.length() + int(ink), "key": key, "ink": ink, "name": RulesConfig.root_name(key, ink), "chips": 15}
 
 
 func _factor(kind: String) -> Dictionary:
-	return {"id": 3, "key": kind, "ink": false, "name": RulesConfig.FACTOR[kind].paper, "chips": 10,
+	return {"id": 3, "key": kind, "ink": false, "name": RulesConfig.factor_paper(kind), "chips": 10,
 			"text": RulesConfig.factor_text(kind, "jekyll", _run.dials)}
 
 

@@ -578,10 +578,9 @@ func _every_number() -> String:
 	var lines: Array[String] = []
 	for sym in RulesConfig.ROOTS:
 		var s: Dictionary = _table.symbols[sym]
-		var names: Dictionary = RulesConfig.ROOT[sym]
-		lines.append(Text.say("hover.sheet.root", {"root": names.label, "craving": int(s.craving), "habit": int(s.habit),
-				"temper": int(s.temper), "paper_n": int(s.paper), "paper": names.paper, "paper_chips": int(s.paper_chips),
-				"ink_n": int(s.ink), "ink": names.ink, "ink_chips": int(s.ink_chips)}))
+		lines.append(Text.say("hover.sheet.root", {"root": RulesConfig.root_label(sym), "craving": int(s.craving), "habit": int(s.habit),
+				"temper": int(s.temper), "paper_n": int(s.paper), "paper": RulesConfig.root_paper(sym), "paper_chips": int(s.paper_chips),
+				"ink_n": int(s.ink), "ink": RulesConfig.root_ink(sym), "ink_chips": int(s.ink_chips)}))
 	lines.append("")
 	lines.append(_restraint_words())
 	var draught: Dictionary = _table.draught
@@ -591,7 +590,7 @@ func _every_number() -> String:
 	lines.append(Text.say("hover.sheet.salt", {"n": int(salt.doses)})
 			+ ("" if salt.ok else "  " + Text.say("hover.sheet.why", {"why": salt.why})))
 	for key: String in _table.instruments:
-		lines.append(Text.say("hover.sheet.instrument", {"name": RulesConfig.INSTRUMENTS[key].name,
+		lines.append(Text.say("hover.sheet.instrument", {"name": RulesConfig.instrument_name(key),
 				"text": RulesConfig.instrument_text(key, t.run.dials)}))
 	lines.append("")
 	lines.append(_night_words())
@@ -600,7 +599,7 @@ func _every_number() -> String:
 		var hands: Array[String] = []
 		for key: String in RulesConfig.HANDS[stance]:
 			var hand: Dictionary = RulesConfig.HANDS[stance][key]
-			hands.append(Text.say("hover.sheet.hand", {"name": hand.name, "chips": int(hand.chips), "mult": int(hand.mult)}))
+			hands.append(Text.say("hover.sheet.hand", {"name": RulesConfig.hand_name(key), "chips": int(hand.chips), "mult": int(hand.mult)}))
 		lines.append(Text.say("hover.sheet.hands." + stance, {"hands": ", ".join(hands.slice(0, 3))}))
 		lines.append("    " + Text.say("hover.sheet.hands.more", {"hands": ", ".join(hands.slice(3))}))
 	return "\n".join(lines)

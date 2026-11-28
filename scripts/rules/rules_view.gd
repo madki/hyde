@@ -142,15 +142,15 @@ static func _night(run: RulesRun) -> Dictionary:
 		brings = Rules.highest_habit(run)
 	var unlocks: String = night.unlocks
 	return {
-		"no": run.night + 1, "title": night.title, "round": run.round + 1, "scene": Rules.is_scene(run),
+		"no": run.night + 1, "title": RulesConfig.night_title(run.night), "round": run.round + 1, "scene": Rules.is_scene(run),
 		"target": Rules.target(run), "targets": RulesConfig.targets(run.dials, run.night),
 		"twist": night.twist, "twist_text": RulesConfig.twist_text(run.night, run.dials), "twist_now": Rules.twist_now(run) != "",
 		"dawn": {
 			# Two copies of this Ink Root join. For night 3 it is his highest-Habit Root as
 			# the gauges stand now.
-			"brings": brings, "brings_name": RulesConfig.ROOT[brings].ink if brings != "" else "",
+			"brings": brings, "brings_name": RulesConfig.root_ink(brings) if brings != "" else "",
 			"by_habit": night.brings == "habit",
-			"unlocks": unlocks, "unlocks_name": RulesConfig.FACTOR[unlocks].paper if unlocks != "" else "",
+			"unlocks": unlocks, "unlocks_name": RulesConfig.factor_paper(unlocks) if unlocks != "" else "",
 			# Where the dawn is spent if the scene ends in the present stance.
 			"place": "" if last_night else ("alley" if run.stance == "hyde" else "lab"),
 			"last": run.night == Rules.night_count() - 2,
@@ -174,11 +174,11 @@ static func place(run: RulesRun) -> Variant:
 	var next: int = mini(run.night + 1, Rules.night_count() - 1)
 	var out := {
 		"where": where, "sov": run.sov,
-		"night": {"no": next + 1, "title": RulesConfig.NIGHTS[next].title},
+		"night": {"no": next + 1, "title": RulesConfig.night_title(next)},
 		"dawn": {
 			"no": dawn.get("no", run.night + 1),
-			"brings": brings, "brings_name": RulesConfig.ROOT[brings].ink if brings != "" else "",
-			"unlocks": unlocks, "unlocks_name": RulesConfig.FACTOR[unlocks].paper if unlocks != "" else "",
+			"brings": brings, "brings_name": RulesConfig.root_ink(brings) if brings != "" else "",
+			"unlocks": unlocks, "unlocks_name": RulesConfig.factor_paper(unlocks) if unlocks != "" else "",
 			"last": dawn.get("last", next == Rules.night_count() - 1),
 		},
 		"held": held, "slots": RulesConfig.MAX_INSTRUMENTS,
@@ -226,7 +226,7 @@ static func _alley(run: RulesRun, out: Dictionary) -> void:
 		if Rules.count_roots(run, true, sym) == 0:
 			continue
 		habit.append(_offer({
-			"sym": sym, "name": RulesConfig.ROOT[sym].ink, "habit": run.habit[sym], "adds": run.dials.alley_habit,
+			"sym": sym, "name": RulesConfig.root_ink(sym), "habit": run.habit[sym], "adds": run.dials.alley_habit,
 			"taken": sym == taken_habit,
 		}, Rules.can_alley_habit(run, sym)))
 	var instruments: Array = []
@@ -240,7 +240,7 @@ static func _alley(run: RulesRun, out: Dictionary) -> void:
 
 
 static func _instrument(run: RulesRun, key: String) -> Dictionary:
-	return {"key": key, "name": RulesConfig.INSTRUMENTS[key].name, "text": RulesConfig.instrument_text(key, run.dials)}
+	return {"key": key, "name": RulesConfig.instrument_name(key), "text": RulesConfig.instrument_text(key, run.dials)}
 
 
 static func _card_text(run: RulesRun, c: RulesCard) -> String:
@@ -293,7 +293,7 @@ static func _offer(o: Dictionary, can: Dictionary) -> Dictionary:
 ## does not depend on the score.
 static func preview(run: RulesRun, ids: Array) -> Dictionary:
 	if run.phase != "play":
-		return {"ok": false, "reason": "Not now."}
+		return {"ok": false, "reason": Text.say("rules.why.not_now")}
 	var sim := run.copy()
 	sim.seed = 0
 	var res := Rules.play(sim, ids)

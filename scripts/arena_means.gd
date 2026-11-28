@@ -486,7 +486,7 @@ func _note_lines() -> Array:
 		var key := _keys[int(_hover.substr(4))]
 		var colour := INK if _his(key) else PENCIL
 		var whose := Text.say("hover.instrument.his") if _his(key) else Text.say("hover.instrument.lab")
-		return [[RulesConfig.INSTRUMENTS[key].name, colour, true], [RulesConfig.instrument_text(key, _dials), colour, false],
+		return [[RulesConfig.instrument_name(key), colour, true], [RulesConfig.instrument_text(key, _dials), colour, false],
 				[whose, colour, false]]
 	return []
 

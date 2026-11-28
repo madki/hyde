@@ -21,20 +21,18 @@ static func words(entry: Dictionary, symbols: Dictionary, d: RulesDials, stance:
 	var hyde := stance == "hyde"
 	var key: String = entry.key
 	if entry.t == "factor":
-		var faces: Dictionary = RulesConfig.FACTOR[key]
 		var other := "jekyll" if hyde else "hyde"
 		var does := RulesConfig.factor_text(key, other, d)
 		# The faces turn at a shift: the other man's reading, and what it does for him.
 		return Text.say("hover.card.factor.hyde" if hyde else "hover.card.factor.jekyll", {
-				"face": faces.ink if hyde else faces.paper, "other_face": faces.paper if hyde else faces.ink,
+				"face": RulesConfig.factor_name(key, stance), "other_face": RulesConfig.factor_name(key, other),
 				"does": does.left(1).to_lower() + does.substr(1)})
-	var root: Dictionary = RulesConfig.ROOT[key]
 	var s: Dictionary = symbols[key]
 	if entry.ink:
-		return Text.say("hover.card.ink", {"root": root.label, "base": int(d.root_chips),
+		return Text.say("hover.card.ink", {"root": RulesConfig.root_label(key), "base": int(d.root_chips),
 				"craving_chips": int(d.craving_chips), "craving": int(s.craving), "habit_chips": int(d.habit_chips),
 				"habit": int(s.habit), "chips": int(entry.chips)})
-	return Text.say("hover.card.paper", {"root": root.label, "base": int(d.root_chips),
+	return Text.say("hover.card.paper", {"root": RulesConfig.root_label(key), "base": int(d.root_chips),
 			"temper_chips": int(d.temper_chips), "temper": int(s.temper), "chips": int(entry.chips)})
 
 

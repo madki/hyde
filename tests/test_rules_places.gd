@@ -97,11 +97,11 @@ func test_laboratory() -> void:
 	var pen: Dictionary = p.cards[2]
 	eq([pen.key, pen.t, pen.name, pen.text, pen.ok], ["pen", "factor", "Balance", "Adds 2 mult for each different Paper Root in the play.", true], "Balance, and what it does")
 	var root: Dictionary = p.cards[0]
-	eq([root.t, root.name, root.text], ["root", RulesConfig.ROOT[root.key].paper, ""], "a Paper Root has a name and no text")
+	eq([root.t, root.name, root.text], ["root", RulesConfig.root_paper(root.key), ""], "a Paper Root has a name and no text")
 	eq(p.instruments.map(func(o: Dictionary) -> Array: return [o.index, o.key, o.name, o.price, o.sold, o.ok]),
 			[0, 1].map(func(i: int) -> Array:
 				var k: String = run.shop.instruments[i].key
-				return [i, k, RulesConfig.INSTRUMENTS[k].name, RulesConfig.INSTRUMENTS[k].price, false, true]), "the shelf's instruments")
+				return [i, k, RulesConfig.instrument_name(k), RulesConfig.INSTRUMENTS[k].price, false, true]), "the shelf's instruments")
 	# The deck, to strike from.
 	eq(p.strike.map(func(o: Dictionary) -> int: return o.id), ids(run.cards), "every card of the deck, in its order")
 	var ink: Dictionary = p.strike.filter(func(o: Dictionary) -> bool: return o.ink)[0]

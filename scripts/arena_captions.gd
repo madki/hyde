@@ -55,7 +55,7 @@ static func line_stands(paper: int, ink: int) -> String:
 ## Craving of three became a Habit) or "turn" (Tame the Other), `symbol` the symbol's name.
 static func grows(cause: String, symbol: String) -> String:
 	if cause == "turn":
-		return Text.say("notices.grows.turn", {"name": RulesConfig.HANDS.jekyll.sublimation.name})
+		return Text.say("notices.grows.turn", {"name": RulesConfig.hand_name("sublimation")})
 	return Text.say("notices.grows.rollover", {"symbol": symbol})
 
 
@@ -87,7 +87,7 @@ static func changes_notice(change: String, from: String, to: String, paper: int,
 		var temper_line := Text.say("notices.changes.turn.none", {"symbol": symbol})
 		if gain > 0:
 			temper_line = Text.say("notices.changes.turn.gain", {"symbol": symbol, "gain": gain, "temper": temper})
-		return {"title": RulesConfig.HANDS.jekyll.sublimation.name, "lines": [
+		return {"title": RulesConfig.hand_name("sublimation"), "lines": [
 			Text.say("notices.changes.turn.1", {"from": from, "to": _a(to)}), temper_line,
 			line_moves(paper, ink, paper + 1, ink - 1)]}
 	return {"title": Text.say("notices.changes.stain.title"), "lines": [

@@ -240,7 +240,7 @@ static func stained(t: ArenaTable, e: Dictionary) -> void:
 	var after := t.card_data(e.id)
 	var before := after.duplicate()
 	before.ink = false
-	before.name = RulesConfig.ROOT[e.sym].paper
+	before.name = RulesConfig.root_paper(e.sym)
 	before.chips = int(t.after.symbols[e.sym].paper_chips)
 	var words := ArenaCaptions.changes("stain", before.name, after.name)
 	var said := func() -> Dictionary:

@@ -1,6 +1,7 @@
 class_name RulesConfig
-## Every name of the card game's rules, and the numbers that belong to a card, a hand, a night
-## or an instrument. Nothing here changes during a run. The numbers a tuning pass may want
+## Every key of the card game's rules, and the numbers that belong to a card, a hand, a night
+## or an instrument; their names and texts are in text/rules.csv, read through the functions
+## at the end. Nothing here changes during a run. The numbers a tuning pass may want
 ## to change are in RulesDials.
 
 ## The rules' version, kept by hand: change it whenever a rule or a number changes.
@@ -8,81 +9,64 @@ const RULES_VERSION := "2026.11.26.2"
 
 ## The three symbols, in the order every tie between symbols is settled by.
 const ROOTS: Array[String] = ["lamp", "heart", "mirror"]
-## A Root card has a symbol and a side: paper is Jekyll's, ink is Hyde's. `label` is the
-## symbol; `domain` is the part of the man it stands for (shown nowhere yet).
-const ROOT := {
-	"lamp": {"label": "Cloak", "domain": "Soul", "paper": "Piety", "ink": "Corruption"},
-	"heart": {"label": "Quill", "domain": "Mind", "paper": "Reason", "ink": "Madness"},
-	"mirror": {"label": "Cane", "domain": "Body", "paper": "Composure", "ink": "Brutality"},
-}
+## A Root card has a symbol and a side: paper is Jekyll's, ink is Hyde's. The symbol's name,
+## its sides' names and the part of the man it stands for are in text/rules.csv: read them
+## through root_label(), root_paper(), root_ink() and root_domain().
+const ROOT := {"lamp": {}, "heart": {}, "mirror": {}}
 
 const FACTORS: Array[String] = ["cup", "eye", "lock", "pen", "cane"]
 ## A Common Factor has no side: it takes the name of the man at the table (paper: Jekyll,
-## ink: Hyde). `unlock` is the dawn it joins the pool at, 0 for one that is there from the start.
-## A text here, or of an instrument or a night, may name a number of RulesDials in braces:
-## show it through text(), which puts the run's number in.
+## ink: Hyde), read through factor_name(). `unlock` is the dawn it joins the pool at, 0 for
+## one that is there from the start. A text of a Factor, an instrument or a night may name a
+## number of RulesDials in braces: factor_text() and the others put the run's number in.
 const FACTOR := {
-	"cup": {
-		"label": "Chalice", "paper": "Temperance", "ink": "Indulgence", "unlock": 0,
-		"paper_text": "Adds {cheer_mult} mult.", "ink_text": "Adds {glee_chips} chips.",
-	},
-	"eye": {
-		"label": "Hourglass", "paper": "Patience", "ink": "Impulse", "unlock": 0,
-		"paper_text": "Draws one more card after the hand refills.",
-		"ink_text": "Draws one more card after the hand refills.",
-	},
-	"lock": {
-		"label": "Mask", "paper": "Truth", "ink": "Deceit", "unlock": 0,
-		"paper_text": "The play adds no restraint.", "ink_text": "The play adds no Craving.",
-	},
-	"pen": {
-		"label": "Scale", "paper": "Balance", "ink": "Obsession", "unlock": 1,
-		"paper_text": "Adds {pen_mult} mult for each different Paper Root in the play.",
-		"ink_text": "Adds {pen_mult} mult for each Ink Root in the largest matching set in the play.",
-	},
-	"cane": {
-		"label": "Key", "paper": "Resolve", "ink": "Surrender", "unlock": 2,
-		"paper_text": "Scores the play's best Root a second time and adds {cane_mult} mult.",
-		"ink_text": "Scores the play's best Root a second time, adds {cane_mult} mult, and adds 1 more Craving to that Root.",
-	},
+	"cup": {"unlock": 0},
+	"eye": {"unlock": 0},
+	"lock": {"unlock": 0},
+	"pen": {"unlock": 1},
+	"cane": {"unlock": 2},
 }
 
-## The hands of each stance. When a play fits several, the highest chips x mult counts.
+## The hands of each stance. When a play fits several, the highest chips x mult counts. A
+## hand's name is read through hand_name(), as are "thought" (a play of Factors only) and
+## "pass" (nothing in hand could be played).
 const HANDS := {
 	"jekyll": {
-		"spark": {"name": "Kindle Virtue", "chips": 15, "mult": 2, "row": "one"},
-		"rumination": {"name": "Strengthen Conviction", "chips": 25, "mult": 2, "row": "pair"},
-		"goodwork": {"name": "Weave Harmony", "chips": 30, "mult": 3, "row": "two"},
-		"dogma": {"name": "Impose Order", "chips": 40, "mult": 3, "row": "three"},
-		"lucid": {"name": "Master the Self", "chips": 55, "mult": 5, "row": "all"},
-		"sublimation": {"name": "Tame the Other", "chips": 25, "mult": 2, "row": "sub"},
+		"spark": {"chips": 15, "mult": 2, "row": "one"},
+		"rumination": {"chips": 25, "mult": 2, "row": "pair"},
+		"goodwork": {"chips": 30, "mult": 3, "row": "two"},
+		"dogma": {"chips": 40, "mult": 3, "row": "three"},
+		"lucid": {"chips": 55, "mult": 5, "row": "all"},
+		"sublimation": {"chips": 25, "mult": 2, "row": "sub"},
 	},
 	"hyde": {
-		"stirring": {"name": "Indulge Vice", "chips": 20, "mult": 3, "row": "one"},
-		"fixation": {"name": "Stoke Compulsion", "chips": 35, "mult": 5, "row": "pair"},
-		"lapse": {"name": "Sow Discord", "chips": 25, "mult": 3, "row": "two"},
-		"mania": {"name": "Spread Ruin", "chips": 60, "mult": 7, "row": "three"},
-		"turmoil": {"name": "Unchain the Beast", "chips": 40, "mult": 4, "row": "all"},
+		"stirring": {"chips": 20, "mult": 3, "row": "one"},
+		"fixation": {"chips": 35, "mult": 5, "row": "pair"},
+		"lapse": {"chips": 25, "mult": 3, "row": "two"},
+		"mania": {"chips": 60, "mult": 7, "row": "three"},
+		"turmoil": {"chips": 40, "mult": 4, "row": "all"},
 	},
 }
-## The patterns of active Roots, and the hand each stance makes of them.
+## The patterns of active Roots, and the hand each stance makes of them. A pattern's words are
+## read through row_label().
 const ROWS := [
-	{"key": "one", "label": "One Root", "jekyll": "spark", "hyde": "stirring"},
-	{"key": "pair", "label": "Two alike", "jekyll": "rumination", "hyde": "fixation"},
-	{"key": "two", "label": "Two different", "jekyll": "goodwork", "hyde": "lapse"},
-	{"key": "three", "label": "Three or more alike", "jekyll": "dogma", "hyde": "mania"},
-	{"key": "all", "label": "All three symbols", "jekyll": "lucid", "hyde": "turmoil"},
-	{"key": "sub", "label": "A Root and its ink twin", "jekyll": "sublimation", "hyde": ""},
+	{"key": "one", "jekyll": "spark", "hyde": "stirring"},
+	{"key": "pair", "jekyll": "rumination", "hyde": "fixation"},
+	{"key": "two", "jekyll": "goodwork", "hyde": "lapse"},
+	{"key": "three", "jekyll": "dogma", "hyde": "mania"},
+	{"key": "all", "jekyll": "lucid", "hyde": "turmoil"},
+	{"key": "sub", "jekyll": "sublimation", "hyde": ""},
 ]
-const THOUGHT_NAME := "Guard the Veil"
 
+## The instruments' prices and whose they are. Names and texts: instrument_name() and
+## instrument_text().
 const INSTRUMENTS := {
-	"spirit": {"name": "Spirit lamp", "text": "One more discard a round.", "price": 5, "whose": "lab"},
-	"notebook": {"name": "Notebook", "text": "Shows the next three cards of the draw pile.", "price": 5, "whose": "lab"},
-	"balance": {"name": "Balance", "text": "Restraint holds {balance_bonus} more.", "price": 6, "whose": "lab"},
-	"saucers": {"name": "Glass saucers", "text": "Tame the Other may turn two of his Roots.", "price": 7, "whose": "lab"},
-	"hcane": {"name": "The Cane", "text": "Spread Ruin gains {hcane_mult} mult when he plays it.", "price": 0, "whose": "his"},
-	"cheque": {"name": "Cheque book", "text": "Each of his hands from Indulge Vice up pays 1 sovereign.", "price": 0, "whose": "his"},
+	"spirit": {"price": 5, "whose": "lab"},
+	"notebook": {"price": 5, "whose": "lab"},
+	"balance": {"price": 6, "whose": "lab"},
+	"saucers": {"price": 7, "whose": "lab"},
+	"hcane": {"price": 0, "whose": "his"},
+	"cheque": {"price": 0, "whose": "his"},
 }
 const LAB_INSTRUMENTS: Array[String] = ["spirit", "notebook", "balance", "saucers"]
 const HIS_INSTRUMENTS: Array[String] = ["hcane", "cheque"]
@@ -104,27 +88,13 @@ const STRIKE_INK := 8
 ## (see `targets()`), the first night by `first_night_scale`.
 ## `brings` is the Ink Root two copies of which join at that night's dawn ("habit": his
 ## highest-Habit Root, "": none). `unlocks` is the Factor that joins the pool at that dawn.
+## A night's title and what its scene bends: night_title() and twist_text().
 const NIGHTS := [
-	{
-		"title": "Story of the Door", "targets": [1000, 1500, 2200], "twist": "", "brings": "heart", "unlocks": "pen",
-		"twist_text": "None.",
-	},
-	{
-		"title": "Search for Mr Hyde", "targets": [3000, 4200, 5500], "twist": "hunted", "brings": "mirror", "unlocks": "cane",
-		"twist_text": "Hyde is hunted: the base mult of his hands is halved, rounded up.",
-	},
-	{
-		"title": "The Carew Murder Case", "targets": [6500, 9000, 13000], "twist": "tight", "brings": "habit", "unlocks": "",
-		"twist_text": "Restraint holds {tight_drop} fewer.",
-	},
-	{
-		"title": "Incident at the Window", "targets": [14000, 19000, 26000], "twist": "window", "brings": "", "unlocks": "",
-		"twist_text": "The scene begins as Hyde, whoever ended round 2. That shift is free and stains nothing.",
-	},
-	{
-		"title": "The Last Night", "targets": [24000, 30000, 40000], "twist": "last", "brings": "", "unlocks": "",
-		"twist_text": "No draught and no salt work in the scene.",
-	},
+	{"targets": [1000, 1500, 2200], "twist": "", "brings": "heart", "unlocks": "pen"},
+	{"targets": [3000, 4200, 5500], "twist": "hunted", "brings": "mirror", "unlocks": "cane"},
+	{"targets": [6500, 9000, 13000], "twist": "tight", "brings": "habit", "unlocks": ""},
+	{"targets": [14000, 19000, 26000], "twist": "window", "brings": "", "unlocks": ""},
+	{"targets": [24000, 30000, 40000], "twist": "last", "brings": "", "unlocks": ""},
 ]
 
 ## The score targets of a night's three rounds, for these numbers.
@@ -139,21 +109,87 @@ static func targets(dials: RulesDials, night: int) -> Array:
 	return out
 
 
-## A text of this config with a run's numbers put in place of the names in braces.
-static func text(template: String, dials: RulesDials) -> String:
-	return template.format(dials.to_dict())
+## The name of a symbol: Cloak, Quill, Cane.
+static func root_label(sym: String) -> String:
+	return Text.say("rules.root." + sym + ".label")
+
+
+## The name of a symbol's Paper Root, Jekyll's.
+static func root_paper(sym: String) -> String:
+	return Text.say("rules.root." + sym + ".paper")
+
+
+## The name of a symbol's Ink Root, Hyde's.
+static func root_ink(sym: String) -> String:
+	return Text.say("rules.root." + sym + ".ink")
+
+
+## The name of a Root of `sym`, on paper or in ink.
+static func root_name(sym: String, ink: bool) -> String:
+	return root_ink(sym) if ink else root_paper(sym)
+
+
+## The part of the man a symbol stands for (shown nowhere yet).
+static func root_domain(sym: String) -> String:
+	return Text.say("rules.root." + sym + ".domain")
+
+
+## The name of a Factor's symbol.
+static func factor_label(kind: String) -> String:
+	return Text.say("rules.factor." + kind + ".label")
+
+
+## A Factor's name while Jekyll has the table.
+static func factor_paper(kind: String) -> String:
+	return Text.say("rules.factor." + kind + ".paper")
+
+
+## A Factor's name while Hyde has the table.
+static func factor_ink(kind: String) -> String:
+	return Text.say("rules.factor." + kind + ".ink")
+
+
+## A Factor's name in the words of the man at the table.
+static func factor_name(kind: String, stance: String) -> String:
+	return factor_ink(kind) if stance == "hyde" else factor_paper(kind)
 
 
 ## What a Factor does, in the words of the man at the table.
 static func factor_text(kind: String, stance: String, dials: RulesDials) -> String:
-	return text(FACTOR[kind].ink_text if stance == "hyde" else FACTOR[kind].paper_text, dials)
+	var side := ".ink_text" if stance == "hyde" else ".paper_text"
+	return Text.say("rules.factor." + kind + side, dials.to_dict())
+
+
+## The name of a hand, by its key in HANDS, or "thought" or "pass".
+static func hand_name(key: String) -> String:
+	return Text.say("rules.hand." + key + ".name")
+
+
+## The name of a play of Factors only.
+static func thought_name() -> String:
+	return hand_name("thought")
+
+
+## The words for a pattern of ROWS, by its key.
+static func row_label(row: String) -> String:
+	return Text.say("rules.row." + row + ".label")
+
+
+## The name of an instrument.
+static func instrument_name(key: String) -> String:
+	return Text.say("rules.instrument." + key + ".name")
 
 
 ## What an instrument does.
 static func instrument_text(key: String, dials: RulesDials) -> String:
-	return text(INSTRUMENTS[key].text, dials)
+	return Text.say("rules.instrument." + key + ".text", dials.to_dict())
 
 
-## What a night's scene bends.
+## A night's title, `night` counted from 0.
+static func night_title(night: int) -> String:
+	return Text.say("rules.night." + str(night + 1) + ".title")
+
+
+## What a night's scene bends, `night` counted from 0.
 static func twist_text(night: int, dials: RulesDials) -> String:
-	return text(NIGHTS[night].twist_text, dials)
+	return Text.say("rules.night." + str(night + 1) + ".twist", dials.to_dict())
