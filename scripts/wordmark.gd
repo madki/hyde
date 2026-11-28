@@ -14,6 +14,7 @@ extends Control
 ##
 ## The name is placed on the baked picture, not on the screen (`RECT`), so it keeps its place
 ## over the street in a window of any shape, and slides with the mouse as the man does.
+## `--arrange` lets the name and the menu be dragged about, to find their places (TitleArrange).
 
 ## Where the sheet lies on the street's baked picture, in its 1920 x 1080 pixels.
 const RECT := Rect2(318.0, 104.0, 700.0, 350.0)
@@ -36,6 +37,13 @@ const SHARED: Array[StringName] = [
 var _zoom := 1.0 # how much larger than the screen the street draws its picture
 var _slide := 0.0 # how far near things slide when the view leans, as a share of the picture
 var _mouse_seen := false
+## Where the sheet lies just now: `RECT`, unless it is being moved about (`--arrange`).
+var rect := RECT:
+	set(value):
+		rect = value
+		_set_param(&"bake_rect", Vector4(rect.position.x / 1920.0, rect.position.y / 1080.0,
+				rect.size.x / 1920.0, rect.size.y / 1080.0))
+		queue_redraw()
 
 
 func _ready() -> void:
@@ -47,10 +55,11 @@ func _ready() -> void:
 			_set_param(param, _street_param(param))
 		_slide = float(_street_param(&"parallax_depth"))
 		_zoom = 1.0 / (1.0 - _slide * 2.5)
-	_set_param(&"bake_rect", Vector4(RECT.position.x / 1920.0, RECT.position.y / 1080.0,
-			RECT.size.x / 1920.0, RECT.size.y / 1080.0))
+	rect = RECT
 	resized.connect(queue_redraw)
 	_follow()
+	if Shot.has_arg("arrange"):
+		add_sibling.call_deferred(TitleArrange.new(self))
 
 
 ## Where a place on the street's baked picture (in its 1920 x 1080 pixels) is on this control.
@@ -61,8 +70,8 @@ func on_screen(at: Vector2) -> Vector2:
 func _draw() -> void:
 	var sheet := (material as ShaderMaterial).get_shader_parameter(&"sheet") as Texture2D
 	if sheet:
-		var corner := on_screen(RECT.position)
-		draw_texture_rect(sheet, Rect2(corner, on_screen(RECT.end) - corner), false)
+		var corner := on_screen(rect.position)
+		draw_texture_rect(sheet, Rect2(corner, on_screen(rect.end) - corner), false)
 
 
 func _input(event: InputEvent) -> void:
