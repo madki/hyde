@@ -79,7 +79,7 @@ static func add(t: ArenaTable, result: Dictionary) -> void:
 	var laid := {}
 	var eyes: Array = []
 	_lay(t, order, laid)
-	_score(t, steps, laid, eyes, colour, _stinger(str(ev.key), hyde))
+	_score(t, steps, laid, eyes, colour, _stinger(str(ev.key), hyde), hyde)
 	var score_to := 0
 	# The symbols whose gauges the play changes: their cards' chips are counted anew.
 	var changed: Array = []
@@ -90,8 +90,8 @@ static func add(t: ArenaTable, result: Dictionary) -> void:
 				score_to = e.to
 				_total(t, score_to)
 				for step: Dictionary in steps:
-					if step.kind == "effect" and _lock(step) != "":
-						ArenaMomentAfter.unlock(t, _lock(step) == "restraint")
+					if _lock(t, step, hyde) != "":
+						ArenaMomentAfter.unlock(t, _lock(t, step, hyde) == "restraint")
 			"stored_spent":
 				pass # performed with the score, a drop at a time
 			"restraint", "craving", "breed", "turn", "cheque":
@@ -151,7 +151,7 @@ static func _lay(t: ArenaTable, order: Array, laid: Dictionary) -> void:
 
 # Beats 2 to 5: the hand is named, then each step of the score.
 static func _score(t: ArenaTable, steps: Array, laid: Dictionary, eyes: Array, colour: Color,
-		stinger: String) -> void:
+		stinger: String, hyde: bool) -> void:
 	var base: Dictionary = steps[0]
 	var note := Text.say("notices.pop.hunted") if str(base.label).ends_with(", hunted") else ""
 	var hand_name := str(base.label).trim_suffix(", hunted")
@@ -171,7 +171,7 @@ static func _score(t: ArenaTable, steps: Array, laid: Dictionary, eyes: Array, c
 		var n := tick
 		if step.chips != 0 or step.mult != 0:
 			tick += 1
-		t.beats.add(func() -> void: await _step(t, step, n, laid, eyes, colour, ramp, paid))
+		t.beats.add(func() -> void: await _step(t, step, n, laid, eyes, colour, ramp, paid, hyde))
 
 
 # The stinger played as the hand is named: its man's, louder for a stronger hand. A hand of
@@ -202,7 +202,7 @@ static func _climb(ramp: Array) -> float:
 # One step: the card that acts hops, what it gives rises from it, and the readout ticks; all
 # of it larger the further the play's ramp has climbed. A gauge that pays keeps its own sizes.
 static func _step(t: ArenaTable, step: Dictionary, n: int, laid: Dictionary, eyes: Array, colour: Color,
-		ramp: Array, paid: Dictionary) -> void:
+		ramp: Array, paid: Dictionary, hyde: bool) -> void:
 	var card: ArenaCard = laid.get(step.id)
 	var climb := _climb(ramp)
 	var hop := ArenaPop.HOP * lerpf(1.0, RAMP_HOP, climb)
@@ -236,10 +236,10 @@ static func _step(t: ArenaTable, step: Dictionary, n: int, laid: Dictionary, eye
 				ArenaPop.hop(t.beats, laid.get(step.of), hop)
 			if step.chips == 0 and step.mult == 0:
 				words = step.label
-				if _lock(step) == "restraint":
+				if _lock(t, step, hyde) == "restraint":
 					t.beats.sound("lock")
 					t.follow(t.numbers.restraint.set_lock(true))
-				elif _lock(step) == "craving":
+				elif _lock(t, step, hyde) == "craving":
 					t.beats.sound("lock")
 					t.play(t.symbols.set_lock.bind(true))
 				if str(step.label).begins_with("draws") and card:
@@ -332,15 +332,14 @@ static func _pay(t: ArenaTable, step: Dictionary, card: ArenaCard, paid: Diction
 			beat * PAY_FLIGHT)
 
 
-# What a step of the Mask locks, read from the rules' words for it: "restraint" (Jekyll's
-# face), "craving" (Hyde's) or "" for any other step.
-static func _lock(step: Dictionary) -> String:
-	match str(step.label).to_lower():
-		"no restraint":
-			return "restraint"
-		"no craving":
-			return "craving"
-	return ""
+# What a step of the Mask locks: "restraint" when Jekyll plays it, "craving" when Hyde does,
+# or "" for any other step. The Mask's card is known by its key.
+static func _lock(t: ArenaTable, step: Dictionary, hyde: bool) -> String:
+	if step.kind != "effect" or step.chips != 0 or step.mult != 0:
+		return ""
+	if t.card_data(int(step.id)).get("key", "") != "lock":
+		return ""
+	return "craving" if hyde else "restraint"
 
 
 static func _gauge_colour(row: String) -> Color:

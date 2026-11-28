@@ -3,8 +3,6 @@ class_name ArenaCaptions
 ## bringing Roots to the hand, and a Root changing side. Each takes the names the engine gives
 ## (in the stance the table is in) and writes the line; it works out no rule.
 
-## The number words, kept for the help book's page until it reads them with Text.number.
-const NUMBERS := ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"]
 ## The causes of `joins` that are his first arrival, each a group of four.
 const ARRIVALS := ["arrival", "first_breakout", "first_window", "first_other"]
 
