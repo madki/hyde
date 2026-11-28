@@ -16,7 +16,7 @@ extends Control
 ## over the street in a window of any shape, and slides with the mouse as the man does.
 
 ## Where the sheet lies on the street's baked picture, in its 1920 x 1080 pixels.
-const RECT := Rect2(318.0, 52.0, 700.0, 350.0)
+const RECT := Rect2(318.0, 104.0, 700.0, 350.0)
 ## How deep in the street's haze the name stands (0 = at the camera): about where the man is,
 ## so that both slide alike when the view leans.
 const HAZE := 0.15
