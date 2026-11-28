@@ -1,11 +1,9 @@
 class_name HelpPages
-## The help book's pages, as data: what HelpBook shows. Each page is
-##
-## - `title`: its heading.
-## - `words`: its paragraphs, MOST_WORDS words at most in all. A name in braces is filled in
-##   from the rules (see `values`), so no name of a card or a hand and no number of the rules
-##   is written here.
-## - `picture`: which picture HelpBook lays beside the words, made from the table's own parts.
+## The help book's pages: what HelpBook shows. Each page's heading and paragraphs are rows of
+## the string table `text/help.csv`, `help.<n>.title` and `help.<n>.1`, `.2`… in order, MOST_WORDS
+## words at most in all. A name in braces is filled in from the rules (see `values`), so no
+## name of a card or a hand and no number of the rules is written there. PAGES holds, for each
+## page, which picture HelpBook lays beside the words, made from the table's own parts.
 ##
 ## Pages are counted from 1, as the book shows them.
 
@@ -16,47 +14,11 @@ const MOST_WORDS := 60
 const NO_BREAK := "\u00a0"
 
 const PAGES: Array[Dictionary] = [
-	{
-		"title": "A round", "picture": "round",
-		"words": [
-			"Choose up to {max_play} cards that make a hand, and press PLAY.",
-			"A play scores chips times mult: the hand gives some of each, and every card played adds its chips.",
-			"Reach the round's target in {plays} plays. DISCARD swaps unwanted cards for new ones, {discards} times a round.",
-			"A run is {nights} nights of {rounds} rounds each.",
-		],
-	},
-	{
-		"title": "Two men, one deck", "picture": "men",
-		"words": [
-			"Jekyll plays Paper Roots; Hyde only Ink Roots, and scores more.",
-			"Drink the draught and Hyde has the table; each drink leaves more Ink Roots in your deck. A dose of salt brings Jekyll back.",
-			"Every play of Jekyll's fills one step of restraint. Fill all {limit} and Hyde breaks out: he takes the table, with {breakout} more Ink Roots.",
-		],
-	},
-	{
-		"title": "Roots, Factors and hands", "picture": "hands",
-		"words": [
-			"Every Root shows a symbol: {symbols}. The Roots in a play make its hand, and each man has his own hands.",
-			"Jekyll's best need different symbols; Hyde's need Roots alike.",
-			"Factors belong to neither man. Both play them beside their Roots, and each adds something of its own, written on the card.",
-		],
-	},
-	{
-		"title": "The gauges", "picture": "gauges",
-		"words": [
-			"Craving rises as Hyde plays Ink Roots in any hand from {rise} up. Each Ink Root: +{craving_chips}\u00a0chips.",
-			"At {cap} it becomes a Habit, Hyde's, and a new Ink Root joins the deck. Each Ink Root: +{habit_chips}\u00a0chips, +{habit_mult}\u00a0mult for each played.",
-			"{turn} turns Craving into Temper, Jekyll's. Each Paper Root: +{temper_chips}\u00a0chips, +{temper_mult}\u00a0mult once a play.",
-		],
-	},
-	{
-		"title": "The line and the night", "picture": "line",
-		"words": [
-			"The line weighs Paper Roots against Ink Roots in your deck. If Ink is ahead when a round ends, the run is lost.",
-			"When the last play falls short, Hyde rescues the round and turns Paper Roots you hold to Ink.",
-			"After a night's {rounds} rounds comes dawn: the laboratory if Jekyll has the table, the back alley if Hyde.",
-		],
-	},
+	{"picture": "round"},
+	{"picture": "men"},
+	{"picture": "hands"},
+	{"picture": "gauges"},
+	{"picture": "line"},
 ]
 
 ## The Roots that show each pattern of RulesConfig.ROWS, by the pattern's key: a symbol, with
@@ -87,12 +49,20 @@ static func page_for(table: Dictionary, gauge_last: bool) -> int:
 	return 1
 
 
-## The paragraphs of page `number` with the rules' names and numbers in them.
+## The heading of page `number`.
+static func title(number: int) -> String:
+	return Text.say("help." + str(number) + ".title")
+
+
+## The paragraphs of page `number` with the rules' names and numbers in them: its rows
+## `help.<n>.1`, `.2`… up to the first that is not there.
 static func words(number: int, dials: RulesDials) -> Array[String]:
 	var filled := values(dials)
 	var out: Array[String] = []
-	for paragraph: String in PAGES[number - 1].words:
-		out.append(paragraph.format(filled))
+	var key := "help." + str(number) + "." + str(out.size() + 1)
+	while TranslationServer.translate(key) != key:
+		out.append(Text.say(key, filled))
+		key = "help." + str(number) + "." + str(out.size() + 1)
 	return out
 
 
@@ -113,11 +83,11 @@ static func values(dials: RulesDials) -> Dictionary:
 		"max_play": dials.max_play,
 		"plays": dials.plays,
 		"discards": dials.discards,
-		"nights": ArenaCaptions.NUMBERS[RulesConfig.NIGHTS.size()],
-		"rounds": ArenaCaptions.NUMBERS[(RulesConfig.NIGHTS[0].targets as Array).size()],
+		"nights": Text.number(RulesConfig.NIGHTS.size()),
+		"rounds": Text.number((RulesConfig.NIGHTS[0].targets as Array).size()),
 		"limit": dials.restraint_limit,
 		"breakout": dials.breakout_roots,
-		"symbols": "%s, %s or %s" % labels,
+		"symbols": Text.say("help.symbols", {"first": labels[0], "second": labels[1], "third": labels[2]}),
 		"rise": RulesConfig.HANDS.hyde.stirring.name,
 		"turn": RulesConfig.HANDS.jekyll.sublimation.name,
 		"cap": dials.craving_cap,

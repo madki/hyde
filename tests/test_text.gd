@@ -65,9 +65,6 @@ const NOT_YET := [
 	"res://scripts/arena_twist.gd",
 	"res://scripts/arena_views.gd",
 	"res://scripts/arena_zones.gd",
-	# The help book.
-	"res://scripts/help_book.gd",
-	"res://scripts/help_pages.gd",
 	# The rules' words.
 	"res://scripts/rules/rules.gd",
 	"res://scripts/rules/rules_card.gd",
