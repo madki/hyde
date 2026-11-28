@@ -17,7 +17,7 @@ extends Control
 ## `--arrange` lets the name and the menu be dragged about, to find their places (TitleArrange).
 
 ## Where the sheet lies on the street's baked picture, in its 1920 x 1080 pixels.
-const RECT := Rect2(325.0, 155.0, 700.0, 350.0)
+const RECT := Rect2(317.0, 128.0, 700.0, 350.0)
 ## How deep in the street's haze the name stands (0 = at the camera): about where the man is,
 ## so that both slide alike when the view leans.
 const HAZE := 0.15
