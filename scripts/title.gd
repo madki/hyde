@@ -6,13 +6,14 @@ extends Control
 ## Hyde turns back into Jekyll's magenta ghost and the two ghosts close into Jekyll. Tab goes
 ## over to the older change, in which Shift turns one man into the other through the dark,
 ## and back. A visit starts from Jekyll: while Hyde stands there, Shift turns him back through
-## the dark whichever change is chosen. The panel on the dark side of the street holds one
-## row to go on by: Press SHIFT at first, and Begin (as Enter) once Shift has shown Hyde. Until
-## then Enter and a click on the row do what Shift does. Under it a second row, How to play,
-## opens the help book (HelpBook) over the street, and a last row, Settings, the settings
-## sheet (SettingsSheet); closing either leaves the row chosen as it was. With a run kept on
-## this machine (RunSave), the rows after Shift are Resume (selected), Begin, How to play and
-## Settings, and Enter resumes.
+## the dark whichever change is chosen. The game's name is drawn on the street; the panel on
+## its dark side holds only rows. The first is the one to go on by: Press SHIFT at first, and
+## Begin (as Enter) once Shift has shown Hyde. Until then Enter and a click on the row do what
+## Shift does. Under it How to play opens the help book (HelpBook) over the street, Settings
+## the settings sheet (SettingsSheet), closing either leaving the row chosen as it was, and a
+## last row, Quit, closes the game (not on the Web, where there is nothing to quit to; a kept
+## run is saved after every move). With a run kept on this machine (RunSave), the rows after
+## Shift are Resume (selected), Begin, How to play, Settings and Quit, and Enter resumes.
 ## `--begun` starts with Begin showing; with `--saved` too, as with a kept run (nothing read).
 ## `--settings` opens the settings sheet, `--settings=4` on its fifth row (Close); with
 ## `--music=40`, `--effects=..` and `--flashes` set first (nothing is kept from a still).
@@ -38,12 +39,12 @@ const SHAKE := 0.006
 ## into the other through the dark.
 @export var change := Change.VISIT
 
-const GAME_NAME := "Versura"
 const ROW_SHIFT := "Press SHIFT"
 const ROW_BEGIN := "Begin"
 const ROW_RESUME := "Resume"
 const ROW_HELP := "How to play"
 const ROW_SETTINGS := "Settings"
+const ROW_QUIT := "Quit"
 const RAIN := "amb_title" ## the street's loop
 
 var _visit: Tween
@@ -67,9 +68,8 @@ func _ready() -> void:
 	Sfx.loop(RAIN)
 	tree_exiting.connect(Sfx.stop_loop.bind(RAIN, 0.0))
 	_panel.accent = Palette.JEKYLL
-	_panel.set_heading(GAME_NAME)
 	_saved = Shot.has_arg("saved") or RunSave.has()
-	_show_rows([ROW_SHIFT, ROW_HELP, ROW_SETTINGS])
+	_show_rows([ROW_SHIFT])
 	_panel.row_chosen.connect(_on_row_chosen)
 	add_child(_help)
 	if Shot.has_arg("begun"):
@@ -115,6 +115,9 @@ func _on_row_chosen(index: int) -> void:
 	elif row == ROW_SETTINGS:
 		Sfx.play("button")
 		_open_settings()
+	elif row == ROW_QUIT:
+		Sfx.play("button")
+		get_tree().quit()
 	elif row == ROW_RESUME:
 		if SceneFlow.is_changing():
 			return
@@ -123,7 +126,7 @@ func _on_row_chosen(index: int) -> void:
 			Sfx.stop_loop(RAIN, 0.5)
 		else: # the kept run went bad meanwhile
 			_saved = false
-			_show_rows([ROW_BEGIN, ROW_HELP, ROW_SETTINGS])
+			_show_rows([ROW_BEGIN])
 	elif _begun:
 		Sfx.play("button")
 		Sfx.stop_loop(RAIN, 0.5)
@@ -161,13 +164,18 @@ func _offer_begin() -> void:
 		return
 	_begun = true
 	if _saved:
-		_show_rows([ROW_RESUME, ROW_BEGIN, ROW_HELP, ROW_SETTINGS], false)
+		_show_rows([ROW_RESUME, ROW_BEGIN], false)
 	else:
-		_show_rows([ROW_BEGIN, ROW_HELP, ROW_SETTINGS])
+		_show_rows([ROW_BEGIN])
 
 
-## Sets the panel's rows, keeping the selected place or (`keep` false) selecting the first.
-func _show_rows(rows: Array[String], keep: bool = true) -> void:
+## Sets the panel's rows (the first ones; How to play, Settings and Quit follow them),
+## keeping the selected place or (`keep` false) selecting the first.
+func _show_rows(first: Array[String], keep: bool = true) -> void:
+	var rows: Array[String] = first.duplicate()
+	rows.append_array([ROW_HELP, ROW_SETTINGS])
+	if not OS.has_feature("web"):
+		rows.append(ROW_QUIT)
 	_rows = rows
 	var given: Array = []
 	for text in rows:
