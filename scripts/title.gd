@@ -15,7 +15,7 @@ extends Control
 ## run is saved after every move). With a run kept on this machine (RunSave), the rows after
 ## Shift are Resume (selected), Begin, How to play, Settings and Quit, and Enter resumes.
 ## `--begun` starts with Begin showing; with `--saved` too, as with a kept run (nothing read).
-## `--settings` opens the settings sheet, `--settings=4` on its fifth row (Close); with
+## `--settings` opens the settings sheet, `--settings=5` on its sixth row (Close); with
 ## `--music=40`, `--effects=..` and `--flashes` set first (nothing is kept from a still).
 ## For screenshots: `--apart=0.5` shows a moment of Jekyll coming apart, `--hyde=1` (with
 ## `--apart=1`) the magenta ghost turned into Hyde, `--glitch=0.3` a moment of the split of
