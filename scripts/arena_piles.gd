@@ -16,7 +16,7 @@ var deck_mode := false:
 		deck_mode = value
 		if discard_pile:
 			discard_pile.visible = not value
-			draw_pile.title = "Deck" if value else "Draw"
+			draw_pile.title = Text.say("hover.pile.deck") if value else Text.say("hover.pile.draw")
 			draw_pile.count = int(_shown_count("deck_count" if value else "draw_count"))
 
 var draw_pile := ArenaPile.new()
@@ -28,8 +28,8 @@ var travel: ArenaTravel
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	draw_pile.title = "Draw"
-	discard_pile.title = "Discards"
+	draw_pile.title = Text.say("hover.pile.draw")
+	discard_pile.title = Text.say("hover.pile.discards")
 	discard_pile.messy = true
 	discard_pile.rng_seed = 8
 	add_child(discard_pile)

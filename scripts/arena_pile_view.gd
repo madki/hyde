@@ -86,7 +86,7 @@ func _init() -> void:
 	_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_close_mark.text = "×"
 	_close_mark.focus_mode = Control.FOCUS_NONE
-	_close_mark.tooltip_text = "Close (Esc)"
+	_close_mark.tooltip_text = Text.say("hover.tooltip.close")
 	_close_mark.add_theme_font_override("font", font)
 	_close_mark.add_theme_font_size_override("font_size", 26)
 	_close_mark.add_theme_color_override("font_color", Palette.CHALK_2)
@@ -425,13 +425,12 @@ class _Section extends Control:
 			card.scale = Vector2.ONE * CARD_SCALE
 			body.add_child(card)
 		var n := _entries.size()
-		var plural := "" if n == 1 else "s"
 		if which == "draw":
-			heading.text = "Draw pile, %d card%s, in no order" % [n, plural]
-			empty_words.text = "The draw pile is empty."
+			heading.text = Text.say("hover.pile_view.draw.one" if n == 1 else "hover.pile_view.draw.many", {"n": n})
+			empty_words.text = Text.say("hover.pile_view.draw.empty")
 		else:
-			heading.text = "Discards, %d card%s" % [n, plural]
-			empty_words.text = "Nothing has been discarded yet."
+			heading.text = Text.say("hover.pile_view.discards.one" if n == 1 else "hover.pile_view.discards.many", {"n": n})
+			empty_words.text = Text.say("hover.pile_view.discards.empty")
 		empty_words.visible = n == 0
 		body.visible = true
 		_scroll = 0.0

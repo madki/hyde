@@ -88,8 +88,6 @@ const DROP_PITCH := 19.0
 ## The dark outline round the goal's words and numbers, as the caption has: the band's centre
 ## lies on the ink's pale edge, where chalk alone reads weakly.
 const OUTLINE := Color(Palette.OUTLINE, 0.9)
-## The readout's note when the hunted twist has halved the hand's mult.
-const HUNTED_NOTE := "hunted: mult halved"
 const OUTLINE_SIZE := 5
 const LINE_MATERIAL: ShaderMaterial = preload("res://shaders/pencil_line_material.tres")
 
@@ -291,7 +289,7 @@ func show_hand(hand_name: String, chips: int, mult: int, note: String = "") -> v
 	# in it until it first ticks.
 	_hunted_mult = mult if note == "(hunted)" else -1
 	climb = 0.0
-	_note = HUNTED_NOTE if note == "(hunted)" else note
+	_note = Text.say("hover.readout.hunted") if note == "(hunted)" else note
 	_reason = ""
 	_numbers = true
 	_chips = chips
@@ -321,7 +319,8 @@ func clear_readout() -> void:
 ## The heading: "NIGHT 2 · ROUND 1", or "NIGHT 2 · SCENE" in the night's scene, with the
 ## night's title under it.
 func set_night(night_no: int, title: String, round_no: int, scene: bool) -> void:
-	_heading = "NIGHT %d · %s" % [night_no, "SCENE" if scene else "ROUND %d" % round_no]
+	_heading = Text.say("hover.heading.scene", {"night": night_no}) if scene \
+			else Text.say("hover.heading.round", {"night": night_no, "round": round_no})
 	_title = title
 	_redraw()
 
@@ -893,7 +892,7 @@ func _draw_text() -> void:
 	# The goal: SCORE at the zone's top left, the score large ending left of the middle, the
 	# target after the stroke, and TARGET after it.
 	var goal := ArenaLayout.goal(size)
-	_outlined(goal.position + Vector2(0.0, LABEL_SIZE), "SCORE", LABEL_SIZE, Palette.CHALK_2)
+	_outlined(goal.position + Vector2(0.0, LABEL_SIZE), Text.say("hover.goal.score_word"), LABEL_SIZE, Palette.CHALK_2)
 	var score := _thousands(roundi(_score))
 	var score_at := _score_at()
 	var score_w := _heavy.get_string_size(score, HORIZONTAL_ALIGNMENT_LEFT, -1.0, SCORE_SIZE).x
@@ -903,7 +902,7 @@ func _draw_text() -> void:
 	var target_at := _target_at()
 	_outlined(target_at, target, NUMBER_SIZE, Palette.CHALK.lerp(Palette.CHALK_3, _strike))
 	var target_w := _heavy.get_string_size(target, HORIZONTAL_ALIGNMENT_LEFT, -1.0, NUMBER_SIZE).x
-	_outlined(target_at + Vector2(target_w + 8.0, 0.0), "TARGET", LABEL_SIZE, Palette.CHALK_2)
+	_outlined(target_at + Vector2(target_w + 8.0, 0.0), Text.say("hover.goal.target_word"), LABEL_SIZE, Palette.CHALK_2)
 
 	_draw_sovereigns()
 	_draw_readout()
@@ -968,7 +967,7 @@ func _draw_readout() -> void:
 	var line := _line()
 	var left := _line_left()
 	c.draw_string(_slanted, Vector2(left, base - 2.0), _name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAME_SIZE, Palette.CHALK)
-	var hunted := _hunted_mult >= 0 and _note == HUNTED_NOTE
+	var hunted := _hunted_mult >= 0 and _note == Text.say("hover.readout.hunted")
 	if _note != "":
 		c.draw_string(_slanted, Vector2(left + line.note, base - 2.0), " " + _note,
 				HORIZONTAL_ALIGNMENT_LEFT, -1.0, 13, Palette.TWIST if hunted else Palette.CHALK_2)

@@ -85,8 +85,8 @@ func _dawn_colour() -> Color:
 
 func _dawn_word() -> String:
 	if _ends:
-		return "The end"
-	return "Laboratory" if _jekyll else "Back alley"
+		return Text.say("hover.road.end")
+	return Text.say("hover.road.lab") if _jekyll else Text.say("hover.road.alley")
 
 
 ## What fills mark `i` (a round or the scene), clear for one to come.
@@ -110,7 +110,7 @@ func _draw() -> void:
 		else:
 			draw_colored_polygon(_diamond(c), fill)
 	var base := _zone().position.y + LABEL_BASE
-	var words: Array[String] = ["1", "2", "Scene" if _twist == "" else _twist.capitalize(), _dawn_word()]
+	var words: Array[String] = ["1", "2", Text.say("hover.road.scene") if _twist == "" else _twist.capitalize(), _dawn_word()]
 	var colours: Array[Color] = [Palette.CHALK_2, Palette.CHALK_2,
 			Palette.CHALK_2 if _twist == "" else Palette.TWIST, _dawn_colour()]
 	for i in 4:

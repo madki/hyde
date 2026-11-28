@@ -30,8 +30,7 @@ const PITCH := 34.0
 ## Half the track's height, and how far its middle lies above the gauge's foot.
 const TRACK_HALF := 19.0
 const TRACK_FROM_FOOT := 28.0
-## The word over the track, its size, and its baseline under the gauge's top.
-const WORD := "RESTRAINT"
+## The size of the word over the track, and its baseline under the gauge's top.
 const WORD_SIZE := 14
 const WORD_BASE := 13.0
 ## His mark stands over the last step when the track has at least this many; on a shorter
@@ -324,9 +323,10 @@ func _draw_strip() -> void:
 ## The word, the numbers, and whose the end of the track is.
 func _draw_text() -> void:
 	var word_at := Vector2(0.0, WORD_BASE)
+	var word := Text.say("hover.restraint.word")
 	# Chalk with a dark edge: the word lies on the page itself, slate or ink.
-	_text.draw_string_outline(_heavy, word_at, WORD, HORIZONTAL_ALIGNMENT_LEFT, -1.0, WORD_SIZE, 4, Color(Palette.OUTLINE, 0.7))
-	_text.draw_string(_heavy, word_at, WORD, HORIZONTAL_ALIGNMENT_LEFT, -1.0, WORD_SIZE, Palette.CHALK_2)
+	_text.draw_string_outline(_heavy, word_at, word, HORIZONTAL_ALIGNMENT_LEFT, -1.0, WORD_SIZE, 4, Color(Palette.OUTLINE, 0.7))
+	_text.draw_string(_heavy, word_at, word, HORIZONTAL_ALIGNMENT_LEFT, -1.0, WORD_SIZE, Palette.CHALK_2)
 	var number_size := 17
 	var drop := (_heavy.get_ascent(number_size) - _heavy.get_descent(number_size)) * 0.5
 	# An unspent pip keeps the strip's raised night under a plain ring; a spent one is filled
@@ -348,7 +348,7 @@ func _draw_text() -> void:
 				_pitch(), number_size, Palette.CHALK)
 	# Written by hand above the last step, slanting up and away from it; after a short
 	# track's end, level with its numbers.
-	var whose := "HYDE!"
+	var whose := Text.say("hover.restraint.mark")
 	var width := _slanted.get_string_size(whose, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12).x
 	var tight := tight_drop > 0 and tight_scene
 	var track_end := _pitch() * limit
