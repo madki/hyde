@@ -59,6 +59,11 @@ uniform vec3 stain_body : source_color = vec3(0.2471, 0.0118, 0.1725);
 uniform vec3 stain_bloom : source_color = vec3(0.3686, 0.0627, 0.2510);
 uniform vec3 stain_front : source_color = vec3(1.0, 0.3098, 0.6980);
 uniform float stain_rim : hint_range(0.0, 1.0) = 0.6;
+/** A paler wash that lies wider than the layer, under it: its colour, how far below the
+ * layer's level it is cut, and how strongly it tints the card. */
+uniform vec3 stain_wash : source_color = vec3(0.361, 0.184, 0.349);
+uniform float wash_below : hint_range(0.0, 0.5) = 0.13;
+uniform float wash_strength : hint_range(0.0, 1.0) = 0.5;
 
 group_uniforms flow;
 /** How much the stock moves (0 for a still card, 1 for a Root: set by arena_card.gd), and the
@@ -67,11 +72,12 @@ group_uniforms flow;
  * move in step. */
 uniform float flow : hint_range(0.0, 1.0) = 0.0;
 uniform float ripple_time : hint_range(1.0, 30.0) = 4.0;
-uniform float ink_time : hint_range(2.0, 60.0) = 14.0;
-/** The rings on a Root without ink: how far they shift the stock's tone (a part of the tone),
- * how much light lies on their crests, and the distance from one ring to the next, in pixels. */
-uniform float ripple_depth : hint_range(0.0, 0.5) = 0.2;
-uniform float ripple_light : hint_range(0.0, 1.0) = 0.28;
+uniform float ink_time : hint_range(2.0, 60.0) = 6.0;
+/** The rings on a Root without ink, which only lighten the stock: how far a ring lifts the
+ * stock's tone (a part of the tone), how far its crest turns to the stock's light tone, and
+ * the distance from one ring to the next, in pixels. */
+uniform float ripple_depth : hint_range(0.0, 1.0) = 0.3;
+uniform float ripple_light : hint_range(0.0, 1.0) = 0.35;
 uniform float ripple_length : hint_range(8.0, 200.0) = 30.0;
 
 group_uniforms shadow;
@@ -142,6 +148,11 @@ void fragment() {
 		float paint = 0.65 * value_noise(q + bend * 1.4 + vec2(clock * 0.5, -clock * 0.35))
 				+ 0.35 * value_noise(q * 2.3 - bend * 1.1 + vec2(57.0 - clock * 0.45, clock * 0.6));
 		float level = mix(1.02, stain_level, stain);
+		// The wash first: wider than the layer, pale, with a faint line where it dried.
+		float wash_at = level - wash_below;
+		float washed = smoothstep(wash_at - 0.02, wash_at + 0.02, paint) * stain_shown;
+		col = mix(col, stain_wash, washed * wash_strength);
+		col = mix(col, stain_body, washed * (1.0 - smoothstep(wash_at, wash_at + 0.04, paint)) * stain_rim * 0.5);
 		float inked = smoothstep(level - 0.02, level + 0.02, paint) * stain_shown;
 		float tone = clamp((paint - level) / 0.3, 0.0, 1.0);
 		vec3 ink = mix(stain_bloom, stain_body, smoothstep(0.0, 0.35, tone));
@@ -159,7 +170,8 @@ void fragment() {
 		float out_by = length(p - from);
 		float wave = sin(6.2832 * (out_by / ripple_length - TIME / ripple_time - start));
 		float faint = 1.0 / (1.0 + out_by / 140.0);
-		col *= 1.0 + flow * ripple_depth * wave * faint;
+		float lift = 0.5 + 0.5 * wave;
+		col *= 1.0 + flow * ripple_depth * lift * lift * faint;
 		col = mix(col, stock_light, flow * ripple_light * smoothstep(0.6, 1.0, wave) * faint);
 	}
 
