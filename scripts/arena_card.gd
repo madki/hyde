@@ -460,6 +460,7 @@ func _refresh() -> void:
 	body.set_shader_parameter("rim_strength", _rim)
 	body.set_shader_parameter("stain", stain if _stained() else 0.0)
 	body.set_shader_parameter("stain_shown", _stain_shown)
+	body.set_shader_parameter("flow", 1.0 if _flows() else 0.0)
 	_body.material = body
 
 	for part: Control in [_title, _chips, _tag, _text]:
@@ -660,6 +661,11 @@ func _set_body(parameter: String, value: float) -> void:
 	var body := _body.material as ShaderMaterial
 	if body:
 		body.set_shader_parameter(parameter, value)
+
+
+## True for a card whose stock moves: a Root, face up. Nothing moves with "reduce flashes".
+func _flows() -> bool:
+	return _shown and text == "" and not face_down and not ArenaPace.reduce_flashes
 
 
 ## True for a card that carries the ink stain: a Root that is Hyde's, face up.
