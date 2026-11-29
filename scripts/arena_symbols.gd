@@ -15,8 +15,7 @@ extends Control
 ## Resting the pointer on a gauge opens its ledger to the right of the column: what each of
 ## its three gauges pays now (from the run's numbers, `set_dials`), how each is earned, how
 ## many Paper and Ink Roots of it the deck holds, and what one of each is worth now. When a gauge changes, what changed is written there too for a moment, by name
-## ("Craving 2"), level with the gauge; not while `show_numbers(true)` (a held key, whose own
-## sheet gives every number) is on.
+## ("Craving 2"), level with the gauge; not while `show_numbers(true)` is on.
 ##
 ## Nothing here works out a rule, and nothing moves at rest. Give it RulesView.table() with
 ## `show_table` to set it at once. The beats of a move then drive it, each call a coroutine to
@@ -267,8 +266,7 @@ func set_dials(dials: RulesDials) -> void:
 	_text.queue_redraw()
 
 
-## True while a held key shows every number on a sheet of its own (ArenaViews): the gauges
-## then show no ledger and no change's number.
+## While on (its bench sets it), the gauges show no ledger and no change's number.
 func show_numbers(on: bool) -> void:
 	_numbers = on
 	_redraw()
