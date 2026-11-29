@@ -9,7 +9,8 @@ shader_type canvas_item;
 // chosen card.
 //
 // A Root's stock moves, slowly, where a Factor's lies still (`flow`): Jekyll's ripples as if
-// water ran over it, and the stain on Hyde's drifts like ink in water. The strokes do not move.
+// water ran over it, with light on the crests, and over Hyde's ink drifts like fog, on the
+// stock and in the stain alike. The strokes do not move.
 
 /** The card's size in pixels, and a number that changes where its stain starts. */
 uniform vec2 card_size = vec2(96.0, 140.0);
@@ -62,13 +63,17 @@ group_uniforms flow;
 uniform float flow : hint_range(0.0, 1.0) = 0.0;
 uniform float flow_time : hint_range(2.0, 30.0) = 9.0;
 /** The ripple on a Root without a stain: how far it shifts the stock's tone (a part of the
- * tone) and the distance from one wave to the next, in pixels. */
-uniform float ripple_depth : hint_range(0.0, 0.3) = 0.09;
+ * tone), how much light lies on its crests, and the distance from one wave to the next, in
+ * pixels. */
+uniform float ripple_depth : hint_range(0.0, 0.5) = 0.2;
+uniform float ripple_light : hint_range(0.0, 1.0) = 0.3;
 uniform float ripple_length : hint_range(16.0, 200.0) = 64.0;
-/** The drift of the stain: how far it pushes the front either way, in pixels, and how far it
- * moves the ink's tones along their ramp. It does not change how far the stain reaches. */
-uniform float drift_front : hint_range(0.0, 12.0) = 4.0;
-uniform float drift_tones : hint_range(0.0, 0.5) = 0.16;
+/** The fog on a Root with a stain: how strongly wisps of ink (`stain_body`) show on the stock
+ * beyond the stain, how far they push the stain's front either way, in pixels, and how far
+ * they move the ink's tones along their ramp. They do not change how far the stain reaches. */
+uniform float fog_depth : hint_range(0.0, 1.0) = 0.6;
+uniform float drift_front : hint_range(0.0, 12.0) = 5.0;
+uniform float drift_tones : hint_range(0.0, 1.0) = 0.4;
 
 group_uniforms shadow;
 /** The hard shadow the card throws: its colour (Palette.OUTLINE) and how far it falls, in
@@ -138,17 +143,20 @@ void fragment() {
 		float diagonal = length(card_size);
 		float out_to = length(p - from) + diagonal * (0.16 * (value_noise(s / 14.0 + 83.0) - 0.5)
 				+ 0.05 * (value_noise(s / 4.0 + 89.0) - 0.5));
-		// The drift: an unevenness that passes along the front, as much inward as outward.
-		vec2 drifted = s - run * clock * 20.0;
-		out_to += flow * drift_front * 2.0 * (value_noise(drifted / 20.0 + 41.0) - 0.5);
+		// The fog: two layers of ink that drift across the whole card, each its own way. Its
+		// wisps darken the stock, and it pushes the front as much inward as outward.
+		vec2 across_run = vec2(-run.y, run.x);
+		float mist = 0.6 * value_noise((s - run * clock * 40.0) / 34.0 + 41.0)
+				+ 0.4 * value_noise((s + across_run * clock * 28.0 - run * clock * 12.0) / 17.0 + 67.0);
+		col = mix(col, stain_body, flow * fog_depth * smoothstep(0.35, 0.75, mist));
+		out_to += flow * drift_front * 2.0 * (mist - 0.5);
 		float front = stain * stain_reach * diagonal;
 		float in_by = front - out_to; // pixels behind the front
 		float soaked = smoothstep(-0.5, 0.5, in_by);
 		float r = clamp(out_to / max(front, 0.001), 0.0, 1.0);
 		r = r * r;
-		// The tones inside drift too, a little faster and another way.
-		vec2 swirled = s + vec2(-run.y, run.x) * clock * 26.0 - run * clock * 9.0;
-		r = clamp(r + flow * drift_tones * 2.0 * (value_noise(swirled / 26.0 + 67.0) - 0.5), 0.0, 1.0);
+		// The tones inside drift with the fog.
+		r = clamp(r + flow * drift_tones * 2.0 * (mist - 0.5), 0.0, 1.0);
 		vec3 ink = r < 0.5 ? mix(stain_deep, stain_body, r * 2.0) : mix(stain_body, stain_bloom, r * 2.0 - 1.0);
 		col = mix(col, ink, soaked * stain_strength * stain_shown);
 		float lit = mix(1.0, front_rest, smoothstep(0.8, 1.0, stain));
@@ -160,7 +168,9 @@ void fragment() {
 		float first = sin(6.2832 * (dot(p, run) / ripple_length - clock) + bend * 2.0);
 		vec2 other = vec2(run.x * 0.5 - run.y * 0.866, run.x * 0.866 + run.y * 0.5);
 		float second = sin(6.2832 * (dot(p, other) / (ripple_length * 0.62) - clock * 0.7) - bend * 1.4);
-		col *= 1.0 + flow * ripple_depth * (0.65 * first + 0.35 * second);
+		float wave = 0.65 * first + 0.35 * second;
+		col *= 1.0 + flow * ripple_depth * wave;
+		col = mix(col, stock_light, flow * ripple_light * smoothstep(0.45, 0.95, wave));
 	}
 
 	// Pencil hatching: even slanted strokes over the whole card.
