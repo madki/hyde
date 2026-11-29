@@ -32,9 +32,9 @@ signal corrected(differences: Dictionary)
 signal hurried
 signal skipped
 
-## The keys held down to read every number (ArenaViews). Holding one is looking, not
-## hurrying: it neither hurries nor skips a move, and is no press where the table waits for one.
-const LOOK_KEYS: Array[Key] = [KEY_SHIFT, KEY_TAB]
+## Keys that do nothing at the table: they neither hurry nor skip a move, dismiss no notice,
+## and are no press where the table waits for one.
+const INERT_KEYS: Array[Key] = [KEY_SHIFT, KEY_TAB]
 
 ## The numbers the table shows, moved only by beats.
 var shown := ArenaShown.new()
@@ -221,7 +221,7 @@ func _input(event: InputEvent) -> void:
 		pressed = button.pressed
 		released = not button.pressed
 	elif key:
-		if key.echo or key.keycode in LOOK_KEYS:
+		if key.echo or key.keycode in INERT_KEYS:
 			get_viewport().set_input_as_handled()
 			return
 		pressed = key.pressed

@@ -93,9 +93,6 @@ var covered := false:
 		if covered:
 			_note_wait = null
 			_close_note()
-## The look keys held, as the views on demand count them (ArenaViews gives its own): no note
-## opens while one is held.
-var look: ArenaViews.LookKeys
 
 ## While true every card stands raised, as under the pointer: he is looking the hand over.
 var _lifted := false
@@ -705,7 +702,7 @@ func _follow_note(under: ArenaCard, delta: float) -> void:
 
 
 # True while a note may open: on the arena's page, in play, with no move played back, no
-# notice, piles' view or help book up, and no key held to look.
+# notice, piles' view or help book up.
 func _note_ok() -> bool:
 	var arena := get_parent()
 	if covered or not enabled or arena == null or not arena.has_method("run") or not bool(arena.call("is_idle")):
@@ -713,9 +710,7 @@ func _note_ok() -> bool:
 	if _table.get("phase", "") != "play":
 		return false
 	var t: Variant = arena.get("t")
-	if t is ArenaTable and (t.waiting_press or (t.moments != null and t.moments.notice != null and t.moments.notice.showing)):
-		return false
-	return look == null or not look.held()
+	return not (t is ArenaTable and (t.waiting_press or (t.moments != null and t.moments.notice != null and t.moments.notice.showing)))
 
 
 func _open_note(card: ArenaCard) -> void:
