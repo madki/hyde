@@ -22,7 +22,9 @@ extends Control
 ##
 ## In the hand a card is partly covered by the next: `strip` and `foot_strip` write the title
 ## and the tag in the part that shows. The chips are on a disc under the title, at the left,
-## where the next card does not cover them.
+## where the next card does not cover them. A Root's disc shows its base chips, and a small
+## solid disc on its lower right the gauge its worth grows with: a Paper Root's Temper, an Ink
+## Root's Habit.
 
 const SIZE := Vector2(96.0, 140.0)
 ## The card's lines are printed in square texels this many pixels wide: 0 prints them smooth.
@@ -43,6 +45,9 @@ const TITLE_BOTTOM := 28.0
 const FOOT_TOP := 115.0
 ## Radius of the disc the chips are written on while they stand under the title.
 const DISC := 10.0
+## Radius of a Root's gauge disc, and where its centre lies from the chips' disc's centre.
+const GAUGE_DISC := 6.0
+const GAUGE_AT := Vector2(8.5, 8.5)
 ## Half the width of the ribbons the picture's glow is drawn on, in pixels: room for its light.
 const GLOW_RIBBON := 4.0
 ## The rings of copies the glow is drawn in around the picture: each ring's distance from it in
@@ -101,6 +106,10 @@ var title := ""
 ## True for a card that looks like Hyde's: an Ink Root, or a Factor while he has the table.
 var ink := false
 var chips := 0
+## What the chips' disc shows: a Root's base chips, a Factor's chips; -1 shows `chips`.
+var base := -1
+## A Root's gauge, on the small disc: its Temper (Paper) or Habit (Ink); -1 for none.
+var gauge := -1
 ## What a Factor does. "" for a Root.
 var text := ""
 var rng_seed := 1
@@ -177,6 +186,7 @@ var _reflection_drawing := Node2D.new()
 var _lines := Control.new()
 var _title := Label.new()
 var _chips := Label.new()
+var _gauge := Label.new()
 var _disc := Control.new()
 var _text := Label.new()
 var _tag := Label.new()
@@ -287,12 +297,14 @@ func _init() -> void:
 	_text.size = Vector2(SIZE.x - (inner + 2.0) * 2.0, FOOT_TOP - TITLE_BOTTOM - FACTOR_PICTURE - 8.0)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.add_theme_constant_override("line_spacing", -1)
-	for label: Label in [_title, _chips, _tag, _text]:
+	_gauge.size = Vector2(GAUGE_DISC, GAUGE_DISC) * 2.0
+	_gauge.position = _disc.position + _disc.size * 0.5 + GAUGE_AT - _gauge.size * 0.5
+	for label: Label in [_title, _chips, _gauge, _tag, _text]:
 		# Text too long even at the smallest size is cut off at its box, not printed over the frame.
 		label.clip_text = true
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	for child: Control in [_body, _glow, _picture, _lines, _disc, _title, _chips, _tag, _text]:
+	for child: Control in [_body, _glow, _picture, _lines, _disc, _title, _chips, _gauge, _tag, _text]:
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(child)
 		if child == _lines:
@@ -322,23 +334,26 @@ static func _sharp_base() -> Font:
 	return _sharp_face
 
 
-## Shows one card of RulesView.table().hand: {id, t, key, ink, name, chips, text, ...}.
-## `hyde_has_table` gives a Factor Hyde's look; its name and text already follow the stance.
+## Shows one card of RulesView.table().hand: {id, t, key, ink, name, chips, base, gauge, text,
+## ...}. `hyde_has_table` gives a Factor Hyde's look; its name and text already follow the stance.
 func show_entry(entry: Dictionary, hyde_has_table: bool) -> void:
 	card_id = entry.id
 	rng_seed = int(entry.id) * 7 + 3
 	show_face(entry.key, entry.ink or (entry.t == "factor" and hyde_has_table), entry.name,
-			entry.chips, entry.text)
+			entry.chips, entry.text, entry.get("base", -1), entry.get("gauge", -1))
 
 
-## Sets everything the face shows. `on_ink` is true for a card that looks like Hyde's.
+## Sets everything the face shows. `on_ink` is true for a card that looks like Hyde's. The
+## disc shows `new_base`, or `new_chips` without one; `new_gauge` is a Root's gauge, -1 for none.
 func show_face(new_key: String, on_ink: bool, new_title: String, new_chips: int,
-		new_text: String = "") -> void:
+		new_text: String = "", new_base: int = -1, new_gauge: int = -1) -> void:
 	var turned := _shown and on_ink and not ink
 	key = new_key
 	ink = on_ink
 	title = new_title
 	chips = new_chips
+	base = new_base
+	gauge = new_gauge
 	text = new_text
 	_shown = true
 	_refresh()
@@ -347,18 +362,27 @@ func show_face(new_key: String, on_ink: bool, new_title: String, new_chips: int,
 
 
 ## Shows a card from data shaped like one of RulesView.table().hand, {key, ink, name, chips,
-## text}, with any of them left out. A card without a key has no picture.
+## base, gauge, text}, with any of them left out. A card without a key has no picture.
 func show_data(data: Dictionary, new_seed: int = rng_seed) -> void:
 	rng_seed = new_seed
 	show_face(data.get("key", ""), data.get("ink", false), data.get("name", ""),
-			data.get("chips", 0), data.get("text", ""))
+			data.get("chips", 0), data.get("text", ""), data.get("base", -1), data.get("gauge", -1))
 
 
-## Writes the card's chips anew without redrawing the rest of it: for a count from one value
-## to another.
+## Writes the card's chips anew without redrawing the rest of it. The disc only shows them on
+## a card that has no base.
 func set_chips(new_chips: int) -> void:
 	chips = new_chips
-	_chips.text = str(chips)
+	_chips.text = str(_disc_number())
+
+
+## Writes a Root's gauge anew without redrawing the rest of it: for a count from one value to
+## another.
+func set_gauge(new_gauge: int) -> void:
+	gauge = new_gauge
+	_gauge.text = str(maxi(gauge, 0))
+	_gauge.visible = not face_down and gauge >= 0
+	_disc.queue_redraw()
 
 
 ## Writes a short note in the card's foot, "" for none. One that `warns` is written in red.
@@ -417,6 +441,7 @@ func _refresh() -> void:
 
 	for part: Control in [_title, _chips, _tag, _text]:
 		part.visible = not face_down
+	_gauge.visible = not face_down and gauge >= 0
 	_show_lines()
 	var drawn := _drawing() != null
 	_picture.material = DRAWING_MATERIAL if drawn else _picture_lines
@@ -432,11 +457,16 @@ func _refresh() -> void:
 	var inner := FRAME_INSET + FRAME_WIDTH * 0.5
 	_chips.position = _disc.position
 	_chips.size = _disc.size
-	_chips.text = str(chips)
+	_chips.text = str(_disc_number())
 	_chips.add_theme_font_override("font", _number)
 	# The chips are a value: drawn in the owner's light, like the lines.
 	_chips.add_theme_color_override("font_color", _light())
 	_fit(_chips, _number, 11, 4.0)
+	# The gauge is cut out of its solid disc, in the card's stock.
+	_gauge.text = str(maxi(gauge, 0))
+	_gauge.add_theme_font_override("font", _number)
+	_gauge.add_theme_color_override("font_color", Palette.H_STOCK if ink else Palette.J_STOCK)
+	_fit(_gauge, _number, 9, 2.0, 6)
 
 	_text.text = text
 	_text.add_theme_font_override("font", _plain)
@@ -590,7 +620,14 @@ func _light() -> Color:
 	return Palette.HYDE if ink else Palette.JEKYLL
 
 
+## The number on the chips' disc: the base chips, or the chips on a card without a base.
+func _disc_number() -> int:
+	return base if base >= 0 else chips
+
+
 ## The chips' disc: dark, ringed in the owner's light, with a little of that light around it.
+## A Root's gauge disc overlaps its lower right: solid, in the owner's light, set off from the
+## ring by a dark edge.
 func _draw_disc() -> void:
 	var centre := _disc.size * 0.5
 	if not dimmed:
@@ -600,6 +637,10 @@ func _draw_disc() -> void:
 			_disc.draw_circle(centre, DISC + 1.0 + k, glow)
 	_disc.draw_circle(centre, DISC, Palette.OUTLINE)
 	_disc.draw_circle(centre, DISC - 0.75, _light(), false, 1.5, true)
+	if gauge >= 0:
+		var at := centre + GAUGE_AT
+		_disc.draw_circle(at, GAUGE_DISC + 1.0, Palette.OUTLINE, true, -1.0, true)
+		_disc.draw_circle(at, GAUGE_DISC, _light(), true, -1.0, true)
 
 
 func _draw_body() -> void:

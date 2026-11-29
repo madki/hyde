@@ -56,7 +56,7 @@ class_name RulesView
 ## - `restraint`: {meter, limit, scene_limit, stored}: this round's limit and the scene's.
 ## - `symbols`: for each symbol {craving, habit, temper, paper, ink, paper_chips, ink_chips}:
 ##   the gauges, how many of each Root the deck holds, and what one is worth now.
-## - `hand`: for each card {id, t, key, ink, name, chips, text, playable, turnable}: what a
+## - `hand`: for each card {id, t, key, ink, name, chips, base, gauge, text, playable, turnable}: what a
 ##   Factor does, whether the man at the table can play the card, and for an Ink Root
 ##   whether Jekyll can turn it now.
 ## - `can_pass`: {ok, why}.
@@ -118,13 +118,20 @@ static func table(run: RulesRun, chosen: Array = []) -> Dictionary:
 
 
 ## A card's face as the man at the table (`stance`) reads it: {id, t, key, ink, name, chips,
-## text}, an entry of table().hand without `playable` and `turnable`. The chips are what it
-## is worth now; `text` is what a Factor does ("" for a Root).
+## base, gauge, text}, an entry of table().hand without `playable` and `turnable`. The chips
+## are what it is worth now; `base` is what it is worth by itself (a Root's base chips, a
+## Factor's chips), and `gauge` the gauge a Root's worth grows with (a Paper Root's Temper, an
+## Ink Root's Habit), -1 for a Factor. `text` is what a Factor does ("" for a Root).
 static func entry(run: RulesRun, c: RulesCard, stance: String) -> Dictionary:
+	var factor := c.is_factor()
+	var gauge := -1
+	if not factor:
+		gauge = run.habit[c.sym] if c.ink else run.temper[c.sym]
 	return {
 		"id": c.id, "t": c.t, "key": c.key(), "ink": c.is_ink(),
 		"name": Rules.name_of(c, stance), "chips": Rules.chips_of(run, c),
-		"text": RulesConfig.factor_text(c.kind, stance, run.dials) if c.is_factor() else "",
+		"base": run.dials.factor_chips if factor else run.dials.root_chips, "gauge": gauge,
+		"text": RulesConfig.factor_text(c.kind, stance, run.dials) if factor else "",
 	}
 
 

@@ -167,10 +167,14 @@ func test_hand() -> void:
 	var h := deal(run, "P:lamp I:lamp I:heart F:cup P:mirror P:mirror F:lock F:eye")
 	var v := RulesView.table(run)
 	eq(v.hand.size(), 8, "every card of the hand")
-	eq(_hand_card(v, h[0].id), {"id": h[0].id, "t": "root", "key": "lamp", "ink": false, "name": "Piety", "chips": 30, "text": "", "playable": true, "turnable": false}, "a Paper Root as Jekyll")
+	eq(_hand_card(v, h[0].id), {"id": h[0].id, "t": "root", "key": "lamp", "ink": false, "name": "Piety", "chips": 30, "base": 15, "gauge": 1, "text": "", "playable": true, "turnable": false}, "a Paper Root as Jekyll")
 	eq([_hand_card(v, h[1].id).playable, _hand_card(v, h[1].id).turnable], [true, true], "a Corruption beside a Piety can be turned")
 	eq([_hand_card(v, h[2].id).playable, _hand_card(v, h[2].id).turnable, _hand_card(v, h[2].id).name], [false, false, "Madness"], "a Madness with no Reason cannot")
 	eq([_hand_card(v, h[3].id).name, _hand_card(v, h[3].id).playable, _hand_card(v, h[3].id).key, _hand_card(v, h[3].id).text], ["Temperance", true, "cup", "Adds 2 mult."], "a Factor, under Jekyll's name, and what it does")
+	run.habit.heart = 2
+	v = RulesView.table(run)
+	eq([_hand_card(v, h[2].id).base, _hand_card(v, h[2].id).gauge, _hand_card(v, h[1].id).gauge], [15, 2, 0], "an Ink Root's gauge is its Habit, 0 included")
+	eq([_hand_card(v, h[3].id).base, _hand_card(v, h[3].id).gauge], [run.dials.factor_chips, -1], "a Factor has its chips and no gauge")
 	eq(v.can_pass.ok, false, "a card can be played, so no pass")
 	run.stance = "hyde"
 	v = RulesView.table(run)
@@ -196,7 +200,7 @@ func test_a_card_on_offer_reads_as_in_the_hand() -> void:
 		run.temper.heart = temper
 		var offered := RulesView.offer_entry(run, "heart", "jekyll")
 		var held := RulesView.entry(run, Rules.card(run, h[0].id), "jekyll")
-		eq([offered.chips, offered.name, offered.ink, offered.t], [held.chips, held.name, held.ink, held.t], "a Paper Root on offer is worth what one in the deck is, at Temper %d" % temper)
+		eq([offered.chips, offered.base, offered.gauge, offered.name, offered.ink, offered.t], [held.chips, held.base, held.gauge, held.name, held.ink, held.t], "a Paper Root on offer is worth what one in the deck is, at Temper %d" % temper)
 		eq(offered.chips, _hand_card(RulesView.table(run), h[0].id).chips, "and what the hand shows, at Temper %d" % temper)
 	eq(RulesView.offer_entry(run, "heart", "jekyll").chips, 45, "Temper 2: 15 + 2 x 15")
 	var factor := RulesView.offer_entry(run, "lock", "jekyll")
