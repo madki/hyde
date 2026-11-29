@@ -11,7 +11,7 @@ extends Control
 ## stains, shadow) is shaders/card_body.gdshader,
 ## through shaders/card_paper_material.tres or card_ink_material.tres: change the look there.
 ## The edge (or a back's frame) and the picture are laid out with Pencil and printed by
-## shaders/card_line.gdshader, in a steady hand. `rng_seed` picks where a card's stain starts.
+## shaders/card_line.gdshader, in a steady hand. `rng_seed` picks where the ink lies in a card.
 ##
 ## A card is set up from the rules' data: `show_entry` takes one card of
 ## RulesView.table().hand, and `show_face` a card that is in no hand (on offer, or seen on
@@ -98,6 +98,10 @@ const SPLIT_WAYS: Array[Vector2] = [Vector2(-1.0, -0.3), Vector2(1.0, 0.3), Vect
 ## The time the ink takes to creep over a Root that has just become Hyde's, at speed 1.
 const STAIN_TIME := 0.6
 
+## How light a Root's stock is beside a Factor's (1): Jekyll's lighter, Hyde's darker.
+const ROOT_TONE_PAPER := 1.3
+const ROOT_TONE_INK := 0.7
+
 const PAPER_MATERIAL: ShaderMaterial = preload("res://shaders/card_paper_material.tres")
 const INK_MATERIAL: ShaderMaterial = preload("res://shaders/card_ink_material.tres")
 const LINE_MATERIAL: ShaderMaterial = preload("res://shaders/card_line_material.tres")
@@ -176,7 +180,7 @@ var sharp := false:
 			sharp = value
 			_set_faces()
 			_refresh()
-## How far the ink stain of a Root that is Hyde's has crept in from its corner, 0 to 1. It is
+## How far the ink stain of a Root that is Hyde's has come in, 0 to 1. It is
 ## settled (1) at rest, and creeps from 0 when the card becomes Hyde's where it lies.
 var stain := 1.0:
 	set(value):
@@ -228,6 +232,9 @@ var _rim := 0.0
 ## How strongly the stain shows, 0 to 1: it fades in, instead of creeping, with "reduce flashes".
 var _stain_shown := 1.0
 var _stain_tween: Tween
+## True for a card shown by show_entry that is not of the man who has the table: Hyde's in
+## Jekyll's hand, or Jekyll's in Hyde's. Such a Root's stock lies still.
+var _other_mans := false
 ## True once the card has been given a face: a later change to Hyde's is a stain.
 var _shown := false
 var _built := false
@@ -360,6 +367,7 @@ static func _sharp_base() -> Font:
 ## Shows one card of RulesView.table().hand: {id, t, key, ink, name, chips, base, gauge, text,
 ## ...}. `hyde_has_table` gives a Factor Hyde's look; its name and text already follow the stance.
 func show_entry(entry: Dictionary, hyde_has_table: bool) -> void:
+	_other_mans = entry.ink != hyde_has_table
 	card_id = entry.id
 	rng_seed = int(entry.id) * 7 + 3
 	show_face(entry.key, entry.ink or (entry.t == "factor" and hyde_has_table), entry.name,
@@ -460,6 +468,8 @@ func _refresh() -> void:
 	body.set_shader_parameter("rim_strength", _rim)
 	body.set_shader_parameter("stain", stain if _stained() else 0.0)
 	body.set_shader_parameter("stain_shown", _stain_shown)
+	body.set_shader_parameter("flow", 1.0 if _flows() else 0.0)
+	body.set_shader_parameter("stock_tone", (ROOT_TONE_INK if ink else ROOT_TONE_PAPER) if _is_root() else 1.0)
 	_body.material = body
 
 	for part: Control in [_title, _chips, _tag, _text]:
@@ -660,6 +670,17 @@ func _set_body(parameter: String, value: float) -> void:
 	var body := _body.material as ShaderMaterial
 	if body:
 		body.set_shader_parameter(parameter, value)
+
+
+## True for a Root that shows its face.
+func _is_root() -> bool:
+	return _shown and text == "" and not face_down
+
+
+## True for a card whose stock moves: a Root, face up, of the man who has the table. Nothing
+## moves with "reduce flashes".
+func _flows() -> bool:
+	return _is_root() and not _other_mans and not ArenaPace.reduce_flashes
 
 
 ## True for a card that carries the ink stain: a Root that is Hyde's, face up.
