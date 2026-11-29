@@ -77,12 +77,11 @@ uniform float flow : hint_range(0.0, 1.0) = 0.0;
 uniform float ripple_time : hint_range(1.0, 30.0) = 7.0;
 uniform float ink_time : hint_range(2.0, 60.0) = 6.0;
 /** The ring on a Root without ink, one at a time: how far it lifts the stock's tone where it
- * starts (a part of the tone) and what is left of that as it leaves, its width in pixels, and
- * how far it travels in `ripple_time` before the next one starts, which must be past the
- * card's furthest corner. */
+ * starts (a part of the tone; it falls away to nothing at the card's edges), its width in
+ * pixels, and how far it travels in `ripple_time` before the next one starts, which must be
+ * past the card's furthest corner. */
 uniform float ripple_depth : hint_range(0.0, 1.0) = 0.5;
-uniform float ripple_fade : hint_range(0.0, 1.0) = 0.3;
-uniform float ripple_width : hint_range(0.5, 12.0) = 2.5;
+uniform float ripple_width : hint_range(0.5, 12.0) = 1.4;
 uniform float ripple_reach : hint_range(60.0, 300.0) = 150.0;
 
 group_uniforms shadow;
@@ -170,11 +169,15 @@ void fragment() {
 		col = mix(col, mix(stain_deep, stain_front, coming), rim * mix(stain_rim, 1.0, coming));
 	} else if (flow > 0.0) {
 		// The ring: a thin line of light that spreads outward from a place on the card that
-		// the seed picks, brightest as it starts. The next starts when it has left the card.
+		// the seed picks. It is brightest where it starts and has faded into the stock by the
+		// time it meets the card's edge, whichever way it goes. The next starts when it has
+		// left the card.
 		vec2 from = card_size * (0.3 + 0.4 * vec2(hash(vec2(seed * 0.73, 5.0)), hash(vec2(seed * 1.91, 3.0))));
 		float gone = fract(TIME / ripple_time + start);
-		float off_ring = (length(p - from) - gone * ripple_reach) / ripple_width;
-		float ring = exp(-off_ring * off_ring) * mix(1.0, ripple_fade, gone);
+		float out_by = length(p - from);
+		float off_ring = (out_by - gone * ripple_reach) / ripple_width;
+		float left = clamp(depth / max(out_by + depth, 0.001), 0.0, 1.0); // 1 at the start, 0 at the edge
+		float ring = exp(-off_ring * off_ring) * left;
 		col *= 1.0 + flow * ripple_depth * ring;
 	}
 
