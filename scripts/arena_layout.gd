@@ -29,8 +29,6 @@ const PILE := Vector2(84.0, 120.0)
 const PILE_GAP := 12.0
 ## Height of one row of instruments.
 const INSTRUMENT_ROW := 44.0
-## Height of the top of the held key's sheet, from the top.
-const NOTE_TOP := 186.0
 
 
 # --- The top band -------------------------------------------------------------------------
@@ -91,7 +89,7 @@ static func salt(page: Vector2) -> Rect2:
 
 # --- The edges ----------------------------------------------------------------------------
 
-## The tab on the right edge: the hint of the held key. On the window's own edge.
+## A place on the right edge, on the window's own edge: the help's "?" lies under it.
 static func tab_right(page: Vector2) -> Rect2:
 	return Rect2(page.x - 34.0, 140.0, 34.0, 110.0)
 
@@ -117,11 +115,6 @@ static func caption(page: Vector2) -> Rect2:
 static func stage(page: Vector2) -> Rect2:
 	var top := 226.0
 	return _centred(page, top, Vector2(580.0, foot_rule(page) - 8.0 - top))
-
-
-## The height of the top of the sheet that a held key opens in the page's middle.
-static func note_top(_page: Vector2) -> float:
-	return NOTE_TOP
 
 
 # --- The foot -----------------------------------------------------------------------------

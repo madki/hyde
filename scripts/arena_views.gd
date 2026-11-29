@@ -2,27 +2,22 @@ class_name ArenaViews
 extends Control
 ## Views on demand: what the table does not keep on the page, one step away.
 ##
-## - Hold Shift (or Tab, or rest the pointer on the tab at the edge, which says so):
-##   every number at once, for as long as it is held. A key is held from its press to its
-##   release (LookKeys), not while the system says it is down; losing the window's focus lets
-##   it go, and a press with Cmd, Ctrl or Alt down is a shortcut, not a look. A sheet in the centre gives each
-##   symbol's gauges in numbers, its Roots and what one is worth, the restraint's limit and
-##   why, what the next drink costs, the scene's twist, what the dawn brings, and both men's
-##   hands with their base chips and mult.
 ## - Rest the pointer (REST seconds, while no move plays) on a thing for its note: on the
 ##   twist's block or on the night's heading, the night, its twist and what the dawn brings
 ##   (on the heading, the road under it too); on the restraint track, its limit and why; on
 ##   the line's bar, the Roots on each side and what Ink ahead costs; on the score and target,
 ##   what is left to reach and, on the last play, the rescue; on a tally of PLAY or DISCARD,
 ##   what is left of it; on the sovereigns, how they are won and spent; on a pile, its count.
-##   None opens over a notice, the piles' view, or while a key is held.
+##   None opens over a notice or the piles' view.
 ##   `--hover=<name>` (a name of `_THINGS`, or "night", "twist", "restraint") holds one open
 ##   as though the pointer rested on it, for a still, while a note may open.
 ## - Click the draw pile or the discards: one view of both piles (ArenaPileView), the
 ##   clicked one lit. Esc, a click, or any key that does not scroll it closes it.
 ## - With the Notebook held, the next three cards of the draw pile lie face up over it.
-## - F1, or a click on the "?" under the tab at the edge: the help book (HelpBook), at the
+## - F1, or a click on the "?" at the right edge: the help book (HelpBook), at the
 ##   page that fits the moment. Only while the player may act and nothing else lies over the table.
+## - Shift and Tab do nothing here (ArenaBeats.INERT_KEYS): they are no press where the table
+##   waits for one.
 ## - On night 1 the small word "Hint", right of DISCARD, chooses the cards of the best hand the rules find.
 ##   It shows no score.
 ##
@@ -34,9 +29,8 @@ const PENCIL := Palette.OUTLINE
 const SMALL := 0.46
 ## How long the pointer rests on a thing, still, before its note opens.
 const REST := 0.25
-## The words of a hover's note, and of the held sheet.
+## The words of a hover's note.
 const NOTE_SIZE := 14
-const SHEET_SIZE := 13
 ## The things a note is about besides the night and the restraint, in the order the pointer
 ## finds them.
 const _THINGS: Array[String] = ["line", "goal", "purse", "plays", "discards", "draw_pile", "discard_pile"]
@@ -63,7 +57,6 @@ var _table: Dictionary = {}
 var _open := true
 ## True from the piles' view's opening until it begins to close.
 var _deck_up := false
-var _held := false
 var _hover := ""
 ## The thing under the pointer whose note waits for it to rest, and for how much longer.
 var _resting := ""
@@ -73,38 +66,6 @@ var _last_point := Vector2.INF
 var _forced := ""
 ## False while the pointer is outside the window, and from a loss of focus until it moves again.
 var _pointer_here := true
-## The look keys held down, from their own presses and releases.
-var _look := LookKeys.new()
-
-
-## The look keys (ArenaBeats.LOOK_KEYS) held down, kept from the key events themselves. A
-## press with Cmd, Ctrl or Alt down is part of a shortcut and is not held, and any of those
-## going down lets go of what is held. A key let go while the window had no focus is never
-## seen released: `let_go` forgets every key, which is then up until it is pressed anew.
-class LookKeys:
-	var _down := {}
-
-	func feed(key: InputEventKey) -> void:
-		if key.keycode in [KEY_META, KEY_CTRL, KEY_ALT]:
-			if key.pressed:
-				let_go()
-			return
-		if not key.keycode in ArenaBeats.LOOK_KEYS:
-			return
-		# Held by key alone: a release of either Shift lets go of Shift, since with both
-		# down the release of the first may never arrive.
-		if not key.pressed:
-			_down.erase(key.keycode)
-		elif not key.echo and not (key.meta_pressed or key.ctrl_pressed or key.alt_pressed):
-			_down[key.keycode] = true
-
-	func held() -> bool:
-		return not _down.is_empty()
-
-	func let_go() -> void:
-		_down.clear()
-
-
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -150,7 +111,6 @@ func _init() -> void:
 		_hint.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	_hint.visible = false
 	_hint.pressed.connect(_show_a_hand)
-	_tabs.right = Text.say("hover.tab.shift")
 	_book.closed.connect(func() -> void:
 		# The pointer is followed again; what it lies on must be rested on before its note opens.
 		_resting = "")
@@ -159,17 +119,11 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	# Every event the window takes, before any node may mark it handled: a release eaten on the
-	# way (by a move's beats, say) would leave a key held.
 	get_window().window_input.connect(_on_window_input)
 
 
 func _on_window_input(event: InputEvent) -> void:
-	if event is InputEventKey:
-		# Under the settings sheet no look begins; a key let go still lets it go.
-		if not (SettingsSheet.is_open() and event.is_pressed()):
-			_look.feed(event)
-	elif event is InputEventMouseMotion:
+	if event is InputEventMouseMotion:
 		_pointer_here = true
 
 
@@ -177,8 +131,6 @@ func _on_window_input(event: InputEvent) -> void:
 func bind(table: ArenaTable) -> void:
 	t = table
 	_deck.t = table
-	# The hand's card notes stay shut while a look key is held: it reads the same keys.
-	t.hand.look = _look
 	t.synced.connect(_on_synced)
 	if t.arena.has_signal("settled"):
 		t.arena.connect("settled", _on_settled)
@@ -199,7 +151,7 @@ func _on_synced(table: Dictionary) -> void:
 	_place_hint()
 	_show_notebook()
 	# An open note says what the table holds now.
-	if _hover != "" and not _held:
+	if _hover != "":
 		_show_note()
 
 
@@ -225,17 +177,16 @@ func _process(delta: float) -> void:
 	if _table.is_empty() or _book.is_open():
 		return
 	var point := get_global_mouse_position()
-	# Under a notice nothing answers the pointer or the look keys.
+	# Under a notice nothing answers the pointer.
 	var covered := _notice_up()
 	var tab := "" if _deck.visible or covered or not _pointer_here else _tabs.tab_at(_tabs.get_global_transform().affine_inverse() * point)
 	_tabs.lit = tab
-	var held := (_look.held() or tab == "right") and not _deck.visible and not covered
 	var under := {}
-	if not held and _quiet_ok() and _pointer_here:
+	if _quiet_ok() and _pointer_here:
 		under = _thing_at(point)
 	var name: String = under.get("name", "")
 	var hover := ""
-	if _forced != "" and not held and _quiet_ok():
+	if _forced != "" and _quiet_ok():
 		hover = _forced
 	elif name == "":
 		_resting = ""
@@ -251,26 +202,18 @@ func _process(delta: float) -> void:
 		if _rest_left <= 0.0:
 			hover = name
 	_last_point = point
-	if held == _held and hover == _hover:
+	if hover == _hover:
 		return
-	if held != _held:
-		# The sheet of every number: a page turned in, and softer as it goes.
-		Sfx.play("paper", 1.0 if held else 0.85, 0.8 if held else 0.45)
-	elif hover != "":
+	if hover != "":
 		Sfx.play("hover_j", Sfx.vary(), 0.35)
-	_held = held
 	_hover = hover
-	t.symbols.show_numbers(held)
 	_show_note()
 
 
-# Shows the held sheet, the note `_hover` names, or nothing.
+# Shows the note `_hover` names, or nothing.
 func _show_note() -> void:
 	var hover := _hover
-	if _held:
-		# In the middle of the page.
-		_say(_every_number(), Vector2(0.0, ArenaLayout.note_top(size)), true, SHEET_SIZE)
-	elif hover == "":
+	if hover == "":
 		_note.visible = false
 	elif hover == "restraint":
 		_say(_restraint_words(), ArenaLayout.stage(size).position + Vector2(0.0, 6.0))
@@ -373,8 +316,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if key:
 			get_viewport().set_input_as_handled()
 		return
-	# A key held to look is no press: it must not reach the table, which may wait for one.
-	if key and key.keycode in ArenaBeats.LOOK_KEYS:
+	# Shift and Tab are no press: they must not reach the table, which may wait for one.
+	if key and key.keycode in ArenaBeats.INERT_KEYS:
 		get_viewport().set_input_as_handled()
 	var on_help := button and button.pressed and button.button_index == MOUSE_BUTTON_LEFT \
 			and _tabs.tab_at((_tabs.make_input_local(button) as InputEventMouseButton).position) == "help"
@@ -399,11 +342,11 @@ func _input(event: InputEvent) -> void:
 
 
 # Opens the help book at the page that fits the moment (HelpPages.page_for), in the colours
-# of the man at the table. Not while a move is played back, a notice or the piles' view is
-# up, or a key is held to look. Nothing here follows the pointer while the book is open: no
+# of the man at the table. Not while a move is played back, or a notice or the piles' view is
+# up. Nothing here follows the pointer while the book is open: no
 # note opens under it, and when it closes a note waits for the pointer's rest anew.
 func _open_help() -> void:
-	if not _open or _held or not _quiet_ok() or t.beats.is_running():
+	if not _open or not _quiet_ok() or t.beats.is_running():
 		return
 	_note.visible = false
 	_hover = ""
@@ -414,15 +357,11 @@ func _open_help() -> void:
 	_cover(true)
 
 
-# Shows the note with these words, its top left corner at `at`, or `centred` across the page
-# at that height.
-func _say(words: String, at: Vector2, centred: bool = false, font_size: int = NOTE_SIZE) -> void:
-	_words.add_theme_font_size_override("font_size", font_size)
+# Shows the note with these words, its top left corner at `at`.
+func _say(words: String, at: Vector2) -> void:
 	_words.text = words
 	_note.size = Vector2.ZERO
 	_note.reset_size()
-	if centred:
-		at.x = (size.x - _note.size.x) * 0.5
 	# Kept on the page, whatever its words' length.
 	_note.position = Vector2(clampf(at.x, 8.0, maxf(8.0, size.x - _note.size.x - 44.0)), minf(at.y, size.y - _note.size.y - 44.0))
 	_note.visible = true
@@ -445,24 +384,8 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_WM_MOUSE_EXIT:
 		_pointer_here = false
 	elif what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
-		# What was held is let go, and stays up on return until it is pressed anew. The pointer
-		# may leave unseen while the window has no focus: it is here again once it moves.
-		_look.let_go()
+		# The pointer may leave unseen while the window has no focus: it is here again once it moves.
 		_pointer_here = false
-		_let_go()
-	elif what in [NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_WM_WINDOW_FOCUS_IN]:
-		_look.let_go()
-
-
-# Closes the held sheet at once, without waiting for the next frame.
-func _let_go() -> void:
-	if t == null or not _held:
-		return
-	_held = false
-	_tabs.lit = ""
-	t.symbols.show_numbers(false)
-	_show_note()
-	Sfx.play("paper", 0.85, 0.45)
 
 # ---------- the words ----------
 
@@ -572,37 +495,6 @@ func _restraint_words() -> String:
 	if int(r.stored) > 0:
 		words += "\n" + Text.say("hover.restraint.stored", {"stored": int(r.stored), "mult": int(r.stored) * t.run.dials.restraint_pay})
 	return words
-
-
-func _every_number() -> String:
-	var lines: Array[String] = []
-	for sym in RulesConfig.ROOTS:
-		var s: Dictionary = _table.symbols[sym]
-		lines.append(Text.say("hover.sheet.root", {"root": RulesConfig.root_label(sym), "craving": int(s.craving), "habit": int(s.habit),
-				"temper": int(s.temper), "paper_n": int(s.paper), "paper": RulesConfig.root_paper(sym), "paper_chips": int(s.paper_chips),
-				"ink_n": int(s.ink), "ink": RulesConfig.root_ink(sym), "ink_chips": int(s.ink_chips)}))
-	lines.append("")
-	lines.append(_restraint_words())
-	var draught: Dictionary = _table.draught
-	lines.append(Text.say("hover.sheet.drink.first" if draught.cost == "first" else "hover.sheet.drink.stain")
-			+ ("" if draught.ok else "  " + Text.say("hover.sheet.why", {"why": draught.why})))
-	var salt: Dictionary = _table.salt
-	lines.append(Text.say("hover.sheet.salt", {"n": int(salt.doses)})
-			+ ("" if salt.ok else "  " + Text.say("hover.sheet.why", {"why": salt.why})))
-	for key: String in _table.instruments:
-		lines.append(Text.say("hover.sheet.instrument", {"name": RulesConfig.instrument_name(key),
-				"text": RulesConfig.instrument_text(key, t.run.dials)}))
-	lines.append("")
-	lines.append(_night_words())
-	lines.append("")
-	for stance: String in ["jekyll", "hyde"]:
-		var hands: Array[String] = []
-		for key: String in RulesConfig.HANDS[stance]:
-			var hand: Dictionary = RulesConfig.HANDS[stance][key]
-			hands.append(Text.say("hover.sheet.hand", {"name": RulesConfig.hand_name(key), "chips": int(hand.chips), "mult": int(hand.mult)}))
-		lines.append(Text.say("hover.sheet.hands." + stance, {"hands": ", ".join(hands.slice(0, 3))}))
-		lines.append("    " + Text.say("hover.sheet.hands.more", {"hands": ", ".join(hands.slice(3))}))
-	return "\n".join(lines)
 
 
 # ---------- the deck ----------

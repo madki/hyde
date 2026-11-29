@@ -201,7 +201,7 @@ func _check() -> void:
 	say.call(_notice.showing and _notice.modulate.a > 0.0 and reached[0] == 0,
 			"a press in its first %.2f s does not dismiss it" % ArenaNotice.DEAF)
 	await _wait(ArenaNotice.DEAF)
-	for code: Key in ArenaBeats.LOOK_KEYS + [KEY_ESCAPE, KEY_P, KEY_1]:
+	for code: Key in ArenaBeats.INERT_KEYS + [KEY_ESCAPE, KEY_P, KEY_1]:
 		await _send(code)
 	await _wait(ArenaNotice.OUT + 0.1)
 	say.call(_notice.showing and reached[0] == 0, "Shift, Tab and other keys do not dismiss it")

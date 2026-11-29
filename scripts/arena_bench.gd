@@ -5,7 +5,7 @@ class_name ArenaBench
 ##   over: 1 to 9 and 0 choose the card at that place, P plays, D discards, N passes, Q drinks,
 ##   S takes salt, X lets the chosen cards go, B plays the best hand the rules find, and Z
 ##   leaves nothing to play (the cards that can be played go to the discards, and no discard
-##   is left), so that N can pass. T holds Tab down (every number, as Shift does), K opens the piles' view at the draw pile's
+##   is left), so that N can pass. T holds Shift down (a key that does nothing at the table), K opens the piles' view at the draw pile's
 ##   section and L at the discards',
 ##   H presses the hint. At a reward 1 to 3 take that card and 0 none.
 ## - `--set=<name>:<value>,...`: numbers and names of the run to change before its first
@@ -187,10 +187,11 @@ static func _press(arena: Node, key: String) -> void:
 		"X":
 			hand.clear_chosen()
 		"T":
-			var tab := InputEventKey.new()
-			tab.keycode = KEY_TAB
-			tab.pressed = true
-			Input.parse_input_event(tab)
+			var shift := InputEventKey.new()
+			shift.keycode = KEY_SHIFT
+			shift.shift_pressed = true
+			shift.pressed = true
+			Input.parse_input_event(shift)
 		"K", "L":
 			for child in arena.get_children():
 				if child is ArenaViews:

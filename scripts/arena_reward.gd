@@ -180,13 +180,10 @@ func _under() -> int:
 
 
 # Each frame: the note of the card under the pointer opens once the pointer has rested on it,
-# and closes when the pointer leaves it, a key is held to look or the page is covered.
+# and closes when the pointer leaves it or the page is covered.
 func _follow_note(under: int, delta: float) -> void:
 	var point := get_global_mouse_position()
-	var looking := false
-	for key: Key in ArenaBeats.LOOK_KEYS:
-		looking = looking or Input.is_key_pressed(key)
-	if under < 0 or looking or covered:
+	if under < 0 or covered:
 		_note_wait = -1
 		_close_note()
 	elif under != _noted:

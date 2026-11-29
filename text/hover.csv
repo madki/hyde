@@ -20,7 +20,7 @@ hover.night.road.scene_dawn,"The road: both rounds are behind; this is the night
 hover.night.road.scene_end,"The road: both rounds are behind; this is the night's scene, then the run's end.","The pointer rests on the heading, in the last night's scene",90 chars
 hover.restraint.word,RESTRAINT,Written over the restraint track,24 chars
 hover.restraint.mark,HYDE!,Written by hand over the restraint track's last step,24 chars
-hover.restraint.holds,Restraint holds {limit} this round. At the last step he breaks out.,The pointer rests on the restraint track; also on the Shift sheet,90 chars
+hover.restraint.holds,Restraint holds {limit} this round. At the last step he breaks out.,The pointer rests on the restraint track,90 chars
 hover.restraint.holds_balance,"Restraint holds {limit} this round, with the Balance. At the last step he breaks out.","The restraint's note, while the Balance is held",90 chars
 hover.restraint.scene,In this night's scene it holds {limit}.,"The restraint's note, when the night's scene holds a different number",90 chars
 hover.restraint.stored,{stored} stored: +{mult} mult on his first hand.,"The restraint's note, while restraint is stored",90 chars
@@ -114,16 +114,5 @@ hover.salt.last,not in this scene,"Under SALT, while the last night's scene forb
 hover.salt.folded,The salt: folded shut.,"The pointer rests on the salt, while a dose cannot be taken; the reason follows",90 chars
 hover.salt.take,Take a dose: Jekyll has the table.,"The pointer rests on the salt, while a dose can be taken",90 chars
 hover.salt.lost,The stored restraint is lost.,"The salt's note, its second line",90 chars
-hover.tab.shift,Hold Shift,The tab on the right edge,24 chars
-hover.sheet.root,"{root}: Craving {craving}, Habit {habit}, Temper {temper}.  {paper_n} {paper} at {paper_chips} chips, {ink_n} {ink} at {ink_chips}.",Shift held: one line for each Root,90 chars
-hover.sheet.drink.first,The next drink: his four Roots join the deck.,"Shift held, before Hyde has first arrived",90 chars
-hover.sheet.drink.stain,The next drink: a Paper Root is stained.,"Shift held, once Hyde has arrived",90 chars
-hover.sheet.why,({why}),"Shift held: after the drink or the salt, why it cannot be had now",90 chars
-hover.sheet.salt,Salt: {n} doses.,Shift held: the salt's doses,90 chars
-hover.sheet.instrument,{name}: {text},Shift held: one line for each instrument held,90 chars
-hover.sheet.hand,{name} {chips}×{mult},"Shift held: one hand, in the hands' lines",40 chars
-hover.sheet.hands.jekyll,Jekyll: {hands}.,Shift held: Jekyll's first three hands,90 chars
-hover.sheet.hands.hyde,Hyde: {hands}.,Shift held: Hyde's first three hands,90 chars
-hover.sheet.hands.more,{hands}.,"Shift held: the rest of a man's hands, indented under the first three",90 chars
 hover.tooltip.hint,Chooses the cards of a good hand.,The pointer rests on Hint,90 chars
 hover.tooltip.close,Close (Esc),The pointer rests on the piles' view's close mark,90 chars

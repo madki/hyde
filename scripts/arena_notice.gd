@@ -44,8 +44,8 @@ extends Control
 ## drawn and for DEAF seconds after, so that a click which was hurrying the move before it
 ## cannot dismiss it, however long its first frame takes. `shown_for` is how long the last
 ## notice was there to be read. A left
-## click anywhere (the button is there to say so), Space or Enter dismiss it; the look keys
-## (ArenaBeats.LOOK_KEYS) and every other key do not. It leaves in OUT seconds.
+## click anywhere (the button is there to say so), Space or Enter dismiss it; Shift and Tab
+## (ArenaBeats.INERT_KEYS) and every other key do not. It leaves in OUT seconds.
 ##
 ## With ArenaPace.wait_for_me off it holds HOLD seconds and leaves by itself (a press still
 ## dismisses it sooner). With `pass_at_once` on, `show_notice` shows nothing and returns at
