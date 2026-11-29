@@ -6,13 +6,13 @@ extends Control
 ## (ArenaLayout.reward_none). The keys 1 to 3 take a card too, and 0 or Esc takes none.
 ##
 ## A card the pointer rests on (ArenaViews.REST seconds, still) has its note, the hand's
-## (ArenaCardNote): what it is and what it is worth now. The caption lies on the row's top,
+## (ArenaCardNote), a Root's picture laid wide: what it is and what it is worth now. The caption lies on the row's top,
 ## so the note opens under "Take none", in the hand's zone, which is empty then, at the page's
 ## middle whichever card it is of. With `--shot`, `--reward_note=<place>` (from 0) holds the
 ## note of that card open, for the still.
 ##
 ## It only asks: `offer` the card nodes (they stay where they lie, on the layer cards travel
-## on) with their notes' words, and await `chosen`, which gives the place of the card taken,
+## on) with their faces and the gauges for their notes, and await `chosen`, which gives the place of the card taken,
 ## or -1 for none.
 
 signal chosen(index: int)
@@ -39,8 +39,11 @@ var _cards: Array = []
 var _rest: Array[Vector3] = []
 var _shown := -1
 var _none := Button.new()
-## Each card's note's words, in the cards' order.
-var _notes: Array = []
+## For the notes: each card's face (RulesView.entry) in the cards' order, the gauges of
+## RulesView.table().symbols, and the run's dials.
+var _entries: Array = []
+var _symbols: Dictionary = {}
+var _dials: RulesDials
 var _note := ArenaCardNote.new()
 ## The place of the card whose note is open, the card the pointer rests on, and for how
 ## much longer it must rest before the note opens.
@@ -65,6 +68,7 @@ func _init() -> void:
 	ArenaControls.dress_dark(_none)
 	_none.pressed.connect(_pick_by_player.bind(-1))
 	add_child(_none)
+	_note.wide = true
 	add_child(_note)
 	set_process(false)
 
@@ -74,10 +78,13 @@ func _ready() -> void:
 	_lay_out()
 
 
-## Offers these card nodes, which already lie face up in a row, with each one's note.
-func offer(cards: Array, notes: Array = []) -> void:
+## Offers these card nodes, which already lie face up in a row. For their notes: `entries`,
+## each card's face (RulesView.entry), `symbols` (RulesView.table().symbols) and the run's dials.
+func offer(cards: Array, entries: Array = [], symbols: Dictionary = {}, dials: RulesDials = null) -> void:
 	_cards = cards
-	_notes = notes
+	_entries = entries
+	_symbols = symbols
+	_dials = dials
 	_rest.clear()
 	_shown = -1
 	_close_note()
@@ -200,12 +207,12 @@ func _follow_note(under: int, delta: float) -> void:
 func _open_note(index: int) -> void:
 	if index == _noted:
 		return
-	var words: String = _notes[index] if index < _notes.size() else ""
-	if words == "":
+	if index >= _entries.size() or _dials == null:
 		_close_note()
 		return
 	_noted = index
-	_note.say(words)
+	# A reward follows a round won as Jekyll.
+	_note.show_card(_entries[index], _symbols, _dials, "jekyll")
 	move_child(_note, -1)
 	_note.visible = true
 	_place_note()

@@ -267,10 +267,7 @@ static func _reward(t: ArenaTable) -> void:
 	t.beats.add_choice(func() -> void:
 		t.freshen()
 		# Each card's note, as the hand's, from the faces the cards were made with.
-		var symbols: Dictionary = RulesView.table(t.run).symbols
-		var notes: Array = entries.map(func(entry: Dictionary) -> String:
-			return ArenaCardNote.words(entry, symbols, t.run.dials, "jekyll"))
-		t.reward.offer(nodes, notes)
+		t.reward.offer(nodes, entries, RulesView.table(t.run).symbols, t.run.dials)
 		t.picked = await t.reward.chosen
 		t.offered = nodes)
 	t.beats.add(func() -> void: await t.stage.clear_caption())
