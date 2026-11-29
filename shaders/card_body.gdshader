@@ -5,14 +5,14 @@ shader_type canvas_item;
 // Drawn on a rectangle larger than the card by scripts/arena_card.gd, so that the shadow and
 // the rim light have room. Everything is worked out in the card's own pixels. The stock is a
 // smooth slant from its light tone at the top to its own tone further down, crossed by even
-// slanted strokes; over it lie the ink stain of a Root that is Hyde's, and the rim light of a
+// slanted strokes; over it lie the ink in a Root that is Hyde's, and the rim light of a
 // chosen card.
 //
-// A Root's stock moves, slowly, where a Factor's lies still (`flow`): Jekyll's ripples as if
-// water ran over it, with light on the crests, and over Hyde's ink drifts like fog, on the
-// stock and in the stain alike. The strokes do not move.
+// A Root's stock moves, slowly, where a Factor's lies still (`flow`): on Jekyll's, rings
+// spread outward as on water; in Hyde's the ink is alive, as it is on the arena's page. The
+// strokes do not move.
 
-/** The card's size in pixels, and a number that changes where its stain starts. */
+/** The card's size in pixels, and a number that changes where its ink lies and its rings start. */
 uniform vec2 card_size = vec2(96.0, 140.0);
 uniform float seed = 0.0;
 
@@ -41,39 +41,38 @@ uniform float hatch_width : hint_range(0.5, 4.0) = 1.0;
 uniform float hatch_angle : hint_range(-1.6, 1.6) = 0.436;
 
 group_uniforms stain;
-/** Ink soaked in from one corner of a Root that is Hyde's: how far it has crept (0 to 1, set
- * by arena_card.gd: 0 for no stain), how strongly it shows (for a stain that fades in instead
- * of creeping), and how much of the card's diagonal it reaches once settled. */
+/** The ink in a Root that is Hyde's, one layer of what lies on the arena's page: how far it
+ * has come in (0 to 1, set by arena_card.gd: 0 for none) and how strongly it shows (for ink
+ * that fades in instead of coming in). */
 uniform float stain : hint_range(0.0, 1.0) = 0.0;
 uniform float stain_shown : hint_range(0.0, 1.0) = 1.0;
-uniform float stain_reach : hint_range(0.0, 1.5) = 0.5;
-uniform float stain_strength : hint_range(0.0, 1.0) = 0.85;
-/** The ink's ramp, from the corner out to the front (Palette.INK_DEEP, INK_BODY, INK_BLOOM),
- * and the light on its front (Palette.HYDE): bright while it creeps, `front_rest` once settled. */
+/** The level the layer is cut at, of a paint that runs from 0 to 1 (higher: less ink), the
+ * size of the ink's shapes in pixels, and how far the card turns to the ink's colour. */
+uniform float stain_level : hint_range(0.0, 1.0) = 0.5;
+uniform float stain_size : hint_range(10.0, 120.0) = 50.0;
+uniform float stain_strength : hint_range(0.0, 1.0) = 0.7;
+/** The ink's colours, darkest to palest (Palette.INK_DEEP, INK_BODY, INK_BLOOM): thin ink is
+ * the palest, thick the darkest, and a dark line (`stain_rim`) lies where it dried at its
+ * edge. `stain_front` (Palette.HYDE) lights the edge while the ink comes in. */
 uniform vec3 stain_deep : source_color = vec3(0.1216, 0.0118, 0.0902);
 uniform vec3 stain_body : source_color = vec3(0.2471, 0.0118, 0.1725);
 uniform vec3 stain_bloom : source_color = vec3(0.3686, 0.0627, 0.2510);
 uniform vec3 stain_front : source_color = vec3(1.0, 0.3098, 0.6980);
-uniform float front_rest : hint_range(0.0, 1.0) = 0.3;
+uniform float stain_rim : hint_range(0.0, 1.0) = 0.6;
 
 group_uniforms flow;
 /** How much the stock moves (0 for a still card, 1 for a Root: set by arena_card.gd), and the
- * seconds one wave of it takes to pass. The seed turns its direction and shifts its start, so
- * that cards do not move in step. */
+ * seconds it takes: for a ring to reach the place of the one before it, and for the ink to
+ * move about the length of one of its shapes. The seed shifts the start, so that cards do not
+ * move in step. */
 uniform float flow : hint_range(0.0, 1.0) = 0.0;
-uniform float flow_time : hint_range(2.0, 30.0) = 9.0;
-/** The ripple on a Root without a stain: how far it shifts the stock's tone (a part of the
- * tone), how much light lies on its crests, and the distance from one wave to the next, in
- * pixels. */
+uniform float ripple_time : hint_range(1.0, 30.0) = 4.0;
+uniform float ink_time : hint_range(2.0, 60.0) = 14.0;
+/** The rings on a Root without ink: how far they shift the stock's tone (a part of the tone),
+ * how much light lies on their crests, and the distance from one ring to the next, in pixels. */
 uniform float ripple_depth : hint_range(0.0, 0.5) = 0.2;
-uniform float ripple_light : hint_range(0.0, 1.0) = 0.3;
-uniform float ripple_length : hint_range(16.0, 200.0) = 64.0;
-/** The fog on a Root with a stain: how strongly wisps of ink (`stain_body`) show on the stock
- * beyond the stain, how far they push the stain's front either way, in pixels, and how far
- * they move the ink's tones along their ramp. They do not change how far the stain reaches. */
-uniform float fog_depth : hint_range(0.0, 1.0) = 0.6;
-uniform float drift_front : hint_range(0.0, 12.0) = 5.0;
-uniform float drift_tones : hint_range(0.0, 1.0) = 0.4;
+uniform float ripple_light : hint_range(0.0, 1.0) = 0.28;
+uniform float ripple_length : hint_range(8.0, 200.0) = 30.0;
 
 group_uniforms shadow;
 /** The hard shadow the card throws: its colour (Palette.OUTLINE) and how far it falls, in
@@ -130,47 +129,38 @@ void fragment() {
 	float t = clamp(dot(p - card_size * 0.5, down) / across + 0.5, 0.0, 1.0);
 	vec3 col = mix(stock_light, stock, smoothstep(0.0, 1.0, t / shade_at));
 
-	// Where the flow runs and how far along it is, both the card's own.
-	float turn = hash(vec2(seed * 0.73, 5.0)) * 6.2832;
-	vec2 run = vec2(cos(turn), sin(turn));
-	float clock = TIME / flow_time + hash(vec2(seed * 2.11, 9.0));
+	float start = hash(vec2(seed * 2.11, 9.0));
 
-	// The ink stain: it soaks in from the corner the seed picks, deep there and blooming
-	// toward its uneven front, which is lit.
 	if (stain > 0.0) {
-		float pick = floor(hash(vec2(seed * 1.37, 17.0)) * 4.0);
-		vec2 from = vec2(mod(pick, 2.0), floor(pick * 0.5)) * card_size;
-		float diagonal = length(card_size);
-		float out_to = length(p - from) + diagonal * (0.16 * (value_noise(s / 14.0 + 83.0) - 0.5)
-				+ 0.05 * (value_noise(s / 4.0 + 89.0) - 0.5));
-		// The fog: two layers of ink that drift across the whole card, each its own way. Its
-		// wisps darken the stock, and it pushes the front as much inward as outward.
-		vec2 across_run = vec2(-run.y, run.x);
-		float mist = 0.6 * value_noise((s - run * clock * 40.0) / 34.0 + 41.0)
-				+ 0.4 * value_noise((s + across_run * clock * 28.0 - run * clock * 12.0) / 17.0 + 67.0);
-		col = mix(col, stain_body, flow * fog_depth * smoothstep(0.35, 0.75, mist));
-		out_to += flow * drift_front * 2.0 * (mist - 0.5);
-		float front = stain * stain_reach * diagonal;
-		float in_by = front - out_to; // pixels behind the front
-		float soaked = smoothstep(-0.5, 0.5, in_by);
-		float r = clamp(out_to / max(front, 0.001), 0.0, 1.0);
-		r = r * r;
-		// The tones inside drift with the fog.
-		r = clamp(r + flow * drift_tones * 2.0 * (mist - 0.5), 0.0, 1.0);
-		vec3 ink = r < 0.5 ? mix(stain_deep, stain_body, r * 2.0) : mix(stain_body, stain_bloom, r * 2.0 - 1.0);
-		col = mix(col, ink, soaked * stain_strength * stain_shown);
-		float lit = mix(1.0, front_rest, smoothstep(0.8, 1.0, stain));
-		col = mix(col, stain_front, (1.0 - smoothstep(0.4, 1.4, abs(in_by - 0.5))) * lit * stain_shown);
+		// The ink: a paint that is thick in some places and thin in others, bent by a second
+		// noise so that it throws out arms, and both carried slowly by the clock. The layer is
+		// cut where the paint is above a level, which falls as the ink comes in.
+		float clock = flow * TIME / ink_time + start * 40.0;
+		vec2 q = s / stain_size;
+		vec2 bend = vec2(value_noise(q * 1.7 + vec2(13.0 + clock * 0.6, clock * 0.4)),
+				value_noise(q * 1.7 + vec2(31.0 - clock * 0.5, 7.0 + clock * 0.7))) - 0.5;
+		float paint = 0.65 * value_noise(q + bend * 1.4 + vec2(clock * 0.5, -clock * 0.35))
+				+ 0.35 * value_noise(q * 2.3 - bend * 1.1 + vec2(57.0 - clock * 0.45, clock * 0.6));
+		float level = mix(1.02, stain_level, stain);
+		float inked = smoothstep(level - 0.02, level + 0.02, paint) * stain_shown;
+		float tone = clamp((paint - level) / 0.3, 0.0, 1.0);
+		vec3 ink = mix(stain_bloom, stain_body, smoothstep(0.0, 0.35, tone));
+		ink = mix(ink, stain_deep, smoothstep(0.3, 0.9, tone) * 0.8);
+		col = mix(col, ink, inked * stain_strength);
+		// Pigment collects where the ink dried at its edge; while it still comes in, the edge
+		// is lit instead.
+		float rim = inked * (1.0 - smoothstep(level, level + 0.05, paint));
+		float coming = 1.0 - smoothstep(0.8, 1.0, stain);
+		col = mix(col, mix(stain_deep, stain_front, coming), rim * mix(stain_rim, 1.0, coming));
 	} else if (flow > 0.0) {
-		// The ripple: two soft waves that cross the stock at a slant to each other, bent so
-		// that they do not read as stripes.
-		float bend = 2.4 * (value_noise(s / 34.0 + 23.0) - 0.5);
-		float first = sin(6.2832 * (dot(p, run) / ripple_length - clock) + bend * 2.0);
-		vec2 other = vec2(run.x * 0.5 - run.y * 0.866, run.x * 0.866 + run.y * 0.5);
-		float second = sin(6.2832 * (dot(p, other) / (ripple_length * 0.62) - clock * 0.7) - bend * 1.4);
-		float wave = 0.65 * first + 0.35 * second;
-		col *= 1.0 + flow * ripple_depth * wave;
-		col = mix(col, stock_light, flow * ripple_light * smoothstep(0.45, 0.95, wave));
+		// The rings: they spread outward from a place on the card that the seed picks, and
+		// grow fainter as they go.
+		vec2 from = card_size * (0.3 + 0.4 * vec2(hash(vec2(seed * 0.73, 5.0)), hash(vec2(seed * 1.91, 3.0))));
+		float out_by = length(p - from);
+		float wave = sin(6.2832 * (out_by / ripple_length - TIME / ripple_time - start));
+		float faint = 1.0 / (1.0 + out_by / 140.0);
+		col *= 1.0 + flow * ripple_depth * wave * faint;
+		col = mix(col, stock_light, flow * ripple_light * smoothstep(0.6, 1.0, wave) * faint);
 	}
 
 	// Pencil hatching: even slanted strokes over the whole card.

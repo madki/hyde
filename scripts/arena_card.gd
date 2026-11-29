@@ -11,7 +11,7 @@ extends Control
 ## stains, shadow) is shaders/card_body.gdshader,
 ## through shaders/card_paper_material.tres or card_ink_material.tres: change the look there.
 ## The edge (or a back's frame) and the picture are laid out with Pencil and printed by
-## shaders/card_line.gdshader, in a steady hand. `rng_seed` picks where a card's stain starts.
+## shaders/card_line.gdshader, in a steady hand. `rng_seed` picks where the ink lies in a card.
 ##
 ## A card is set up from the rules' data: `show_entry` takes one card of
 ## RulesView.table().hand, and `show_face` a card that is in no hand (on offer, or seen on
@@ -176,7 +176,7 @@ var sharp := false:
 			sharp = value
 			_set_faces()
 			_refresh()
-## How far the ink stain of a Root that is Hyde's has crept in from its corner, 0 to 1. It is
+## How far the ink stain of a Root that is Hyde's has come in, 0 to 1. It is
 ## settled (1) at rest, and creeps from 0 when the card becomes Hyde's where it lies.
 var stain := 1.0:
 	set(value):
