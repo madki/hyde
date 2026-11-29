@@ -71,7 +71,9 @@ static func grown(t: ArenaTable, sym: String, row: String, caption: String) -> v
 		fade.tween_method(func(a: float) -> void: t.symbols.set_pay(sym, row, a, 0.0), 1.0, 0.0, GROWN_FADE))
 
 
-## The chips on every Root of `sym` on the table count to what the engine now gives them.
+## The gauge disc on every Root of `sym` on the table steps to the gauge's new value: Temper on
+## a Paper Root, Habit on an Ink Root. The chips the engine gives it are taken in quietly, for
+## the hover note; the disc keeps the base.
 static func recount(t: ArenaTable, sym: String) -> void:
 	t.beats.add(func() -> void:
 		var worth: Dictionary = t.after.symbols[sym]
@@ -82,14 +84,17 @@ static func recount(t: ArenaTable, sym: String) -> void:
 		for card: Variant in cards:
 			if not card is ArenaCard or card.key != sym or card.face_down:
 				continue
-			var to: int = worth.ink_chips if card.ink else worth.paper_chips
-			if card.chips == to:
+			card.set_chips(int(worth.ink_chips if card.ink else worth.paper_chips))
+			if card.gauge < 0:
+				continue
+			var to: int = worth.habit if card.ink else worth.temper
+			if card.gauge == to:
 				continue
 			any = true
 			var count := t.beats.tween()
 			count.tween_method(func(n: float) -> void:
 				if is_instance_valid(card):
-					card.set_chips(roundi(n)), float(card.chips), float(to), ArenaPace.MARK)
+					card.set_gauge(roundi(n)), float(card.gauge), float(to), ArenaPace.MARK)
 		if any:
 			t.tick_run(ArenaPace.MARK, 0.6)
 			await t.beats.wait(ArenaPace.MARK))
@@ -141,6 +146,8 @@ static func _turn(t: ArenaTable, e: Dictionary, order: Array) -> void:
 	before.name = RulesConfig.root_ink(sym)
 	if card:
 		before.chips = card.chips
+	# The Ink Root it was shows its Habit.
+	before.gauge = card.gauge if card else int(t.after.symbols[sym].habit)
 	var slot := t.stage.slot(maxi(order.find(e.id), 0), maxi(order.size(), 1))
 	var said := func() -> Dictionary:
 		return ArenaCaptions.changes_notice("turn", before.name, after.name,

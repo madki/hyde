@@ -70,6 +70,8 @@ static func _takes(t: ArenaTable, e: Dictionary, state: Dictionary) -> void:
 	var card := t.hand.card_of(e.id)
 	if card:
 		before.chips = card.chips
+	# The Paper Root it was shows its Temper.
+	before.gauge = card.gauge if card else int(t.after.symbols[e.sym].temper)
 	state.taken += 1
 	var summary: Dictionary = t.get_meta(SUMMARY, {"short": 0, "before": [], "after": []})
 	summary.before.append(before)

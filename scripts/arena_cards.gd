@@ -248,7 +248,7 @@ func _card(c: RulesCard, stance: String, at: Vector2) -> ArenaCard:
 	var card := ArenaCard.new()
 	card.position = at
 	var e := RulesView.entry(_run, c, stance)
-	card.show_face(e.key, e.ink or (e.t == "factor" and stance == "hyde"), e.name, e.chips, e.text)
+	card.show_face(e.key, e.ink or (e.t == "factor" and stance == "hyde"), e.name, e.chips, e.text, e.base, e.gauge)
 	_stage.add_child(card)
 	return card
 
