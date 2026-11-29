@@ -46,7 +46,7 @@ func _init() -> void:
 	add_child(_dim)
 
 	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_sheet.add_theme_stylebox_override("panel", _paper())
+	_sheet.add_theme_stylebox_override("panel", paper())
 	_sheet.set_anchors_preset(Control.PRESET_CENTER)
 	_sheet.offset_left = -SHEET.x * 0.5
 	_sheet.offset_right = SHEET.x * 0.5
@@ -153,8 +153,9 @@ func _is_press(event: InputEvent) -> bool:
 	return mouse != null and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT
 
 
-# The journal's paper: the page's blue, lit at its edge, with a shadow under it.
-func _paper() -> StyleBoxFlat:
+## The journal's paper: the page's blue, lit at its edge, with a shadow under it. A card's note
+## (ArenaCardNote) lies on the same paper.
+static func paper() -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = Palette.PAGE
 	box.border_color = Palette.PAGE_LIGHT

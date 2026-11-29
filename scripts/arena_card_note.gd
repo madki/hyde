@@ -1,7 +1,7 @@
 class_name ArenaCardNote
 extends PanelContainer
-## The note a card has when the pointer rests on it, in the look of the page's other notes
-## (ArenaViews): cream, pencilled. A Root's note is a picture of it being scored
+## The note a card has when the pointer rests on it, on the paper of the story's page
+## (StoryPage.paper), written in chalk. A Root's note is a picture of it being scored
 ## (ArenaScoreNote): its chips, what its gauges add and the mult they pay. A Factor's is words,
 ## 14 px: the other man's reading of it. The hand adds under either, in words, why a card
 ## cannot be played.
@@ -38,20 +38,14 @@ static func factor_words(entry: Dictionary, d: RulesDials, stance: String) -> St
 func _init() -> void:
 	_font.base_font = ThemeDB.fallback_font
 	_font.variation_embolden = 0.5
-	var box := StyleBoxFlat.new()
-	box.bg_color = ArenaViews.CREAM
-	box.border_color = ArenaViews.PENCIL
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(3)
+	var box := StoryPage.paper()
 	box.set_content_margin_all(12)
-	box.shadow_color = Color(Palette.OUTLINE, 0.3)
-	box.shadow_size = 5
 	add_theme_stylebox_override("panel", box)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 	_words.add_theme_font_override("font", _font)
 	_words.add_theme_font_size_override("font_size", ArenaViews.NOTE_SIZE)
-	_words.add_theme_color_override("font_color", ArenaViews.PENCIL)
+	_words.add_theme_color_override("font_color", Palette.CHALK)
 	_words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rows.add_theme_constant_override("separation", 8)

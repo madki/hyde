@@ -13,7 +13,7 @@ extends VBoxContainer
 ## The Root's face is drawn at this scale of a card's own size.
 const CARD_SCALE := 0.7
 ## How strongly a row at +0 shows.
-const FAINT := 0.4
+const FAINT := 0.5
 ## The size of the small writing: the line under a mult, and the total.
 const SMALL_SIZE := 12
 ## The room between the pops, the face and the total.
@@ -83,7 +83,7 @@ func _pop(words: String, colour: Color, font_size: int, pays: bool) -> Label:
 	return label
 
 
-# A line of small pencilled writing.
+# A line of small writing, in chalk.
 func _line(words: String) -> Label:
 	var label := Label.new()
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -91,7 +91,7 @@ func _line(words: String) -> Label:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_override("font", _small)
 	label.add_theme_font_size_override("font_size", SMALL_SIZE)
-	label.add_theme_color_override("font_color", ArenaViews.PENCIL)
+	label.add_theme_color_override("font_color", Palette.CHALK)
 	return label
 
 

@@ -34,7 +34,7 @@ extends Control
 ## {centre (on the page), turn (degrees), size (the card's scale there)}.
 ##
 ## On the arena's page, a card the pointer rests on (ArenaViews.REST seconds, still) has a
-## note above the row, in the look of the page's other notes: for a Root, a picture of it being
+## note above the row, on the paper of the story's page: for a Root, a picture of it being
 ## scored (its chips, what its gauges add, the mult they pay); for a Factor, the other man's
 ## reading of it; for a card printed dark, under either, the rules' answer to playing it. None opens while a move
 ## plays, a notice or the help book is up, or the piles' view is open.
@@ -672,7 +672,7 @@ const NOTE_GAP := 8.0
 const NOTE_TILT_ROOM := 6.0
 
 
-# The note (ArenaCardNote), in the look of the page's other notes.
+# The note (ArenaCardNote), on the paper of the story's page.
 func _build_note() -> void:
 	_note.width = NOTE_WIDTH
 	add_child(_note)
