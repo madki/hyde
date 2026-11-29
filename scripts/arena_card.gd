@@ -232,6 +232,9 @@ var _rim := 0.0
 ## How strongly the stain shows, 0 to 1: it fades in, instead of creeping, with "reduce flashes".
 var _stain_shown := 1.0
 var _stain_tween: Tween
+## True for a card shown by show_entry that is not of the man who has the table: Hyde's in
+## Jekyll's hand, or Jekyll's in Hyde's. Such a Root's stock lies still.
+var _other_mans := false
 ## True once the card has been given a face: a later change to Hyde's is a stain.
 var _shown := false
 var _built := false
@@ -364,6 +367,7 @@ static func _sharp_base() -> Font:
 ## Shows one card of RulesView.table().hand: {id, t, key, ink, name, chips, base, gauge, text,
 ## ...}. `hyde_has_table` gives a Factor Hyde's look; its name and text already follow the stance.
 func show_entry(entry: Dictionary, hyde_has_table: bool) -> void:
+	_other_mans = entry.ink != hyde_has_table
 	card_id = entry.id
 	rng_seed = int(entry.id) * 7 + 3
 	show_face(entry.key, entry.ink or (entry.t == "factor" and hyde_has_table), entry.name,
@@ -673,9 +677,10 @@ func _is_root() -> bool:
 	return _shown and text == "" and not face_down
 
 
-## True for a card whose stock moves: a Root, face up. Nothing moves with "reduce flashes".
+## True for a card whose stock moves: a Root, face up, of the man who has the table. Nothing
+## moves with "reduce flashes".
 func _flows() -> bool:
-	return _is_root() and not ArenaPace.reduce_flashes
+	return _is_root() and not _other_mans and not ArenaPace.reduce_flashes
 
 
 ## True for a card that carries the ink stain: a Root that is Hyde's, face up.

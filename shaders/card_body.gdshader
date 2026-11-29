@@ -8,8 +8,8 @@ shader_type canvas_item;
 // slanted strokes; over it lie the ink in a Root that is Hyde's, and the rim light of a
 // chosen card.
 //
-// A Root's stock moves, slowly, where a Factor's lies still (`flow`): on Jekyll's, rings
-// spread outward as on water; in Hyde's the ink is alive, as it is on the arena's page. The
+// A Root's stock moves, slowly, where a Factor's lies still (`flow`): on Jekyll's, one thin
+// ring at a time spreads outward as on still water; in Hyde's the ink is alive, as it is on the arena's page. The
 // strokes do not move.
 
 /** The card's size in pixels, and a number that changes where its ink lies and its rings start. */
@@ -70,18 +70,20 @@ uniform float wash_strength : hint_range(0.0, 1.0) = 0.5;
 
 group_uniforms flow;
 /** How much the stock moves (0 for a still card, 1 for a Root: set by arena_card.gd), and the
- * seconds it takes: for a ring to reach the place of the one before it, and for the ink to
+ * seconds it takes: for a ring to cross the card and leave it, and for the ink to
  * move about the length of one of its shapes. The seed shifts the start, so that cards do not
  * move in step. */
 uniform float flow : hint_range(0.0, 1.0) = 0.0;
-uniform float ripple_time : hint_range(1.0, 30.0) = 4.0;
+uniform float ripple_time : hint_range(1.0, 30.0) = 7.0;
 uniform float ink_time : hint_range(2.0, 60.0) = 6.0;
-/** The rings on a Root without ink, which only lighten the stock: how far a ring lifts the
- * stock's tone (a part of the tone), how far its crest turns to the stock's light tone, and
- * the distance from one ring to the next, in pixels. */
-uniform float ripple_depth : hint_range(0.0, 1.0) = 0.3;
-uniform float ripple_light : hint_range(0.0, 1.0) = 0.35;
-uniform float ripple_length : hint_range(8.0, 200.0) = 30.0;
+/** The ring on a Root without ink, one at a time: how far it lifts the stock's tone where it
+ * starts (a part of the tone) and what is left of that as it leaves, its width in pixels, and
+ * how far it travels in `ripple_time` before the next one starts, which must be past the
+ * card's furthest corner. */
+uniform float ripple_depth : hint_range(0.0, 1.0) = 0.5;
+uniform float ripple_fade : hint_range(0.0, 1.0) = 0.3;
+uniform float ripple_width : hint_range(0.5, 12.0) = 2.5;
+uniform float ripple_reach : hint_range(60.0, 300.0) = 150.0;
 
 group_uniforms shadow;
 /** The hard shadow the card throws: its colour (Palette.OUTLINE) and how far it falls, in
@@ -167,15 +169,13 @@ void fragment() {
 		float coming = 1.0 - smoothstep(0.8, 1.0, stain);
 		col = mix(col, mix(stain_deep, stain_front, coming), rim * mix(stain_rim, 1.0, coming));
 	} else if (flow > 0.0) {
-		// The rings: they spread outward from a place on the card that the seed picks, and
-		// grow fainter as they go.
+		// The ring: a thin line of light that spreads outward from a place on the card that
+		// the seed picks, brightest as it starts. The next starts when it has left the card.
 		vec2 from = card_size * (0.3 + 0.4 * vec2(hash(vec2(seed * 0.73, 5.0)), hash(vec2(seed * 1.91, 3.0))));
-		float out_by = length(p - from);
-		float wave = sin(6.2832 * (out_by / ripple_length - TIME / ripple_time - start));
-		float faint = 1.0 / (1.0 + out_by / 140.0);
-		float lift = 0.5 + 0.5 * wave;
-		col *= 1.0 + flow * ripple_depth * lift * lift * faint;
-		col = mix(col, stock_light, flow * ripple_light * smoothstep(0.6, 1.0, wave) * faint);
+		float gone = fract(TIME / ripple_time + start);
+		float off_ring = (length(p - from) - gone * ripple_reach) / ripple_width;
+		float ring = exp(-off_ring * off_ring) * mix(1.0, ripple_fade, gone);
+		col *= 1.0 + flow * ripple_depth * ring;
 	}
 
 	// Pencil hatching: even slanted strokes over the whole card.
