@@ -2,7 +2,8 @@ class_name ArenaCard
 extends Control
 ## One card as it lies on the arena: dark stock with its shadow, a faint edge in the owner's
 ## light, a title, a picture and its chips on a disc. A Common Factor also has what it does
-## written under its picture.
+## written under its picture, a lit edge with a thin notched frame inside it, and a band across
+## its foot in the other man's colour with the other man's name for it.
 ##
 ## Jekyll's card is dark blue stock with a heavy upright title; Hyde's is dark plum stock with
 ## a slanted one. Writing is in chalk; the picture and the chips are drawn in the owner's
@@ -59,7 +60,22 @@ const PICTURE_WIDTH := 2.0
 ## How far the light around the disc reaches, in pixels.
 const DISC_GLOW := 3
 ## Height of a Factor's picture: what it does is written in the rest of the picture's box.
-const FACTOR_PICTURE := 46.0
+const FACTOR_PICTURE := 42.0
+## A Factor's frame: its edge, lit further into its owner's light than a Root's, and a thin
+## second line inside it (its inset, width, how far it is lit, and the size of the notch cut
+## in each of its corners).
+const FACTOR_EDGE_LIGHT := 0.75
+const FACTOR_EDGE_WIDTH := 1.3
+const FACTOR_FRAME_INSET := 5.5
+const FACTOR_FRAME_WIDTH := 0.8
+const FACTOR_FRAME_LIGHT := 0.5
+const FACTOR_NOTCH := 2.5
+## The band across a Factor's foot, inside its frame, with the other man's name for it; the
+## tag is written just above it, and what the Factor does above the tag.
+const BAND := Rect2(7.0, 122.0, 82.0, 11.0)
+const FACTOR_TAG_TOP := 110.0
+## How far the band's fill goes from the other man's stock towards his deep light.
+const BAND_LIGHT := 0.45
 ## The widest a Factor's drawn picture gets: it stays clear of the chips' disc.
 const FACTOR_DRAWING_WIDTH := 42.0
 ## How dark a card that cannot be played now is printed.
@@ -191,6 +207,9 @@ var _disc := Control.new()
 var _text := Label.new()
 var _tag := Label.new()
 var _tag_warns := false
+## A Factor's band and the other man's name for it, written on it.
+var _band := Control.new()
+var _band_name := Label.new()
 var _upright := FontVariation.new()
 var _slanted := FontVariation.new()
 var _plain := FontVariation.new()
@@ -294,17 +313,21 @@ func _init() -> void:
 	_disc.size = Vector2(DISC, DISC) * 2.0
 	_disc.draw.connect(_draw_disc)
 	_text.position = Vector2(inner + 2.0, TITLE_BOTTOM + FACTOR_PICTURE + 6.0)
-	_text.size = Vector2(SIZE.x - (inner + 2.0) * 2.0, FOOT_TOP - TITLE_BOTTOM - FACTOR_PICTURE - 8.0)
+	_text.size = Vector2(SIZE.x - (inner + 2.0) * 2.0, FACTOR_TAG_TOP - _text.position.y)
+	_band.position = BAND.position
+	_band.size = BAND.size
+	_band.draw.connect(_draw_band)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.add_theme_constant_override("line_spacing", -1)
 	_gauge.size = Vector2(GAUGE_DISC, GAUGE_DISC) * 2.0
 	_gauge.position = _disc.position + _disc.size * 0.5 + GAUGE_AT - _gauge.size * 0.5
-	for label: Label in [_title, _chips, _gauge, _tag, _text]:
+	for label: Label in [_title, _chips, _gauge, _tag, _text, _band_name]:
 		# Text too long even at the smallest size is cut off at its box, not printed over the frame.
 		label.clip_text = true
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	for child: Control in [_body, _glow, _picture, _lines, _disc, _title, _chips, _gauge, _tag, _text]:
+	for child: Control in [_body, _glow, _picture, _lines, _band, _disc, _title, _chips, _gauge, _tag, _text,
+			_band_name]:
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(child)
 		if child == _lines:
@@ -450,6 +473,8 @@ func _refresh() -> void:
 	_disc.visible = not face_down
 	_disc.queue_redraw()
 	_text.visible = not face_down and text != ""
+	_band.visible = _text.visible
+	_band.queue_redraw()
 
 	var colour := Palette.CHALK
 	_refresh_title()
@@ -477,6 +502,7 @@ func _refresh() -> void:
 		text_size -= 1
 	_text.add_theme_font_size_override("font_size", text_size)
 	_refresh_tag()
+	_refresh_band()
 
 	for line_material: ShaderMaterial in [_lines.material, _picture_lines]:
 		line_material.set_shader_parameter("texel", TEXEL)
@@ -536,12 +562,64 @@ func _refresh_tag() -> void:
 	var whole := SIZE.x - inner - left
 	_tag.position = Vector2(left, FOOT_TOP)
 	_tag.size = Vector2(whole, SIZE.y - inner - FOOT_TOP)
+	if text != "":
+		# A Factor's tag stands just above its band.
+		_tag.position.y = FACTOR_TAG_TOP
+		_tag.size.y = BAND.position.y - FACTOR_TAG_TOP
 	if foot_strip > 0.0 and foot_strip - left < whole and foot_strip - left >= 28.0:
 		_tag.size.x = foot_strip - left
 	var colour := Palette.WARN if _tag_warns else Palette.CHALK
 	_tag.add_theme_font_override("font", _plain)
 	_tag.add_theme_color_override("font_color", colour)
-	_fit(_tag, _plain, 11, 2.0)
+	_fit(_tag, _plain, 10 if text != "" else 11, 2.0)
+	_refresh_band()
+
+
+## A Factor's band: the other man's name for it, written as his titles are (Jekyll's upright
+## and in capitals, Hyde's slanted). Where the next card in the hand covers the right of
+## this one, the name starts at the band's left, in the part that shows.
+func _refresh_band() -> void:
+	if not _built:
+		return
+	_band_name.visible = _band.visible
+	var other := _other_name()
+	# The other man is Jekyll on Hyde's card.
+	_band_name.text = other.to_upper() if ink else other
+	var font: Font = _upright if ink else _slanted
+	_band_name.add_theme_font_override("font", font)
+	_band_name.add_theme_color_override("font_color", Palette.CHALK_2 if dimmed else Palette.CHALK)
+	var pad := 3.0
+	_band_name.position = BAND.position + Vector2(pad, 0.0)
+	_band_name.size = BAND.size - Vector2(pad * 2.0, 0.0)
+	var tucked := foot_strip > 0.0 and foot_strip - _band_name.position.x < _band_name.size.x
+	if tucked:
+		_band_name.size.x = maxf(16.0, foot_strip - _band_name.position.x)
+	var fits := _fit(_band_name, font, 9, 1.0, 6)
+	_band_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if tucked or not fits \
+			else HORIZONTAL_ALIGNMENT_CENTER
+
+
+## The other man's name for this Factor: of its two names, the one that is not its title.
+## "" for a Root.
+func _other_name() -> String:
+	if text == "" or key == "":
+		return ""
+	var paper := RulesConfig.factor_paper(key)
+	return RulesConfig.factor_ink(key) if title == paper else paper
+
+
+## The band's fill: the other man's stock, a little way towards his deep light, with a line
+## of his light along its top.
+func _draw_band() -> void:
+	var fill := Palette.J_STOCK_LIGHT.lerp(Palette.JEKYLL_DEEP, BAND_LIGHT) if ink \
+			else Palette.H_STOCK_LIGHT.lerp(Palette.HYDE_DEEP, BAND_LIGHT)
+	var line := Palette.JEKYLL if ink else Palette.HYDE
+	if dimmed:
+		fill = fill.lerp(Palette.OUTLINE, 0.5)
+		line = Palette.CHALK_3
+	line.a = 0.55
+	_band.draw_rect(Rect2(Vector2.ZERO, BAND.size), fill)
+	_band.draw_line(Vector2(0.0, 0.5), Vector2(BAND.size.x, 0.5), line, 1.0)
 
 
 ## Gives a label the largest font size, from `largest` down to `smallest`, at which its text
@@ -656,14 +734,44 @@ func _draw_lines() -> void:
 	pencil.colour = _edge_colour()
 	_lay_frame(pencil)
 	pencil.draw(_lines)
+	if _framed():
+		var frame := Pencil.new(rng_seed + 1)
+		frame.colour = _lit(FACTOR_FRAME_LIGHT)
+		_lay_inner_frame(frame)
+		frame.draw(_lines)
 
 
-## The colour of the face's edge: the owner's light, EDGE_LIGHT of the way up from the stock.
+## The colour of the face's edge: the owner's light, EDGE_LIGHT of the way up from the stock
+## (FACTOR_EDGE_LIGHT on a Factor).
 func _edge_colour() -> Color:
 	if face_down:
 		return _light()
+	return _lit(FACTOR_EDGE_LIGHT if _framed() else EDGE_LIGHT)
+
+
+## The owner's light, `k` of the way up from the stock.
+func _lit(k: float) -> Color:
 	var stock := Palette.H_STOCK_LIGHT if ink else Palette.J_STOCK_LIGHT
-	return stock.lerp(_light(), EDGE_LIGHT)
+	return stock.lerp(_light(), k)
+
+
+## True for a Factor's face, which has a second frame line and a band.
+func _framed() -> bool:
+	return text != "" and not face_down
+
+
+## A Factor's second frame line, inside its edge: a rectangle with a small square notch cut
+## into each corner.
+func _lay_inner_frame(pencil: Pencil) -> void:
+	pencil.steady = true
+	var a := FACTOR_FRAME_INSET
+	var b := Vector2(SIZE.x - a, SIZE.y - a)
+	var n := FACTOR_NOTCH
+	pencil.stroke(PackedVector2Array([
+			Vector2(a + n, a), Vector2(b.x - n, a), Vector2(b.x - n, a + n), Vector2(b.x, a + n),
+			Vector2(b.x, b.y - n), Vector2(b.x - n, b.y - n), Vector2(b.x - n, b.y), Vector2(a + n, b.y),
+			Vector2(a + n, b.y - n), Vector2(a, b.y - n), Vector2(a, a + n), Vector2(a + n, a + n),
+			Vector2(a + n, a)]), FACTOR_FRAME_WIDTH, 0.0)
 
 
 ## Lays the frame out on `pencil`: the face's edge, or on a card's back, the back's lines.
@@ -672,7 +780,8 @@ func _lay_frame(pencil: Pencil) -> void:
 		pencil.steady = true
 		var edge := Rect2(Vector2(EDGE_INSET, EDGE_INSET), SIZE - Vector2(EDGE_INSET, EDGE_INSET) * 2.0)
 		pencil.stroke(PackedVector2Array([edge.position, Vector2(edge.end.x, edge.position.y),
-				edge.end, Vector2(edge.position.x, edge.end.y), edge.position]), EDGE_WIDTH, 0.0)
+				edge.end, Vector2(edge.position.x, edge.end.y), edge.position]),
+				FACTOR_EDGE_WIDTH if _framed() else EDGE_WIDTH, 0.0)
 		return
 	var inset := Vector2(FRAME_INSET, FRAME_INSET)
 	var rect := Rect2(inset, SIZE - inset * 2.0)
@@ -774,6 +883,8 @@ func _draw_copy(item: CanvasItem, colour: Color) -> void:
 	var frame := Pencil.new(rng_seed)
 	frame.colour = colour
 	_lay_frame(frame)
+	if _framed():
+		_lay_inner_frame(frame)
 	frame.draw(item)
 	if face_down:
 		return
