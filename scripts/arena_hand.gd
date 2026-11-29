@@ -37,7 +37,7 @@ extends Control
 ## note above the row, in the look of the page's other notes: what the card is and, for a Root,
 ## how its chips are made up and what it is worth now; for a Factor, the other man's reading of
 ## it; for a card printed dark, the rules' answer to playing it. None opens while a move
-## plays, a notice or the help book is up, the piles' view is open or a key is held to look.
+## plays, a notice or the help book is up, or the piles' view is open.
 ## `--card_note=<place>` (from 0) raises that card of the first hand and holds its note open,
 ## for a still.
 

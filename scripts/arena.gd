@@ -10,7 +10,7 @@ extends Control
 ## still made: the table then shows its outcome at once.
 ##
 ## Keys: 1 to 9 and 0 choose cards, Enter plays (or passes), D discards, Q drinks, S takes
-## salt, Esc lets the chosen cards go, and Shift (or Tab) held down shows every number. At a
+## salt, Esc lets the chosen cards go; Shift and Tab do nothing. At a
 ## reward 1 to 3 take a card and 0 or Esc none. During a move a click or a key hurries it,
 ## and held down skips to its end.
 ##
