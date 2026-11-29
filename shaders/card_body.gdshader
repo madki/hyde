@@ -29,6 +29,9 @@ uniform vec3 stock_light : source_color = vec3(0.1647, 0.2745, 0.4471);
 uniform vec3 stock : source_color = vec3(0.1059, 0.1843, 0.3216);
 uniform float shade_at : hint_range(0.05, 1.0) = 0.7;
 uniform float slant : hint_range(-1.6, 1.6) = 0.26;
+/** How light the stock is beside a plain card's, 1 for the same: a Root's is lighter if it is
+ * Jekyll's and darker if it is Hyde's (set by arena_card.gd), to tell it from a Factor. */
+uniform float stock_tone : hint_range(0.3, 2.0) = 1.0;
 
 group_uniforms hatch;
 /** Pencil hatching on the stock: its colour (Palette.OUTLINE), strength, the distance between
@@ -59,7 +62,7 @@ uniform vec3 stain_body : source_color = vec3(0.2471, 0.0118, 0.1725);
 uniform vec3 stain_bloom : source_color = vec3(0.3686, 0.0627, 0.2510);
 uniform vec3 stain_front : source_color = vec3(1.0, 0.3098, 0.6980);
 uniform float stain_rim : hint_range(0.0, 1.0) = 0.6;
-/** A paler wash that lies wider than the layer, under it: its colour, how far below the
+/** A paler wash that lies wider than the layer, under it: its colour (toned as the stock is), how far below the
  * layer's level it is cut, and how strongly it tints the card. */
 uniform vec3 stain_wash : source_color = vec3(0.361, 0.184, 0.349);
 uniform float wash_below : hint_range(0.0, 0.5) = 0.13;
@@ -133,7 +136,7 @@ void fragment() {
 	vec2 down = vec2(sin(slant), cos(slant));
 	float across = abs(card_size.x * down.x) + abs(card_size.y * down.y);
 	float t = clamp(dot(p - card_size * 0.5, down) / across + 0.5, 0.0, 1.0);
-	vec3 col = mix(stock_light, stock, smoothstep(0.0, 1.0, t / shade_at));
+	vec3 col = mix(stock_light, stock, smoothstep(0.0, 1.0, t / shade_at)) * stock_tone;
 
 	float start = hash(vec2(seed * 2.11, 9.0));
 
@@ -151,7 +154,7 @@ void fragment() {
 		// The wash first: wider than the layer, pale, with a faint line where it dried.
 		float wash_at = level - wash_below;
 		float washed = smoothstep(wash_at - 0.02, wash_at + 0.02, paint) * stain_shown;
-		col = mix(col, stain_wash, washed * wash_strength);
+		col = mix(col, stain_wash * stock_tone, washed * wash_strength);
 		col = mix(col, stain_body, washed * (1.0 - smoothstep(wash_at, wash_at + 0.04, paint)) * stain_rim * 0.5);
 		float inked = smoothstep(level - 0.02, level + 0.02, paint) * stain_shown;
 		float tone = clamp((paint - level) / 0.3, 0.0, 1.0);

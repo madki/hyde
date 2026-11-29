@@ -98,6 +98,10 @@ const SPLIT_WAYS: Array[Vector2] = [Vector2(-1.0, -0.3), Vector2(1.0, 0.3), Vect
 ## The time the ink takes to creep over a Root that has just become Hyde's, at speed 1.
 const STAIN_TIME := 0.6
 
+## How light a Root's stock is beside a Factor's (1): Jekyll's lighter, Hyde's darker.
+const ROOT_TONE_PAPER := 1.3
+const ROOT_TONE_INK := 0.7
+
 const PAPER_MATERIAL: ShaderMaterial = preload("res://shaders/card_paper_material.tres")
 const INK_MATERIAL: ShaderMaterial = preload("res://shaders/card_ink_material.tres")
 const LINE_MATERIAL: ShaderMaterial = preload("res://shaders/card_line_material.tres")
@@ -461,6 +465,7 @@ func _refresh() -> void:
 	body.set_shader_parameter("stain", stain if _stained() else 0.0)
 	body.set_shader_parameter("stain_shown", _stain_shown)
 	body.set_shader_parameter("flow", 1.0 if _flows() else 0.0)
+	body.set_shader_parameter("stock_tone", (ROOT_TONE_INK if ink else ROOT_TONE_PAPER) if _is_root() else 1.0)
 	_body.material = body
 
 	for part: Control in [_title, _chips, _tag, _text]:
@@ -663,9 +668,14 @@ func _set_body(parameter: String, value: float) -> void:
 		body.set_shader_parameter(parameter, value)
 
 
+## True for a Root that shows its face.
+func _is_root() -> bool:
+	return _shown and text == "" and not face_down
+
+
 ## True for a card whose stock moves: a Root, face up. Nothing moves with "reduce flashes".
 func _flows() -> bool:
-	return _shown and text == "" and not face_down and not ArenaPace.reduce_flashes
+	return _is_root() and not ArenaPace.reduce_flashes
 
 
 ## True for a card that carries the ink stain: a Root that is Hyde's, face up.
