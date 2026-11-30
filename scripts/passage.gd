@@ -1,8 +1,8 @@
 class_name Passage
 extends CanvasLayer
-## The way from one screen to the next: the screen goes to night, a line may name where the
-## player is going, in that place's light, the new screen is put in place while all is
-## covered, and the night lifts off it. SceneFlow owns one and keeps it across changes of
+## The way from one screen to the next: the screen goes to night, the new screen is put in
+## place while all is covered, and the night lifts off it. At dawn, on the way to a place,
+## the night plays that place's sound (its light says which). SceneFlow owns one and keeps it across changes of
 ## screen. A key or a click while it runs ends the stage under way at once (the change of
 ## screen itself is always made), and goes no further: the screens under it never see it.
 

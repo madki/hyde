@@ -242,7 +242,7 @@ static func _play_on(made: RulesRun, where: String) -> Dictionary:
 
 
 # Every change of screen between the title, the table and a place is made here, under the
-# passage: the screen goes to night (with `line` on it, in `light`, when one is given), is
+# passage: the screen goes to night (a place's `light` gives it that place's dawn sound), is
 # changed while covered, and the night lifts off the new one. It starts at the end of the
 # frame: the screen that asks for it, often from inside its handling of a key, is still whole
 # until then. A second change asked for while one is under way is dropped. Driven from the
