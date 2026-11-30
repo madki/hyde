@@ -272,6 +272,14 @@ func show_numbers(on: bool) -> void:
 	_redraw()
 
 
+## Moves the hover's note into `layer`, a page-wide layer the page lays over its elements and
+## under its overlays, so that the note lies over the other elements. Without one the note stays
+## in this element.
+func set_note_layer(layer: Control) -> void:
+	_note_box.reparent(layer, false)
+	_sync_note()
+
+
 ## Opens the note of one part of a symbol's gauge, as if the pointer rested there: `part` is
 ## "habit", "craving" (the meter) or "temper"; `sym` "" closes it. For screenshots too.
 func hover_part(sym: String, part: String = "craving") -> void:
@@ -279,9 +287,9 @@ func hover_part(sym: String, part: String = "craving") -> void:
 	_sync_note()
 
 
-## Fills the open note again if what it shows has changed, and puts it in its place: right of
-## the column, its top at the readout's, so that it lies under the line's banner and above the
-## hand, whichever gauge it is.
+## Fills the open note again if what it shows has changed, and puts it in its place: just right
+## of the hovered gauge, its top level with the gauge's, the same for each of its parts, even
+## where it lies over the readout.
 func _sync_note() -> void:
 	if _hover == "" or _numbers:
 		_note_box.visible = false
@@ -294,8 +302,9 @@ func _sync_note() -> void:
 	if now != _note_for:
 		_note_for = now
 		_note_box.show_part(sym, part, s, _dials)
-	var at := Vector2(_beside_x(), ArenaLayout.readout(size).position.y)
-	_note_box.position = at.clamp(Vector2.ZERO, (size - _note_box.size).max(Vector2.ZERO))
+	var gauge := _gauge_rect(sym)
+	var at := Vector2(gauge.end.x + BESIDE_GAP, gauge.position.y)
+	_note_box.global_position = get_global_transform() * at.clamp(Vector2.ZERO, (size - _note_box.size).max(Vector2.ZERO))
 	_note_box.visible = true
 
 
