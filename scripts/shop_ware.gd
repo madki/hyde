@@ -139,6 +139,8 @@ func _init() -> void:
 	focus_entered.connect(_relight)
 	focus_exited.connect(_relight)
 	item_rect_changed.connect(_place_note)
+	# The player's Hover notes switch, turned off while a note is open, closes it.
+	Settings.changed.connect(_on_settings)
 
 
 func _notification(what: int) -> void:
@@ -602,8 +604,12 @@ func _line_height(line: Array) -> float:
 			NOTE_SIZE).y
 
 
+func _on_settings() -> void:
+	_show_note(_lit)
+
+
 func _show_note(lit: bool) -> void:
-	_note.visible = lit and not _note_lines().is_empty()
+	_note.visible = lit and Settings.hover_notes and not _note_lines().is_empty()
 	_place_note()
 
 

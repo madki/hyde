@@ -204,6 +204,8 @@ func _init() -> void:
 func _ready() -> void:
 	resized.connect(_lay_out)
 	_lay_out()
+	# The player's Hover notes switch, turned off while a note is open, closes it.
+	Settings.changed.connect(_sync_note)
 
 
 func _blank() -> Dictionary:
@@ -289,9 +291,9 @@ func hover_part(sym: String, part: String = "craving") -> void:
 
 ## Fills the open note again if what it shows has changed, and puts it in its place: just right
 ## of the hovered gauge, its top level with the gauge's, the same for each of its parts, even
-## where it lies over the readout.
+## where it lies over the readout. None opens while the player's Hover notes switch is off.
 func _sync_note() -> void:
-	if _hover == "" or _numbers:
+	if _hover == "" or _numbers or not Settings.hover_notes:
 		_note_box.visible = false
 		_note_for = []
 		return

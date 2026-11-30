@@ -230,6 +230,8 @@ func _init() -> void:
 func _ready() -> void:
 	resized.connect(_lay_out)
 	_lay_out()
+	# The player's Hover notes switch, turned off while a note is open, closes it.
+	Settings.changed.connect(_note.queue_redraw)
 
 
 # --- Setting it at once ---------------------------------------------------------------------
@@ -987,8 +989,10 @@ func _draw_text() -> void:
 
 
 ## The hover's note: its card with its shadow, its rule and its lines, on its own layer over
-## the emblems and the page's other elements.
+## the emblems and the page's other elements. None while the player's Hover notes switch is off.
 func _draw_note() -> void:
+	if not Settings.hover_notes:
+		return
 	var note := _note_lines()
 	if note.is_empty():
 		return
