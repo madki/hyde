@@ -18,8 +18,6 @@ screens.settings.note,"Up and Down choose, Left and Right change, Esc closes","T
 screens.panel.sold,sold,"A menu panel, on a row that was bought",14 chars
 screens.panel.free,free,"A menu panel, on a row whose price is nothing",14 chars
 screens.panel.salt,salt,"A menu panel, beside the doses of salt held",14 chars
-screens.passage.lab,Dawn. Jekyll held the table: the laboratory.,The passage from the table to the laboratory,80 chars
-screens.passage.alley,Dawn. Hyde held the table: the back alley.,The passage from the table to the back alley,80 chars
 screens.lab.heading,The Laboratory,"The laboratory, its heading",30 chars
 screens.shop.salt,Salt ×{n},"The laboratory or the alley, the doses of salt in the header",14 chars
 screens.shop.leave,Leave,"The laboratory or the alley, the button that goes on to the night",14 chars

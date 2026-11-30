@@ -18,11 +18,6 @@ const PLACE_SCENES := {
 	"lab": "res://scenes/lab.tscn",
 	"alley": "res://scenes/alley.tscn",
 }
-## The line the passage to a place shows, in that place's light.
-const PLACE_LINES := {
-	"lab": "screens.passage.lab",
-	"alley": "screens.passage.alley",
-}
 ## The command-line arguments that drive a screen for a still or a check (Shot, ArenaBench):
 ## with any of them a change of screen is a plain cut, at once.
 const CUT_ARGS: Array[String] = ["shot", "keys", "quit", "selftest", "fast"]
@@ -168,8 +163,9 @@ func next() -> void:
 func go_to_place() -> bool:
 	if run == null or not PLACE_SCENES.has(run.phase):
 		return false
+	# No line on the way there: the place's light gives the passage its dawn sound.
 	var light: Color = Palette.JEKYLL if run.phase == "lab" else Palette.HYDE
-	_change_to(PLACE_SCENES[run.phase], Text.say(PLACE_LINES[run.phase]), light)
+	_change_to(PLACE_SCENES[run.phase], "", light)
 	return true
 
 

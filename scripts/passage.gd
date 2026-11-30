@@ -49,7 +49,8 @@ func is_running() -> bool:
 
 
 ## Covers the screen, changes it to `scene` and uncovers it. `line`, when given, is shown on
-## the night in `light`. Returns when the night has lifted.
+## the night in `light`; a place's light (Jekyll's or Hyde's) plays that place's dawn sound.
+## Returns when the night has lifted.
 func run(scene: String, line: String = "", light: Color = Palette.CHALK) -> void:
 	_running = true
 	_hurry = false
@@ -60,11 +61,13 @@ func run(scene: String, line: String = "", light: Color = Palette.CHALK) -> void
 	_line_alpha = 0.0
 	visible = true
 	_sheet.queue_redraw()
-	# Night drawn across; at dawn, a rise in the voice of the place it opens on.
-	if line == "":
-		Sfx.play_across("passage")
+	# Night drawn across; at dawn (a place's light), a rise in the voice of that place.
+	if light == Palette.HYDE:
+		Sfx.play_across("dawn_h")
+	elif light == Palette.JEKYLL:
+		Sfx.play_across("dawn_j")
 	else:
-		Sfx.play_across("dawn_h" if light == Palette.HYDE else "dawn_j")
+		Sfx.play_across("passage")
 
 	await _stage(FALLS, func(k: float) -> void: _cover = _ease_in_out(k))
 	if _line != "":
