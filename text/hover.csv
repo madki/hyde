@@ -82,11 +82,6 @@ hover.last_play.plain,Last play.,"The caption at the last play, when no Root is 
 hover.pile.draw,Draw,On the draw pile's label,24 chars
 hover.pile.deck,Deck,"On the draw pile's label, while the whole deck is shown",24 chars
 hover.pile.discards,Discards,On the discard pile's label,24 chars
-hover.pile.note.draw.one,"Draw pile, {n} card.","The pointer rests on the draw pile, one card in it",90 chars
-hover.pile.note.draw.many,"Draw pile, {n} cards.",The pointer rests on the draw pile,90 chars
-hover.pile.note.discards.one,"Discards, {n} card.","The pointer rests on the discard pile, one card in it",90 chars
-hover.pile.note.discards.many,"Discards, {n} cards.",The pointer rests on the discard pile,90 chars
-hover.pile.click,Click to look through both piles.,"A pile's note, while a move can be made",90 chars
 hover.pile_view.draw.one,"Draw pile, {n} card, in no order","The piles' view, the draw pile's heading, one card in it",40 chars
 hover.pile_view.draw.many,"Draw pile, {n} cards, in no order","The piles' view, the draw pile's heading",40 chars
 hover.pile_view.draw.empty,The draw pile is empty.,"The piles' view, under the draw pile's heading, when it is empty",90 chars
