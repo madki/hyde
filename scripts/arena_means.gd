@@ -24,8 +24,8 @@ extends Control
 ## beside it, towards the page's middle, and before use marks what will change: hovering salt that can be taken outlines
 ## the paper as spent. What lies outside this element (the restraint as stored drops, the
 ## stored drops struck through) is for the arena to mark: `preview_changed` says which to
-## show. Hovering an instrument shows its name, what it does and whose it is in a note left of
-## the grid. Nothing asks "are you sure".
+## show. Hovering an instrument shows its name, what it does and whose it is in a note just left
+## of the emblem, off the readout. Nothing asks "are you sure".
 ##
 ## Pressing the flask or the salt only sends `drink_pressed` or `salt_pressed`, and only when
 ## it can be used. What a drink and a dose do is the arena's.
@@ -722,8 +722,9 @@ func _card(item: CanvasItem, edge: PackedVector2Array, colour: Color, shadow: Co
 
 
 ## Where the note of what the pointer is over lies: right of the draught's zone, left of the
-## salt's, and left of the instruments' grid at the top of the hovered emblem's row: under
-## the ribbon, and raised if need be so that its foot stays on the stage.
+## salt's, and just left of the hovered emblem, level with its top. Moved down only if it would
+## lie over the readout, to just under it, and raised if need be so that its foot stays on the
+## stage. With no emblem hovered, left of the grid at its top and under the readout's top.
 func _note_rect(lines: Array) -> Rect2:
 	var height := 14.0
 	for line: Array in lines:
@@ -734,14 +735,16 @@ func _note_rect(lines: Array) -> Rect2:
 	elif _hover == "salt":
 		at = Vector2(_salt_zone().position.x - NOTE_GAP - NOTE_W, _salt_zone().position.y)
 	else:
-		var zone := ArenaLayout.instruments(size)
-		var top := zone.position.y
+		var readout := ArenaLayout.readout(size)
 		if _hover.begins_with("inst") and _part_exists(_hover):
-			top = _place_of(int(_hover.substr(4))).position.y
-		# No higher than the readout, so that it lies beside the ribbon's end and not over it.
-		top = maxf(top, ArenaLayout.readout(size).position.y)
-		top = minf(top, ArenaLayout.stage(size).end.y - height)
-		at = Vector2(zone.position.x - NOTE_GAP - NOTE_W, top)
+			var place := _place_of(int(_hover.substr(4)))
+			at = Vector2(place.position.x - NOTE_GAP - NOTE_W, place.position.y)
+			if Rect2(at, Vector2(NOTE_W, height)).intersects(readout):
+				at.y = readout.end.y
+		else:
+			var zone := ArenaLayout.instruments(size)
+			at = Vector2(zone.position.x - NOTE_GAP - NOTE_W, maxf(zone.position.y, readout.position.y))
+		at.y = minf(at.y, ArenaLayout.stage(size).end.y - height)
 	at = at.clamp(Vector2.ZERO, (size - Vector2(NOTE_W, height)).max(Vector2.ZERO))
 	return Rect2(at, Vector2(NOTE_W, height))
 

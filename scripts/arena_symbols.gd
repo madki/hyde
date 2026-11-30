@@ -279,9 +279,9 @@ func hover_part(sym: String, part: String = "craving") -> void:
 	_sync_note()
 
 
-## Fills the open note again if what it shows has changed, and puts it in its place: right of
-## the column, its top at the readout's, so that it lies under the line's banner and above the
-## hand, whichever gauge it is.
+## Fills the open note again if what it shows has changed, and puts it in its place: just right
+## of the hovered gauge, its top level with the gauge's, the same for each of its parts. Moved
+## down only if it would lie over the readout, to just under it.
 func _sync_note() -> void:
 	if _hover == "" or _numbers:
 		_note_box.visible = false
@@ -294,7 +294,11 @@ func _sync_note() -> void:
 	if now != _note_for:
 		_note_for = now
 		_note_box.show_part(sym, part, s, _dials)
-	var at := Vector2(_beside_x(), ArenaLayout.readout(size).position.y)
+	var gauge := _gauge_rect(sym)
+	var at := Vector2(gauge.end.x + BESIDE_GAP, gauge.position.y)
+	var readout := ArenaLayout.readout(size)
+	if Rect2(at, _note_box.size).intersects(readout):
+		at.y = readout.end.y
 	_note_box.position = at.clamp(Vector2.ZERO, (size - _note_box.size).max(Vector2.ZERO))
 	_note_box.visible = true
 
