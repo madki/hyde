@@ -95,7 +95,7 @@ func test_laboratory() -> void:
 	eq(p.cards.map(func(o: Dictionary) -> Array: return [o.index, o.key, o.price, o.sold]),
 			run.shop.cards.map(func(o: Dictionary) -> Array: return [run.shop.cards.find(o), o.key, o.price, false]), "the shelf's cards, in order")
 	var pen: Dictionary = p.cards[2]
-	eq([pen.key, pen.t, pen.name, pen.text, pen.ok], ["pen", "factor", "Balance", "Adds 2 mult for each different Paper Root in the play.", true], "Balance, and what it does")
+	eq([pen.key, pen.t, pen.name, pen.text, pen.ok], ["pen", "factor", "Balance", "Adds 2 mult for each different Virtue in the play.", true], "Balance, and what it does")
 	var root: Dictionary = p.cards[0]
 	eq([root.t, root.name, root.text], ["root", RulesConfig.root_paper(root.key), ""], "a Paper Root has a name and no text")
 	eq(p.instruments.map(func(o: Dictionary) -> Array: return [o.index, o.key, o.name, o.price, o.sold, o.ok]),
