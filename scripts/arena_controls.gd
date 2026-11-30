@@ -5,9 +5,7 @@ extends Control
 ## left and its tally at the right. The tallies are ArenaNumbers's, drawn on a layer of their
 ## own that the controls lay over their buttons (`hold_tallies`); the controls tell it how
 ## each tally is drawn. PASS takes PLAY's place when the play can be passed. Each is on when
-## the rules allow it. DISCARD says why not when the pointer rests on it; PLAY says why not,
-## left of it, when it is clicked while off (for REFUSAL_HOLD seconds, or until the table
-## changes). They work out no rule:
+## the rules allow it, and says why not when the pointer rests on it. They work out no rule:
 ## `show_table` takes RulesView.table() with the chosen cards.
 ##
 ## The one control to press first is filled with the light of whoever has the table (Jekyll's
@@ -43,17 +41,10 @@ const GLOW_LOW := 0.45
 const GLOW_HIGH := 0.7
 const PULSE := 1.6
 const STEADY := 0.6
-## How long the words of a refused PLAY stay, in seconds, and how wide their room is.
-const REFUSAL_HOLD := 2.5
-const REFUSAL_WIDTH := 240.0
 
 var _play := Button.new()
 var _discard := Button.new()
 var _warning := Label.new()
-## Why PLAY was refused, left of it, where the warning would be.
-var _refusal := Label.new()
-## Counts the refusals, so an older one's timer does not take a newer one's words off.
-var _refusals := 0
 var _numbers: ArenaNumbers
 ## What the rules say: Pass is offered; why PLAY and DISCARD cannot be pressed ("" if they can).
 var _passing := false
@@ -99,16 +90,6 @@ func _init() -> void:
 	_warning.add_theme_color_override("font_outline_color", Palette.OUTLINE)
 	_warning.add_theme_constant_override("outline_size", 5)
 	add_child(_warning)
-	_refusal.visible = false
-	_refusal.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_refusal.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_refusal.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_refusal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_refusal.add_theme_font_size_override("font_size", 13)
-	_refusal.add_theme_color_override("font_color", Palette.CHALK)
-	_refusal.add_theme_color_override("font_outline_color", Palette.OUTLINE)
-	_refusal.add_theme_constant_override("outline_size", 5)
-	add_child(_refusal)
 	_play.pressed.connect(func() -> void:
 		if _passing:
 			pass_pressed.emit()
@@ -149,6 +130,7 @@ func show_table(table: Dictionary, chosen: int) -> void:
 			_play_why = Text.say("notices.controls.choose_hand")
 		elif not play.ok:
 			_play_why = play.reason
+	_play.tooltip_text = _play_why
 	_discard_why = ""
 	if not playing:
 		_discard_why = Text.say("notices.not_now")
@@ -157,7 +139,6 @@ func show_table(table: Dictionary, chosen: int) -> void:
 	elif chosen < 1:
 		_discard_why = Text.say("notices.controls.choose_discard")
 	_discard.tooltip_text = _discard_why
-	_refusal.visible = false
 	_apply()
 
 
@@ -193,7 +174,6 @@ func rise(_animate: bool = true) -> void:
 ## A move is played back: both buttons are off in place and take no clicks.
 func lower(_animate: bool = true) -> void:
 	_up = false
-	_refusal.visible = false
 	_apply()
 
 
@@ -281,25 +261,12 @@ func _draw() -> void:
 		draw_rect(rect.grow(i), Color(box.bg_color, glow * 0.35 * fade * fade), false, 1.0)
 
 
-## A click on a button that is off, while input is open, is refused; on PLAY, why is written
-## left of it. (While a move is played back the buttons take no clicks.)
+## A click on a button that is off, while input is open, is refused. (While a move is played
+## back the buttons take no clicks.)
 func _refuse_if_off(event: InputEvent, button: Button) -> void:
 	var click := event as InputEventMouseButton
 	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and button.disabled and _up:
 		Sfx.play("refuse")
-		if button == _play and _play_why != "":
-			_say_refusal(_play_why)
-
-
-## Writes why PLAY was refused left of it, for REFUSAL_HOLD seconds.
-func _say_refusal(why: String) -> void:
-	_refusals += 1
-	var mine := _refusals
-	_refusal.text = why
-	_refusal.visible = true
-	get_tree().create_timer(REFUSAL_HOLD).timeout.connect(func() -> void:
-		if mine == _refusals:
-			_refusal.visible = false)
 
 
 ## Draws an off button's dashed edge over its box.
@@ -342,5 +309,3 @@ func _lay_out() -> void:
 	var warning := ArenaLayout.warning(size)
 	_warning.position = warning.position
 	_warning.size = warning.size
-	_refusal.position = Vector2(warning.end.x - REFUSAL_WIDTH, warning.position.y)
-	_refusal.size = Vector2(REFUSAL_WIDTH, warning.size.y)

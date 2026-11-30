@@ -7,12 +7,14 @@ extends Control
 ##   (on the heading, the road under it too); on the restraint track, its limit and why; on
 ##   the line's bar, the Roots on each side and what Ink ahead costs; on the score and target,
 ##   what is left to reach and, on the last play, the rescue; on DISCARD's tally, the
-##   discards left; on the sovereigns, how they are won and spent; on a pile, its count.
-##   None opens over a notice or the piles' view.
+##   discards left; on the sovereigns, how they are won and spent. A pile has no note: it
+##   is lit as one to click instead (below). None opens over a notice or the piles' view.
 ##   `--hover=<name>` (a name of `_THINGS`, or "night", "twist", "restraint") holds one open
 ##   as though the pointer rested on it, for a still, while a note may open.
 ## - Click the draw pile or the discards: one view of both piles (ArenaPileView), the
-##   clicked one lit. Esc, a click, or any key that does not scroll it closes it.
+##   clicked one lit. While one can be clicked, the pile under the pointer is lit
+##   (ArenaPile.lit) and the pointer is a hand. Esc, a click, or any key that does not
+##   scroll it closes it.
 ## - With the Notebook held, the next three cards of the draw pile lie face up over it.
 ## - F1, or a click on the "?" at the right edge: the help book (HelpBook), at the
 ##   page that fits the moment. Only while the player may act and nothing else lies over the table.
@@ -33,7 +35,7 @@ const REST := 0.25
 const NOTE_SIZE := 14
 ## The things a note is about besides the night and the restraint, in the order the pointer
 ## finds them.
-const _THINGS: Array[String] = ["line", "goal", "purse", "discards", "draw_pile", "discard_pile"]
+const _THINGS: Array[String] = ["line", "goal", "purse", "discards"]
 ## The Notebook's first card, from the middle of the draw pile's zone.
 const NOTEBOOK_FROM_PILE := Vector2(-20.0, -104.0)
 ## How long after the pointer has left a gauge the help book still opens at the gauges' page,
@@ -66,6 +68,11 @@ var _last_point := Vector2.INF
 var _forced := ""
 ## False while the pointer is outside the window, and from a loss of focus until it moves again.
 var _pointer_here := true
+## The pile lit under the pointer ("draw", "discards"), or "".
+var _lit_pile := ""
+## The pile the pointer was on last frame, clickable or not: a pile sounds only when the
+## pointer moves onto it.
+var _pile_under := ""
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -173,18 +180,21 @@ func _process(delta: float) -> void:
 		return
 	# Under a notice, the help book or the piles' view no card of the hand answers the pointer.
 	_cover(_covering())
+	var point := get_global_mouse_position()
+	var under := _pile_at(point) if _pointer_here and not _table.is_empty() else ""
+	_light_pile(under if _pile_clickable() else "", under != _pile_under)
+	_pile_under = under
 	# Nothing here follows the pointer while the book is open.
 	if _table.is_empty() or _book.is_open():
 		return
-	var point := get_global_mouse_position()
 	# Under a notice nothing answers the pointer.
 	var covered := _notice_up()
 	var tab := "" if _deck.visible or covered or not _pointer_here else _tabs.tab_at(_tabs.get_global_transform().affine_inverse() * point)
 	_tabs.lit = tab
-	var under := {}
+	var thing := {}
 	if _quiet_ok() and _pointer_here:
-		under = _thing_at(point)
-	var name: String = under.get("name", "")
+		thing = _thing_at(point)
+	var name: String = thing.get("name", "")
 	var hover := ""
 	if _forced != "" and _quiet_ok():
 		hover = _forced
@@ -208,6 +218,44 @@ func _process(delta: float) -> void:
 		Sfx.play("hover_j", Sfx.vary(), 0.35)
 	_hover = hover
 	_show_note()
+
+
+# The pointer is not left a hand when the table goes.
+func _exit_tree() -> void:
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+
+
+# True while a click on a pile opens the piles' view: the player may act, no move plays, and
+# no notice, piles' view, help book or settings sheet is up. The one test for lighting a pile,
+# for the click and for `_open_pile`, so a lit pile is always one that a click opens.
+func _pile_clickable() -> bool:
+	if not _open or _table.is_empty() or _book.is_open() or SettingsSheet.is_open():
+		return false
+	return _quiet_ok() and not t.beats.is_running()
+
+
+# The pile ("draw", "discards") whose lit edge (ArenaPile.lit_rect) holds `point`, or "".
+func _pile_at(point: Vector2) -> String:
+	for which: String in ["draw", "discards"]:
+		if t.piles.pile(which).lit_rect().has_point(point):
+			return which
+	return ""
+
+
+# Lights the pile `which` as one to click, and the pointer turns a hand; "" for none. It
+# sounds only if `moved_on`, the pointer having just moved onto it: a pile that lights again
+# under a resting pointer (a view closed, a move over) lights silently.
+func _light_pile(which: String, moved_on: bool = false) -> void:
+	if which == _lit_pile:
+		return
+	if _lit_pile != "":
+		t.piles.pile(_lit_pile).lit = false
+	_lit_pile = which
+	if which != "":
+		t.piles.pile(which).lit = true
+		if moved_on:
+			Sfx.play("hover_j", Sfx.vary(), 0.35)
+	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if which != "" else Input.CURSOR_ARROW)
 
 
 # Shows the note `_hover` names, or nothing.
@@ -280,10 +328,6 @@ func _rect_of(name: String) -> Rect2:
 			return t.symbols.line_rect()
 		"goal", "purse", "discards":
 			return t.numbers.note_rect(name)
-		"draw_pile":
-			return t.piles.pile("draw").get_global_rect()
-		"discard_pile":
-			return t.piles.pile("discards").get_global_rect()
 	return Rect2()
 
 
@@ -301,8 +345,6 @@ func _words_of(name: String) -> String:
 			return _purse_words()
 		"discards":
 			return _discards_words()
-		"draw_pile", "discard_pile":
-			return _pile_words(name)
 	return ""
 
 
@@ -325,12 +367,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_open_help()
 		return
-	if _open and button and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
-		for which: String in ["draw", "discards"]:
-			if t.piles.pile(which).get_global_rect().has_point(get_global_mouse_position()):
-				get_viewport().set_input_as_handled()
-				_open_pile(which)
-				return
+	if _pile_clickable() and button and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
+		var which := _pile_at(get_global_mouse_position())
+		if which != "":
+			get_viewport().set_input_as_handled()
+			_light_pile("")
+			_open_pile(which)
+			return
 
 
 func _input(event: InputEvent) -> void:
@@ -474,15 +517,6 @@ func _discards_words() -> String:
 	return Text.say("hover.discards.left.one" if n == 1 else "hover.discards.left.many", {"n": n})
 
 
-func _pile_words(which: String) -> String:
-	var n := int(_table.draw_count if which == "draw_pile" else _table.discard_count)
-	var words := Text.say("hover.pile.note." + ("draw" if which == "draw_pile" else "discards") + (".one" if n == 1 else ".many"),
-			{"n": n})
-	if _open:
-		words += "\n" + Text.say("hover.pile.click")
-	return words
-
-
 func _restraint_words() -> String:
 	var r: Dictionary = _table.restraint
 	var words := Text.say("hover.restraint.holds_balance" if _table.instruments.has("balance") else "hover.restraint.holds",
@@ -499,7 +533,7 @@ func _restraint_words() -> String:
 ## Opens the view of both piles, the section of `which` ("draw" or "discards") lit. Only
 ## while the player may act.
 func _open_pile(which: String) -> void:
-	if not _open:
+	if not _pile_clickable():
 		return
 	_deck.open(which)
 	_deck_up = true

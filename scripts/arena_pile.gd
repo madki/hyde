@@ -3,7 +3,8 @@ extends Control
 ## One pile of cards on the table, the draw pile or the discards: a small stack, as high as
 ## the pile is big, with its name and its count written on a dark label on the pile itself,
 ## so that they read on a card's back, on a face and on an empty place alike. An empty pile
-## is a dashed outline.
+## is a dashed outline. While `lit` (the pointer is on it and it can be clicked) a chalk
+## edge runs round the whole stack and the label's edge turns chalk.
 ##
 ## The draw pile lies square and face down. The discards lie a little askew, and keep the last
 ## few cards that landed on them face up on top. The pile shows `count`; it works out nothing.
@@ -22,6 +23,10 @@ const TOPS := 3
 const LABEL_SIZE := Vector2(56.0, 38.0)
 ## The label's border width.
 const TAG_EDGE := 1.5
+## The lit edge: its width, and how far out from the stack it runs.
+const LIT_EDGE := 2.0
+## The reach clears the corners of the discards' askew cards, which lie over the edge.
+const LIT_REACH := 8.0
 
 ## Written on the label over the count (ArenaPiles names each pile).
 @export var title := ""
@@ -34,6 +39,15 @@ var count := 0:
 	set(value):
 		count = maxi(0, value)
 		_lay_out()
+
+## The pointer is on the pile and it can be clicked.
+var lit := false:
+	set(value):
+		if value == lit:
+			return
+		lit = value
+		queue_redraw()
+		_tag.queue_redraw()
 
 var _layers: Array[ArenaCard] = []
 var _tops: Array[ArenaCard] = []
@@ -80,6 +94,12 @@ func top_centre() -> Vector2:
 ## On the discards each card lands a little askew its own way.
 func top_turn() -> float:
 	return _turn_of(count + 1) if messy else 0.0
+
+
+## The lit edge's rect on the page: the whole stack, from the bottom layer to the top one,
+## grown by LIT_REACH. The pointer lights the pile, and clicks it, inside it.
+func lit_rect() -> Rect2:
+	return get_global_transform() * _lit_rect()
 
 
 ## The card size on the pile, for ArenaTravel.
@@ -208,6 +228,8 @@ func _turn_of(i: int) -> float:
 
 
 func _draw() -> void:
+	if lit:
+		draw_rect(_lit_rect(), Palette.CHALK, false, LIT_EDGE)
 	if count > 0:
 		return
 	# An empty pile: a dashed outline where it lies.
@@ -218,7 +240,14 @@ func _draw() -> void:
 		draw_dashed_line(corners[i], corners[(i + 1) % 4], Palette.CHALK_3, 1.5, 6.0)
 
 
+# The lit edge's rect in the pile's own coordinates: round the whole stack, from the top
+# layer, up and to the left, to the bottom one.
+func _lit_rect() -> Rect2:
+	var top := LAYER_STEP * maxi(0, _layers.size() - 1)
+	return Rect2(Vector2.ZERO, size).merge(Rect2(top, size)).grow(LIT_REACH)
+
+
 func _draw_tag() -> void:
 	var rect := Rect2(Vector2.ZERO, _tag.size)
 	_tag.draw_rect(rect, Palette.NIGHT_2)
-	_tag.draw_rect(rect.grow(-TAG_EDGE * 0.5), Palette.RULE, false, TAG_EDGE)
+	_tag.draw_rect(rect.grow(-TAG_EDGE * 0.5), Palette.CHALK if lit else Palette.RULE, false, TAG_EDGE)
