@@ -44,6 +44,8 @@ const PILE_STEP := Vector2(2.5, -1.5)
 const TICK_HEIGHT := 18.0
 const TICK_PITCH := 11.0
 const TICK_LEAST_PITCH := 3.0
+## The least room a tick takes when the strip is short of room (a large deck, a narrow strip).
+const TICK_TIGHT_PITCH := 2.0
 const TICK_PART := 0.4
 ## How far an Ink Root's tick leans, as a part of its height.
 const TICK_LEAN := 0.3
@@ -260,20 +262,33 @@ func _draw() -> void:
 			draw_dashed_line(corners[i], corners[(i + 1) % 4], Palette.CHALK_3, 1.0, 3.0)
 	var base := rise.y + HEIGHT * 0.5 + TEXT_SIZE * 0.36
 	var x := PAD + pile_width + 9.0
-	x = _write(x, base, Text.say("screens.deck.strip"), _heavy, Palette.CHALK)
-	x = _write(x, base, " " + Text.say("screens.deck.strip.one" if n == 1 else "screens.deck.strip.many", {n = n}), _light,
-			Palette.CHALK if lit else Palette.CHALK_2)
-	# The gauge, at the strip's right end: "Paper n", the ticks, "n Ink".
+	var heading := Text.say("screens.deck.strip")
+	var count := " " + Text.say("screens.deck.strip.one" if n == 1 else "screens.deck.strip.many", {n = n})
+	# The gauge, at the strip's right end: "Virtues n", the ticks, "Vices n".
 	var paper_words := Text.say("screens.deck.paper", {n = _paper})
 	var ink_words := Text.say("screens.deck.ink", {n = _ink})
 	var paper_width := _width(paper_words, _heavy)
 	var ink_width := _width(ink_words, _heavy)
 	var between := 8.0
-	var room := size.x - PAD - ink_width - between * 2.0 - paper_width - (x + 14.0)
 	var gaps := (1 if _paper > 0 and _others > 0 else 0) + (1 if _ink > 0 and _paper + _others > 0 else 0)
+	var slots := n + gaps * 0.5
+	# The ticks' room, after the heading and with the count of cards written or left out.
+	var fixed := size.x - PAD - ink_width - between * 2.0 - paper_width - 14.0
+	var room := fixed - (x + _width(heading, _heavy) + _width(count, _light))
+	# When the room is short, the ticks close up to TICK_TIGHT_PITCH first, and then the
+	# count of cards is left out, as the deck opened says it.
+	var least := TICK_LEAST_PITCH
+	if n > 0 and room < slots * least:
+		least = TICK_TIGHT_PITCH
+		if room < slots * least:
+			count = ""
+			room = fixed - (x + _width(heading, _heavy))
+	x = _write(x, base, heading, _heavy, Palette.CHALK)
+	if count != "":
+		x = _write(x, base, count, _light, Palette.CHALK if lit else Palette.CHALK_2)
 	var pitch := TICK_PITCH
 	if n > 0:
-		pitch = clampf(room / (n + gaps * 0.5), TICK_LEAST_PITCH, TICK_PITCH)
+		pitch = clampf(room / slots, least, TICK_PITCH)
 	var ticks_width := maxf(0.0, (n + gaps * 0.5) * pitch)
 	var left := size.x - PAD - ink_width - between - ticks_width - between - paper_width
 	# A rule between the count and the gauge.
