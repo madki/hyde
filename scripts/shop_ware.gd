@@ -66,6 +66,9 @@ const TAG_GAP := 8.0 # from the ware's foot to the price's top
 const LIFT := 5.0 # how far a lit ware rises
 const LIFT_TIME := 0.1
 const RING_GROW := 4.0
+## A lit card is ringed by its own rim light, made finer and fainter here than on the table.
+const CARD_RIM_WIDTH := 1.0
+const CARD_RIM_GLOW := 0.25
 const EMBLEM_SCALE := 1.5 # an emblem here, by its size on the table
 const NAME_SIZE := 11
 const PRICE_SIZE := 18
@@ -154,6 +157,8 @@ func show_card(data: Dictionary, card_seed: int = 1) -> void:
 	_detail = ""
 	if _card == null:
 		_card = ArenaCard.new()
+		_card.rim_width = CARD_RIM_WIDTH
+		_card.rim_glow = CARD_RIM_GLOW
 		add_child(_card)
 		move_child(_card, 0)
 	_card.show_data(data, card_seed)
@@ -487,19 +492,21 @@ func _draw_over() -> void:
 			var colour := Palette.CHALK_3 if not _takeable() else (Palette.CHALK if _lit else Palette.CHALK_2)
 			_over.draw_string(_plain, Vector2(0.0, NAME_BASE), _name, HORIZONTAL_ALIGNMENT_CENTER,
 					size.x, NAME_SIZE, colour)
-		if _lit:
+		# A card that can be taken is ringed by its own rim light; anything else by a fine line
+		# here, with a faint second line outside it for the light of one that can be taken.
+		if _lit and not (_kind == "card" and _card != null and _card.chosen):
 			var ring := StyleBoxFlat.new()
-			ring.bg_color = Color(accent, 0.0)
-			ring.set_border_width_all(2)
+			ring.draw_center = false
+			ring.set_border_width_all(1)
 			ring.set_corner_radius_all(7)
 			ring.anti_aliasing = true
-			if _takeable():
-				ring.border_color = accent
-				ring.shadow_color = Color(accent, 0.3)
-				ring.shadow_size = 8
-			else:
-				ring.border_color = Palette.CHALK_2
+			ring.border_color = accent if _takeable() else Palette.CHALK_2
 			_over.draw_style_box(ring, rect.grow(RING_GROW))
+			if _takeable():
+				var halo := ring.duplicate() as StyleBoxFlat
+				halo.border_color = Color(accent, 0.2)
+				halo.set_corner_radius_all(9)
+				_over.draw_style_box(halo, rect.grow(RING_GROW + 2.0))
 		if _state == State.NOT_ALLOWED:
 			_draw_bar(Vector2(rect.end.x - 5.0, rect.position.y + 5.0))
 	_draw_tag(rest.end.y + TAG_GAP)
@@ -514,7 +521,7 @@ func _draw_racked(c: Vector2) -> void:
 					Color(Palette.CHALK_3, 0.6), 1.5, true)
 	elif _lit:
 		_over.draw_arc(c, ArenaMeans.ROUND_R + 3.0, 0.0, TAU, 40, accent if _takeable() else Palette.CHALK_2,
-				2.0, true)
+				1.0, true)
 
 
 ## The price, its top at `top`, in the middle of the slot's width.

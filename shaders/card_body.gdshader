@@ -96,6 +96,9 @@ group_uniforms rim;
 uniform vec3 rim_colour : source_color = vec3(1.0);
 uniform float rim_strength : hint_range(0.0, 1.0) = 0.0;
 uniform float rim_reach : hint_range(1.0, 20.0) = 14.0;
+/** The solid line's width in pixels, and how bright the glow beyond it is (1 as on the table). */
+uniform float rim_width : hint_range(0.5, 4.0) = 1.5;
+uniform float rim_glow : hint_range(0.0, 1.0) = 1.0;
 
 varying vec2 at;
 
@@ -197,12 +200,12 @@ void fragment() {
 	float alpha = inside + shade;
 	vec3 lit = mix(shadow_colour, col, inside / max(alpha, 0.0001));
 
-	// The rim light, added on top: a 1.5 pixel line just outside the outline and a glow
-	// beyond it.
+	// The rim light, added on top: a `rim_width` pixel line just outside the outline and a
+	// glow beyond it.
 	float outside = max(edge, 0.0);
-	float rim_line = 1.0 - smoothstep(1.5 - pixel, 1.5 + pixel, outside);
+	float rim_line = 1.0 - smoothstep(rim_width - pixel, rim_width + pixel, outside);
 	float out_from = outside / rim_reach;
-	float rim_fall = 0.55 * (1.0 - smoothstep(0.0, 1.0, out_from)) * (1.0 - smoothstep(0.0, 1.0, out_from));
+	float rim_fall = 0.55 * rim_glow * (1.0 - smoothstep(0.0, 1.0, out_from)) * (1.0 - smoothstep(0.0, 1.0, out_from));
 	float rim = rim_strength * max(rim_line, rim_fall) * (1.0 - inside);
 	float total = clamp(alpha + rim, 0.0, 1.0);
 	COLOR = vec4((lit * alpha + rim_colour * rim) / max(total, 0.0001), total);
