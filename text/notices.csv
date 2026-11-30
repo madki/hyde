@@ -15,66 +15,66 @@ notices.controls.no_discards,No discards left.,The pointer rests on DISCARD when
 notices.controls.choose_discard,Choose cards to discard.,The pointer rests on DISCARD with no cards chosen,60 chars
 notices.pop.mult,+{mult} mult,A play is scored: the mult a step adds rises over the card,24 chars
 notices.pop.hunted,(hunted),A play is scored: beside the hand's name when it is a hunted hand,24 chars
-notices.pop.temper,+{chips} Temper,A play is scored: the chips a Root's Temper adds rise over the card,24 chars
-notices.pop.habit,+{chips} Habit,A play is scored: the chips a Root's Habit adds rise over the card,24 chars
+notices.pop.temper,+{chips} Temper,A play is scored: the chips a Virtue's Temper adds rise over the card,24 chars
+notices.pop.habit,+{chips} Habit,A play is scored: the chips a Vice's Habit adds rise over the card,24 chars
 notices.pass,Nothing to play.,Nothing in the hand can be played and no discard is left: the play is passed,90 chars
-notices.line.over,His Roots outnumber yours.,A round ends and Ink Roots outnumber Paper Roots: the run is lost,90 chars
-notices.line.holds,The line holds: {paper} against {ink}.,A round ends and Paper Roots outnumber Ink Roots,90 chars
-notices.line.holds_even,"The line holds, even: {paper} against {ink}.",A round ends with as many Paper Roots as Ink Roots,90 chars
+notices.line.over,His Vices outnumber your Virtues.,A round ends and Vices outnumber Virtues: the run is lost,90 chars
+notices.line.holds,The line holds: {paper} against {ink}.,A round ends and Virtues outnumber Vices,90 chars
+notices.line.holds_even,"The line holds, even: {paper} against {ink}.",A round ends with as many Virtues as Vices,90 chars
 notices.won,Round won.,"A round is won, before the pay; written larger than other captions",90 chars
 notices.reward,"Take a card for the deck, or none.","After a round won as Jekyll, three cards are offered",90 chars
 notices.reward.none,Take none,The button under the three cards offered after a round won,14 chars
 notices.no_card,He takes no card.,"A round won as Hyde, or after a breakout, offers no card",90 chars
 notices.notice.hint,click or press Space,Under every notice's title: how to put it away,24 chars
 notices.notice.continue,Continue,The button at the foot of every notice,14 chars
-notices.name.hyde,Hyde,Written large across the page as the table shifts to Hyde; and who brings Roots,24 chars
-notices.name.jekyll,Jekyll,Written large across the page as the table shifts back to Jekyll; and who brings Roots,24 chars
-notices.joins.arrival,He arrives. Four of his Roots join the deck.,"Hyde's first arrival, by the draught, a breakout or the window",90 chars
+notices.name.hyde,Hyde,Written large across the page as the table shifts to Hyde; and who brings his Vices,24 chars
+notices.name.jekyll,Jekyll,Written large across the page as the table shifts back to Jekyll; and who brings his cards,24 chars
+notices.joins.arrival,He arrives. Four of his Vices join the deck.,"Hyde's first arrival, by the draught, a breakout or the window",90 chars
 notices.arrival.arrival.title,Hyde arrives,"The notice of Hyde's first arrival, by the first draught",24 chars
-notices.arrival.arrival.1,"The first draught brings him, and four of his Roots come with him.","The notice of Hyde's first arrival, by the first draught",90 chars
+notices.arrival.arrival.1,"The first draught brings him, and four of his Vices come with him.","The notice of Hyde's first arrival, by the first draught",90 chars
 notices.arrival.first_breakout.title,Hyde arrives,"The notice of Hyde's first arrival, by a breakout before any draught",24 chars
-notices.arrival.first_breakout.1,"He breaks out without the draught, and four of his Roots come with him.","The notice of Hyde's first arrival, by a breakout before any draught",90 chars
+notices.arrival.first_breakout.1,"He breaks out without the draught, and four of his Vices come with him.","The notice of Hyde's first arrival, by a breakout before any draught",90 chars
 notices.arrival.first_window.title,Hyde arrives,"The notice of Hyde's first arrival, by night 4's window before any draught",24 chars
-notices.arrival.first_window.1,"The window lets him in unasked, and four of his Roots come with him.","The notice of Hyde's first arrival, by night 4's window before any draught",90 chars
+notices.arrival.first_window.1,"The window lets him in unasked, and four of his Vices come with him.","The notice of Hyde's first arrival, by night 4's window before any draught",90 chars
 notices.arrival.first_other.title,Hyde arrives,The notice of Hyde's first arrival by any other road,24 chars
-notices.arrival.first_other.1,"He is here at last, and four of his Roots come with him.",The notice of Hyde's first arrival by any other road,90 chars
-notices.ink_means,"Only Hyde plays Ink Roots; Jekyll only when he tames the Other. If Ink Roots outnumber Paper Roots when a round ends, the run is lost.",The second line of every notice of his Roots joining the deck,90 chars
-notices.line.stands,"The line: Paper {paper}, Ink {ink}.",The last line of a notice of his Roots joining the deck: the line as it will stand,90 chars
-notices.brings,{man} brings {names}.,Whoever arrived brings his Roots to the hand,90 chars
-notices.brings.none,He finds none of his Roots to bring.,Whoever arrived finds none of his Roots to bring to the hand,90 chars
-notices.changes.stain,The draught stains {from}. It is {to} now.,A drink stains a Paper Root in the hand or the piles,90 chars
-notices.changes.stain.title,The draught stains a Root,The notice of the first Root a drink stains,24 chars
-notices.changes.stain.1,"He drank, so {from} is {to} now.",The notice of the first Root a drink stains,90 chars
-notices.changes.stain.2,"He stains a Paper Root where it lies, and it becomes his.",The notice of the first Root a drink stains,90 chars
-notices.line.moves,"The line: Paper {paper}, Ink {ink} to Paper {to_paper}, Ink {to_ink}.",The last line of a notice of a Root changing side: the line moving,90 chars
-notices.joins.no_paper,Nothing is left to stain. {name} joins the deck.,A drink finds no Paper Root left to stain,90 chars
-notices.arrival.no_paper.title,Nothing left to stain,The notice of the first drink that finds no Paper Root to stain,24 chars
-notices.arrival.no_paper.1,"The draught found no Paper Root to stain, so an Ink Root joins.",The notice of the first drink that finds no Paper Root to stain,90 chars
+notices.arrival.first_other.1,"He is here at last, and four of his Vices come with him.",The notice of Hyde's first arrival by any other road,90 chars
+notices.ink_means,"Hyde plays Vices; Jekyll only to tame the Other. Vices ahead as a round ends lose the run.",The second line of every notice of his Vices joining the deck,90 chars
+notices.line.stands,"The line: Virtues {paper}, Vices {ink}.",The last line of a notice of his Vices joining the deck: the line as it will stand,90 chars
+notices.brings,{man} brings {names}.,"Whoever arrived brings his own cards to the hand: Jekyll his Virtues, Hyde his Vices",90 chars
+notices.brings.none,He finds none of his own to bring.,"Whoever arrived finds none of his own (Jekyll's Virtues, Hyde's Vices) to bring to the hand",90 chars
+notices.changes.stain,The draught stains {from}. It is {to} now.,A drink stains a Virtue in the hand or the piles,90 chars
+notices.changes.stain.title,A Virtue is stained,The notice of the first Virtue a drink stains,24 chars
+notices.changes.stain.1,"He drank, so {from} is {to} now.",The notice of the first Virtue a drink stains,90 chars
+notices.changes.stain.2,"He stains a Virtue where it lies, and it becomes a Vice.",The notice of the first Virtue a drink stains,90 chars
+notices.line.moves,"The line: Virtues {paper}, Vices {ink}, to Virtues {to_paper}, Vices {to_ink}.",The last line of a notice of a card changing side: the line moving,90 chars
+notices.joins.no_paper,Nothing is left to stain. {name} joins the deck.,A drink finds no Virtue left to stain,90 chars
+notices.arrival.no_paper.title,Nothing left to stain,The notice of the first drink that finds no Virtue to stain,24 chars
+notices.arrival.no_paper.1,"The draught found no Virtue to stain, so a Vice joins.",The notice of the first drink that finds no Virtue to stain,90 chars
 notices.store,{n} restraint stored: +{mult} mult on his first hand.,The table shifts to Hyde with steps of restraint inked: they are stored,90 chars
 notices.breakout.name,He breaks out.,Written large across the page when restraint gives way,24 chars
-notices.joins.breakout,He breaks out. {names} join the deck.,A breakout brings two of his Roots into the deck,90 chars
+notices.joins.breakout,He breaks out. {names} join the deck.,A breakout brings two of his Vices into the deck,90 chars
 notices.arrival.breakout.title,He breaks out,The notice of the first breakout after Hyde has arrived,24 chars
-notices.arrival.breakout.1,"Restraint gave way, and two of his Roots come with him.",The notice of the first breakout after Hyde has arrived,90 chars
+notices.arrival.breakout.1,"Restraint gave way, and two of his Vices come with him.",The notice of the first breakout after Hyde has arrived,90 chars
 notices.grows.rollover,Craving reached 3: {symbol} is a Habit now.,A symbol's Craving reaches three and rolls over into a Habit,90 chars
-notices.joins.rollover,{name} joins the deck.,A Habit forms and breeds a copy of the Root into the deck,90 chars
+notices.joins.rollover,{name} joins the deck.,A Habit forms and breeds a copy of the Vice into the deck,90 chars
 notices.arrival.rollover.title,A Habit forms,The notice of the first Habit to form,24 chars
 notices.arrival.rollover.1,"Craving for the {symbol} reached 3, and the Habit breeds a copy.",The notice of the first Habit to form,90 chars
 notices.grows.turn,{name}: its Craving is turned to Temper.,Jekyll tames the Other: a symbol's Craving becomes Temper,90 chars
-notices.changes.turn,{from} is turned to {to}.,Jekyll tames the Other: an Ink Root is turned back to Paper,90 chars
+notices.changes.turn,{from} is turned to {to}.,Jekyll tames the Other: a Vice is turned back to its Virtue,90 chars
 notices.changes.turn.1,{from} is {to} again.,"The notice of the first time Jekyll tames the Other, under its name",90 chars
 notices.changes.turn.gain,"Its Craving is turned to Temper: the {symbol}'s Temper rises by {gain}, to {temper}.","The notice of the first taming, when the symbol had Craving",90 chars
 notices.changes.turn.none,The {symbol} had no Craving to turn to Temper.,"The notice of the first taming, when the symbol had no Craving",90 chars
 notices.salt,The stored restraint is lost.,A dose of salt brings Jekyll back while restraint is stored,90 chars
-notices.joins.dawn,Dawn. {names} join the deck.,Dawn after a night that ended with Hyde: two of his Roots join,90 chars
-notices.arrival.dawn.title,Dawn,The notice of the first dawn that leaves his Roots in the deck,24 chars
-notices.arrival.dawn.1,"The night is over, and it leaves two of his Roots in the deck.",The notice of the first dawn that leaves his Roots in the deck,90 chars
+notices.joins.dawn,Dawn. {names} join the deck.,Dawn after a night that ended with Hyde: two of his Vices join,90 chars
+notices.arrival.dawn.title,Dawn,The notice of the first dawn that leaves his Vices in the deck,24 chars
+notices.arrival.dawn.1,"The night is over, and it leaves two of his Vices in the deck.",The notice of the first dawn that leaves his Vices in the deck,90 chars
 notices.joins.card.one,{name} joins the deck.,"A card is taken after a round won, or bought",90 chars
 notices.joins.card.many,{names} join the deck.,Cards are bought and join the deck together,90 chars
 notices.window,The window. He comes unasked.,Night 4's scene: the window lets Hyde in without a drink,90 chars
 notices.rescue.short,{short} short.,The last play leaves the score short and Hyde will cover it,90 chars
 notices.rescue.covers,He covers the rest.,Hyde steps in to cover what the score lacks,90 chars
 notices.rescue.last_play,The last play,Hyde's rescue: the name over the score he adds,24 chars
-notices.changes.convert,He takes the {name}.,Hyde's rescue: each Paper Root he takes to cover the score,90 chars
+notices.changes.convert,He takes the {name}.,Hyde's rescue: each Virtue he takes to cover the score,90 chars
 notices.rescued.title,Rescued,The notice at the end of a round Hyde rescued,24 chars
 notices.rescued.1,"He took {names}, and covered the {short} the score was short.",The notice at the end of a round Hyde rescued,90 chars
 notices.rescued.2,"No pay, no card.",The notice at the end of a round Hyde rescued,90 chars

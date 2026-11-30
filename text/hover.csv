@@ -8,10 +8,10 @@ hover.road.end,The end,"The road's last mark, when this night ends the run",24 c
 hover.night.title,Night {night}: {title},The pointer rests on the heading or the twist: the note's first line,90 chars
 hover.night.twist,Its scene: {twist},The pointer rests on the heading or the twist: what the night's scene does,90 chars
 hover.night.ends,This night's scene ends the run.,"The heading's note, on the last night",90 chars
-hover.night.brings_none,Dawn brings no Roots of his.,"The heading's note, when the dawn brings none of his Roots",90 chars
-hover.night.brings,Dawn brings two {root}.,"The heading's note, when the dawn brings two of his Roots",90 chars
-hover.night.brings_habit,Dawn brings two {root} (his strongest Habit).,"The heading's note, when the dawn brings his strongest Habit's Roots",90 chars
-hover.night.unlocks,{instrument} can then be found.,"The heading's note, after the Roots, when the dawn makes an instrument found",90 chars
+hover.night.brings_none,Dawn brings none of his Vices.,"The heading's note, when the dawn brings none of his Vices",90 chars
+hover.night.brings,Dawn brings two {root}.,"The heading's note, when the dawn brings two of his Vices",90 chars
+hover.night.brings_habit,Dawn brings two {root} (his strongest Habit).,"The heading's note, when the dawn brings his strongest Habit's Vices",90 chars
+hover.night.unlocks,{instrument} can then be found.,"The heading's note, after the Vices, when the dawn makes an instrument found",90 chars
 hover.night.place.lab,The dawn is spent in the laboratory.,"The heading's note, when Jekyll's dawn comes next",90 chars
 hover.night.place.alley,The dawn is spent in the back alley.,"The heading's note, when Hyde's dawn comes next",90 chars
 hover.night.road.round_dawn,"The road: round {round} of 2, then the night's scene, then the dawn.","The pointer rests on the heading, in a round, a dawn to come",90 chars
@@ -26,13 +26,13 @@ hover.restraint.scene,In this night's scene it holds {limit}.,"The restraint's n
 hover.restraint.stored,{stored} stored: +{mult} mult on his first hand.,"The restraint's note, while restraint is stored",90 chars
 hover.draught.word,DRAUGHT,Written beside the flask,24 chars
 hover.draught.corked,corked,"Written after DRAUGHT, while it cannot be drunk",24 chars
-hover.draught.cost.first,He arrives: {n} Roots join,"Under DRAUGHT, before Hyde has first arrived",30 chars
-hover.draught.cost.stain,Stains a Paper Root,"Under DRAUGHT, once Hyde has arrived",30 chars
+hover.draught.cost.first,He arrives: {n} Vices join,"Under DRAUGHT, before Hyde has first arrived",30 chars
+hover.draught.cost.stain,Stains a Virtue,"Under DRAUGHT, once Hyde has arrived",30 chars
 hover.draught.last,Not in this scene,"Under DRAUGHT, while the last night's scene forbids it",30 chars
 hover.flask.corked,The draught: corked.,"The pointer rests on the flask, while it cannot be drunk; the reason follows",90 chars
 hover.flask.drink,Drink: the restraint is stored.,"The pointer rests on the flask, while it can be drunk",90 chars
-hover.flask.first,He arrives for the first time: {n} of his Roots join the deck.,"The flask's note, before Hyde has first arrived",90 chars
-hover.flask.stain,One of Jekyll's Paper Roots is stained.,"The flask's note, once Hyde has arrived",90 chars
+hover.flask.first,He arrives for the first time: {n} of his Vices join the deck.,"The flask's note, before Hyde has first arrived",90 chars
+hover.flask.stain,One of Jekyll's Virtues is stained.,"The flask's note, once Hyde has arrived",90 chars
 hover.instrument.his,One of his instruments.,The pointer rests on an instrument of Hyde's: its note's last line,90 chars
 hover.instrument.lab,One of the laboratory's instruments.,The pointer rests on an instrument of the laboratory's: its note's last line,90 chars
 hover.goal.score_word,SCORE,"Written over the score, top centre",24 chars
@@ -40,45 +40,47 @@ hover.goal.target_word,TARGET,"Written after the target, top centre",24 chars
 hover.goal.score,Score {score} of {target}.,The pointer rests on the score: the note's first line,90 chars
 hover.goal.reach.one,Reach {target} with the plays you have. {plays} play left.,"The score's note, with one play left",90 chars
 hover.goal.reach.many,Reach {target} with the plays you have. {plays} plays left.,"The score's note, with more plays left, or none",90 chars
-hover.goal.last.1,"This is the last play. If it falls short, the Paper Roots still in your hand","The score's note at the last play, its first line",90 chars
-hover.goal.last.2,"turn to Ink one by one, each doubling what the play scored, until the target","The score's note at the last play, its second line",90 chars
+hover.goal.last.1,"This is the last play. If it falls short, the Virtues still in your hand","The score's note at the last play, its first line",90 chars
+hover.goal.last.2,"turn to Vices one by one, each doubling what the play scored, until the target","The score's note at the last play, its second line",90 chars
 hover.goal.last.3,"is reached; the round then pays nothing. If even all of them fall short, the run is lost.","The score's note at the last play, its third line",90 chars
 hover.twist.coming,IN THE SCENE · {twist},"Top band, in a night's rounds: the twist its scene will have",30 chars
 hover.twist.now,TWIST · {twist},"Top band, in the night's scene: over the twist's wording",30 chars
-hover.line.paper_count,PAPER {n},"The line's banner, at its left end",24 chars
-hover.line.ink_count,{n} INK,"The line's banner, at its right end",24 chars
-hover.line.roots.one_one,"{paper} Paper Root against {ink} Ink Root, in the whole deck.",The pointer rests on the line: one Paper Root and one Ink Root,90 chars
-hover.line.roots.one_many,"{paper} Paper Root against {ink} Ink Roots, in the whole deck.","The line's note: one Paper Root, Ink Roots not one",90 chars
-hover.line.roots.many_one,"{paper} Paper Roots against {ink} Ink Root, in the whole deck.","The line's note: Paper Roots not one, one Ink Root",90 chars
-hover.line.roots.many_many,"{paper} Paper Roots against {ink} Ink Roots, in the whole deck.",The line's note: neither count is one,90 chars
-hover.line.shared,"The bar is shared between them, Paper from the left, Ink from the right.","The line's note, always",90 chars
-hover.line.middle,"Past the mark at its middle, Ink is ahead.","The line's note, always",90 chars
-hover.line.ink_ahead,"Ink is ahead now. If it still is when this round ends, the run is lost.","The line's note, while Ink is ahead",90 chars
-hover.line.if_ahead,"If Ink is ahead when a round ends, the run is lost.","The line's note, while Ink is not ahead",90 chars
-hover.line.level,They are level: one more Ink Root puts it ahead.,"The line's note, while the counts are level",90 chars
+hover.line.paper_count,{n} VIRTUES,"The line's banner, at its left end, when the count is not one",24 chars
+hover.line.paper_count.one,{n} VIRTUE,"The line's banner, at its left end, when the count is one",24 chars
+hover.line.ink_count,{n} VICES,"The line's banner, at its right end, when the count is not one",24 chars
+hover.line.ink_count.one,{n} VICE,"The line's banner, at its right end, when the count is one",24 chars
+hover.line.roots.one_one,"{paper} Virtue against {ink} Vice, in the whole deck.",The pointer rests on the line: one Virtue and one Vice,90 chars
+hover.line.roots.one_many,"{paper} Virtue against {ink} Vices, in the whole deck.","The line's note: one Virtue, Vices not one",90 chars
+hover.line.roots.many_one,"{paper} Virtues against {ink} Vice, in the whole deck.","The line's note: Virtues not one, one Vice",90 chars
+hover.line.roots.many_many,"{paper} Virtues against {ink} Vices, in the whole deck.",The line's note: neither count is one,90 chars
+hover.line.shared,"The bar is shared between them, Virtues from the left, Vices from the right.","The line's note, always",90 chars
+hover.line.middle,"Past the mark at its middle, Vices are ahead.","The line's note, always",90 chars
+hover.line.ink_ahead,"Vices are ahead now. If they still are when this round ends, the run is lost.","The line's note, while Vices are ahead",90 chars
+hover.line.if_ahead,"If Vices are ahead when a round ends, the run is lost.","The line's note, while Vices are not ahead",90 chars
+hover.line.level,They are level: one more Vice puts the Vices ahead.,"The line's note, while the counts are level",90 chars
 hover.gauge.craving,Craving {n},Beside a gauge: its Craving,24 chars
 hover.gauge.habit,Habit {n},"Beside a gauge: its Habit, when it pays or changes",24 chars
 hover.gauge.temper,Temper {n},"Beside a gauge: its Temper, when it pays or changes",24 chars
 hover.gauge.roll,Habit {n}  +1 {ink},"On a slip at a gauge's end, when a play would turn Craving into Habit",30 chars
-hover.gauge_note.temper,"{turn} ({paper} with {ink}) turns Craving into Temper.","A gauge's Temper note, under what the Paper Root scores: how Temper is earned",90 chars
-hover.gauge_note.habit,"At {cap} Craving becomes a Habit, and a new {ink} joins the deck.","A gauge's Habit note, under what the Ink Root scores: how Habit is earned",90 chars
+hover.gauge_note.temper,{turn} ({paper} with {ink}) turns Craving into Temper.,"A gauge's Temper note, under what the Virtue scores: how Temper is earned",90 chars
+hover.gauge_note.habit,"At {cap} Craving becomes a Habit, and a new {ink} joins the deck.","A gauge's Habit note, under what the Vice scores: how Habit is earned",90 chars
 hover.gauge_note.per_pip,+{chips} per pip on each {ink},"A gauge's meter note, under its pips: the chips each pip of Craving adds",40 chars
 hover.gauge_note.at_cap,at {cap},"A gauge's meter note, over the arrow from the pips to a Habit tally",12 chars
 hover.gauge_note.rise,Craving rises as Hyde plays {ink} in any hand from {rise} up.,"A gauge's meter note, its last line: how Craving rises",90 chars
 hover.readout.hunted,hunted: mult halved,"After the hand's name in the readout, when the hunted twist halves its mult",30 chars
-hover.card.face.jekyll,Jekyll,"A Factor's note: over the face on the left, the card as it is on Jekyll's table",12 chars
-hover.card.face.hyde,Hyde,"A Factor's note: over the face on the right, the card as it is on Hyde's table",12 chars
-hover.score.craving,+{chips} Craving,"A Root's note, its first line, for an Ink Root: the chips its Craving adds",24 chars
-hover.score.mult.temper,once a play,"A Root's note, its second line, after the mult a Temper pays (+6 mult)",40 chars
-hover.score.mult.habit,for every {root} in play,"A Root's note, its second line, after the mult a Habit pays (+1 mult)",40 chars
-hover.score.total,Total Chips: {chips},"A Root's note, its third line: what the Root's chips come to",24 chars
-hover.tag.turning,turning +{n},At a card's foot: a Root the chosen play turns to Ink,24 chars
-hover.tag.best,best,At a card's foot: the Root that scores best in the chosen play,24 chars
-hover.tag.turns,turns +{n},"At a card's foot: a Root that could turn, with the Craving it would add",24 chars
-hover.tag.line,{n} · line,"At a card's foot, at the last play: the Root at risk that would tip the line",24 chars
-hover.tag.at_risk,at risk {n},"At a card's foot, at the last play: a Root he would take, in order",24 chars
-hover.last_play.risk,"Last play. If it falls short, he takes these.","The caption at the last play, when Roots are at risk",90 chars
-hover.last_play.plain,Last play.,"The caption at the last play, when no Root is at risk",90 chars
+hover.card.face.jekyll,Jekyll,"A Common Trait's note: over the face on the left, the card as it is on Jekyll's table",12 chars
+hover.card.face.hyde,Hyde,"A Common Trait's note: over the face on the right, the card as it is on Hyde's table",12 chars
+hover.score.craving,+{chips} Craving,"A Virtue's or Vice's note, its first line, for a Vice: the chips its Craving adds",24 chars
+hover.score.mult.temper,once a play,"A Virtue's or Vice's note, its second line, after the mult a Temper pays (+6 mult)",40 chars
+hover.score.mult.habit,for every {root} in play,"A Virtue's or Vice's note, its second line, after the mult a Habit pays (+1 mult)",40 chars
+hover.score.total,Total Chips: {chips},"A Virtue's or Vice's note, its third line: what its chips come to",24 chars
+hover.tag.turning,turning +{n},At a card's foot: a Virtue the chosen play turns to a Vice,24 chars
+hover.tag.best,best,At a card's foot: the card that scores best in the chosen play,24 chars
+hover.tag.turns,turns +{n},"At a card's foot: a Virtue that could turn, with the Craving it would add",24 chars
+hover.tag.line,{n} · line,"At a card's foot, at the last play: the Virtue at risk that would tip the line",24 chars
+hover.tag.at_risk,at risk {n},"At a card's foot, at the last play: a Virtue he would take, in order",24 chars
+hover.last_play.risk,"Last play. If it falls short, he takes these.","The caption at the last play, when Virtues are at risk",90 chars
+hover.last_play.plain,Last play.,"The caption at the last play, when no Virtue is at risk",90 chars
 hover.pile.draw,Draw,On the draw pile's label,24 chars
 hover.pile.deck,Deck,"On the draw pile's label, while the whole deck is shown",24 chars
 hover.pile.discards,Discards,On the discard pile's label,24 chars

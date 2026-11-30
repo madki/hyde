@@ -1133,8 +1133,9 @@ func _draw_text() -> void:
 	var xf := _line_xform()
 	var scale := xf.get_scale().x
 	var drop := _heavy.get_ascent(int(round(13.0 * scale))) * 0.36
-	var paper_text := Text.say("hover.line.paper_count", {"n": int(_paper)})
-	var ink_text := Text.say("hover.line.ink_count", {"n": int(_ink)})
+	var paper_text := Text.say("hover.line.paper_count.one" if int(_paper) == 1 else "hover.line.paper_count",
+			{"n": int(_paper)})
+	var ink_text := Text.say("hover.line.ink_count.one" if int(_ink) == 1 else "hover.line.ink_count", {"n": int(_ink)})
 	var paper_px := int(round((13.0 + 2.0 * _line_note.paper) * scale))
 	var ink_px := int(round((13.0 + 2.0 * _line_note.ink) * scale))
 	var ink_w := _heavy.get_string_size(ink_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, ink_px).x
