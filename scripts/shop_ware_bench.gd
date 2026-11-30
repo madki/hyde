@@ -43,7 +43,7 @@ func _ready() -> void:
 		w.show_card({"key": "lamp", "name": "Piety", "chips": 15}, 4)
 		w.set_price(3), "It costs 3 sovereigns: you hold 1.", "The deck is full.", "sold")
 	_add_row(LEFT, TOP + ShopWare.CARD_SLOT.y + 8.0, accent, func(w: ShopWare) -> void:
-		w.show_instrument("balance", "Balance", "Restraint holds 2 more.")
+		w.show_instrument("balance", "Iron Window", "Restraint holds 2 more.")
 		w.set_price(6), "It costs 6 sovereigns: you hold 1.", "You hold three instruments already.", "sold")
 	_add_row(LEFT, TOP + ShopWare.CARD_SLOT.y + ShopWare.SMALL_SLOT.y + 16.0, accent, func(w: ShopWare) -> void:
 		w.show_salt("A dose of salt", "One more dose for the nights ahead.")
@@ -52,7 +52,7 @@ func _ready() -> void:
 		w.show_card({"key": "heart", "ink": true, "name": "Madness", "chips": 15}, 9)
 		w.set_price(0), "", "One Habit a dawn.", "taken")
 	_add_row(RIGHT, TOP + ShopWare.CARD_SLOT.y + 8.0, accent, func(w: ShopWare) -> void:
-		w.show_instrument("hcane", "The Cane", "Spread Ruin gains 2 mult when he plays it.")
+		w.show_instrument("hcane", "Heavy Boot", "Spread Ruin gains 2 mult when he plays it.")
 		w.set_price(0), "", "You hold three instruments already.", "taken")
 	_add_row(RIGHT, TOP + ShopWare.CARD_SLOT.y + ShopWare.SMALL_SLOT.y + 16.0, accent, func(w: ShopWare) -> void:
 		w.show_service("Strike a card", "Takes one card out of the deck for good.")

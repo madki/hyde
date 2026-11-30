@@ -34,7 +34,9 @@ the mask, the scale and the key) were drawn for this game by Sumedha; all rights
 `studio/card_picture_bake.gd` cuts each drawing out of its sheet and saves it small, with its
 lines and their glow; the sheets themselves are not part of this repository. The gauges'
 pictures in `art/gauge_pictures/` (the cloak, the quill and the cane, in chalk) are baked by
-the same script from the same drawings.
+the same script from the same drawings. The instruments' pictures in `art/instrument_pictures/`
+(the hearth, the hand lens, the iron window, the mirror, the boot and the cheque book) were
+drawn for this game by Sumedha too, and are baked by the same script.
 
 Every third-party asset must be listed here before it is committed.
 

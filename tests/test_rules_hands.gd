@@ -152,10 +152,10 @@ func test_steps_of_gauges_and_factors() -> void:
 	# Hunted: the base already carries the halved mult.
 	e = Rules.evaluate(_run_with({"stance": "hyde", "hunted": true}), cards("I:lamp I:lamp I:lamp"))
 	eq(e.steps[0].mult, 4, "hunted: the base mult is halved")
-	# The Cane after stored restraint.
+	# The Heavy Boot after stored restraint.
 	e = Rules.evaluate(_run_with({"stance": "hyde", "stored": 1, "inst": ["hcane"]}), cards("I:lamp I:lamp I:lamp"))
-	eq(_shape(e).slice(-2), [["stored", 0, 2], ["instrument", 0, 4]], "stored restraint, then The Cane")
-	# With the Glass saucers, the second Corruption scores and bursts at 0 Craving.
+	eq(_shape(e).slice(-2), [["stored", 0, 2], ["instrument", 0, 4]], "stored restraint, then the Heavy Boot")
+	# With the Mirror, the second Corruption scores and bursts at 0 Craving.
 	e = Rules.evaluate(_run_with({"inst": ["saucers"], "craving": {"lamp": 2}}), cards("P:lamp I:lamp I:lamp"))
 	eq(_shape(e), [["base", 25, 2], ["root", 15, 0], ["root", 35, 0], ["gauge", 0, 6], ["root", 15, 0], ["gauge", 0, 2]], "two Corruption turn")
 	# Guard the Veil: its base is one Factor's chips; no Factor adds more.

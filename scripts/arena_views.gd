@@ -15,7 +15,7 @@ extends Control
 ##   clicked one lit. While one can be clicked, the pile under the pointer is lit
 ##   (ArenaPile.lit) and the pointer is a hand. Esc, a click, or any key that does not
 ##   scroll it closes it.
-## - With the Notebook held, the next three cards of the draw pile lie face up over it.
+## - With the Hand Lens held, the next three cards of the draw pile lie face up over it.
 ## - F1, or a click on the "?" at the right edge: the help book (HelpBook), at the
 ##   page that fits the moment. Only while the player may act and nothing else lies over the table.
 ## - Shift and Tab do nothing here (ArenaBeats.INERT_KEYS): they are no press where the table
@@ -36,7 +36,7 @@ const NOTE_SIZE := 14
 ## The things a note is about besides the night and the restraint, in the order the pointer
 ## finds them.
 const _THINGS: Array[String] = ["line", "goal", "purse", "discards"]
-## The Notebook's first card, from the middle of the draw pile's zone.
+## The Hand Lens's first card, from the middle of the draw pile's zone.
 const NOTEBOOK_FROM_PILE := Vector2(-20.0, -104.0)
 ## How long after the pointer has left a gauge the help book still opens at the gauges' page,
 ## in milliseconds: long enough to cross the page to the "?".
@@ -547,7 +547,7 @@ func _close_deck() -> void:
 	_deck.close()
 
 
-# ---------- the Notebook ----------
+# ---------- the Hand Lens ----------
 
 func _show_notebook() -> void:
 	_clear(_notebook)

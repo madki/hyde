@@ -63,7 +63,7 @@ class_name RulesView
 ## - `night`: {no, title, round, scene, target, targets, twist, twist_text, twist_now,
 ##   dawn: {brings, brings_name, unlocks, unlocks_name, place, last, ends}}: the scene's
 ##   twist, known from round 1, and what the dawn after it brings.
-## - `notebook`: null without the Notebook, else the top cards of the draw pile, next first
+## - `notebook`: null without the Hand Lens, else the top cards of the draw pile, next first
 ##   (three at most), each {id, name, ink}.
 static func table(run: RulesRun, chosen: Array = []) -> Dictionary:
 	var stance: String = run.stance

@@ -35,7 +35,7 @@ var burst_mult: int = 2
 var burst_craving_mult: int = 2
 ## A point of stored restraint, on his first hand from Indulge Vice up.
 var restraint_pay: int = 2
-## The Cane, on Spread Ruin.
+## The Heavy Boot, on Spread Ruin.
 var hcane_mult: int = 4
 
 # Gauges and restraint.

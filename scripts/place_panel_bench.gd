@@ -89,7 +89,7 @@ func _long_wares() -> Array[Dictionary]:
 		{section = "Instruments"},
 		{text = "Brass scales", price = 6,
 				detail = "At dawn, if both sides are level, a sovereign more."},
-		{text = "Spirit lamp", price = 9, detail = "The first card of a night is played twice."},
+		{text = "Hearth", price = 9, detail = "The first card of a night is played twice."},
 		{section = "The still"},
 		{text = "A dose of salt", price = 3, detail = "One more dose for the night ahead."},
 		{text = "Strike a card", price = 2, deck = true,

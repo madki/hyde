@@ -10,7 +10,7 @@ class_name ArenaMomentPlay
 ##    the mult travels from it to the mult. Tame the Other's burst rises from the Ink Root.
 ## 4. Each Factor hops, gives its chips, and then its effect. Resolve and Surrender make
 ##    the best Root hop again; Balance and Obsession make each Root they count hop.
-## 5. Stored restraint flies into the mult a drop at a time, and The Cane hops.
+## 5. Stored restraint flies into the mult a drop at a time, and the Heavy Boot hops.
 ## 6. Chips and mult become one total, which travels to the round's score; a score that
 ##    reaches the target strikes it through.
 ## 7. What the play does to the gauges (ArenaMomentAfter).

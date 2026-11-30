@@ -21,7 +21,7 @@ hover.night.road.scene_end,"The road: both rounds are behind; this is the night'
 hover.restraint.word,RESTRAINT,Written over the restraint track,24 chars
 hover.restraint.mark,HYDE!,Written by hand over the restraint track's last step,24 chars
 hover.restraint.holds,Restraint holds {limit} this round. At the last step he breaks out.,The pointer rests on the restraint track,90 chars
-hover.restraint.holds_balance,"Restraint holds {limit} this round, with the Balance. At the last step he breaks out.","The restraint's note, while the Balance is held",90 chars
+hover.restraint.holds_balance,"Restraint holds {limit} this round, with the Iron Window. At the last step he breaks out.","The restraint's note, while the Iron Window is held",90 chars
 hover.restraint.scene,In this night's scene it holds {limit}.,"The restraint's note, when the night's scene holds a different number",90 chars
 hover.restraint.stored,{stored} stored: +{mult} mult on his first hand.,"The restraint's note, while restraint is stored",90 chars
 hover.draught.word,DRAUGHT,Written beside the flask,24 chars
