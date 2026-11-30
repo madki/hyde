@@ -728,18 +728,18 @@ func _card(item: CanvasItem, edge: PackedVector2Array, colour: Color, shadow: Co
 	item.draw_colored_polygon(edge, colour)
 
 
-## Where the note of what the pointer is over lies: right of the draught's zone; just left of
-## the salt's paper and words (what takes the pointer), level with their top; and just left of
-## the hovered emblem, level with its top, over the readout and the row's other emblems if it
-## must, raised if need be so that its foot stays on the stage. With no emblem hovered, left
-## of the grid at its top and under the readout's top.
+## Where the note of what the pointer is over lies: just right of the flask and its words, and
+## just left of the salt's paper and its words (what of each takes the pointer), level with
+## their top; and just left of the hovered emblem, level with its top, over the readout and the
+## row's other emblems if it must, raised if need be so that its foot stays on the stage. With
+## no emblem hovered, left of the grid at its top and under the readout's top.
 func _note_rect(lines: Array) -> Rect2:
 	var height := 14.0
 	for line: Array in lines:
 		height += _note_line_height(line)
 	var at: Vector2
 	if _hover == "flask":
-		at = Vector2(_flask_zone().end.x + NOTE_GAP, _flask_zone().position.y)
+		at = Vector2(_flask_hit().end.x + NOTE_GAP, _flask_hit().position.y)
 	elif _hover == "salt":
 		at = Vector2(_salt_hit().position.x - NOTE_GAP - NOTE_W, _salt_hit().position.y)
 	else:
