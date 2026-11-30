@@ -1,0 +1,43 @@
+{
+  "body": "assets/base-avatars/body_shape/BaseMale/BaseMale.glb",
+  "parts": [
+    "assets/halloween_2019/hat/Hat_TopHat01/M_Hat_TopHat01.glb",
+    "assets/wonderzone_steampunk/upper_body/steampunk_jacket/steampunk_jacket_male.glb",
+    "assets/base-avatars/lower_body/M_lBody_OxfordPants/M_lBody_OxfordPants.glb",
+    "assets/base-avatars/feet/ClassicShoes/M_Feet_ClassicShoes.glb"
+  ],
+  "hideBody": [
+    "ubody",
+    "lbody",
+    "feet",
+    "hands"
+  ],
+  "skip": [
+    "mask",
+    "eyes",
+    "eyebrows",
+    "mouth"
+  ],
+  "pose": {
+    "Avatar_LeftArm": [
+      0,
+      0,
+      -79
+    ],
+    "Avatar_LeftForeArm": [
+      -14,
+      0,
+      0
+    ],
+    "Avatar_RightArm": [
+      0,
+      0,
+      79
+    ],
+    "Avatar_RightForeArm": [
+      -14,
+      0,
+      0
+    ]
+  }
+}
