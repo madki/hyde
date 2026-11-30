@@ -76,6 +76,8 @@ const BAND := Rect2(7.0, 122.0, 82.0, 11.0)
 const FACTOR_TAG_TOP := 110.0
 ## How far the band's fill goes from the other man's stock towards his deep light.
 const BAND_LIGHT := 0.45
+## Half the height of a capital, as a part of the font's size: the band's name is centred by it.
+const BAND_NAME_CAP := 0.36
 ## The widest a Factor's drawn picture gets: it stays clear of the chips' disc.
 const FACTOR_DRAWING_WIDTH := 42.0
 ## How dark a card that cannot be played now is printed.
@@ -605,6 +607,12 @@ func _refresh_band() -> void:
 	if tucked:
 		_band_name.size.x = maxf(16.0, foot_strip - _band_name.position.x)
 	var fits := _fit(_band_name, font, 9, 1.0, 6)
+	# The name's line is taller than the band: it is placed by its baseline, with the middle of
+	# its capitals on the band's middle, so that it does not hang below the band onto the frame.
+	# Written from the label's top, as the label may be taller than its line.
+	var font_size := _band_name.get_theme_font_size("font_size")
+	_band_name.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_band_name.position.y = BAND.get_center().y + font_size * BAND_NAME_CAP - font.get_ascent(font_size)
 	_band_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if tucked or not fits \
 			else HORIZONTAL_ALIGNMENT_CENTER
 
