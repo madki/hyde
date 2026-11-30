@@ -53,10 +53,10 @@ screens.alley.dawn.unlocks,Dawn {no}. The laboratory may sell {unlocks} now.,"Th
 screens.alley.dawn.both,Dawn {no} brought two more {brings}. The laboratory may sell {unlocks} now.,"The back alley, beside the cards, when the dawn brought both",80 chars
 screens.alley.habit.heading,"A Habit, free","The back alley, beside the cards, no Habit pointed at",30 chars
 screens.alley.habit.heading.on,Habit on the {root},"The back alley, beside the cards, a Habit pointed at",30 chars
-screens.alley.habit.text,"One, on one of his Roots. Each point of Habit makes every Root of that symbol worth {chips} more chips, and gives {mult} mult for each one he plays.","The back alley, beside the cards, no Habit pointed at and none taken",80 chars
+screens.alley.habit.text,"One, on one of his Vices. Each point of Habit makes every Vice of that symbol worth {chips} more chips, and gives {mult} mult for each one he plays.","The back alley, beside the cards, no Habit pointed at and none taken",80 chars
 screens.alley.habit.text.on,"{habit} now, {adds} more here. Each point makes every {name} worth {chips} more chips, and gives {mult} mult for each one he plays.","The back alley, beside the cards, a Habit pointed at",80 chars
 screens.alley.habit.taken,"Taken, on the {root}.","The back alley, beside the cards, once the Habit is taken",80 chars
-screens.alley.habit.none,No Habit to take: none of his Roots is in the deck.,"The back alley, beside the cards, when he has no Root in the deck",80 chars
+screens.alley.habit.none,No Habit to take: none of his Vices is in the deck.,"The back alley, beside the cards, when he has no Vice in the deck",80 chars
 screens.alley.taken,taken,"The back alley, the slot of the free thing taken",14 chars
 screens.alley.gone,gone,"The back alley, the slots of the free things not taken, once one is",14 chars
 screens.alley.instruments,Instruments & salt,"The back alley, the heading over the instruments and the salt",30 chars
@@ -72,13 +72,13 @@ screens.alley.not_now,Not now.,"The back alley, a move refused with no reason gi
 screens.deck.strip,Deck,"The laboratory or the alley, the strip of the deck: its name",14 chars
 screens.deck.strip.one,· {n} card,"The strip of the deck, after its name, when it holds one card",30 chars
 screens.deck.strip.many,· {n} cards,"The strip of the deck, after its name, when it holds other than one card",30 chars
-screens.deck.paper,Paper {n},"The strip of the deck, the gauge's left end",14 chars
-screens.deck.ink,{n} Ink,"The strip of the deck, the gauge's right end",14 chars
+screens.deck.paper,Virtues {n},"The strip of the deck, the gauge's left end",14 chars
+screens.deck.ink,Vices {n},"The strip of the deck, the gauge's right end",14 chars
 screens.deck.tooltip,See the deck,The pointer rests on the strip of the deck,80 chars
 screens.deck.tooltip.key,See the deck ({key}),"The pointer rests on the strip of the deck, which has a key",80 chars
 screens.deck.heading.empty,"Deck, {n} cards","The deck opened, its heading, when it is empty",30 chars
-screens.deck.heading.one,"Deck, {n} card  ·  Paper {paper} : {ink} Ink","The deck opened, its heading, when it holds one card",80 chars
-screens.deck.heading.many,"Deck, {n} cards  ·  Paper {paper} : {ink} Ink","The deck opened, its heading, when it holds more than one card",80 chars
+screens.deck.heading.one,"Deck, {n} card  ·  Virtues {paper}, Vices {ink}","The deck opened, its heading, when it holds one card",80 chars
+screens.deck.heading.many,"Deck, {n} cards  ·  Virtues {paper}, Vices {ink}","The deck opened, its heading, when it holds more than one card",80 chars
 screens.deck.choose,Choose a card,"The deck opened to choose a card, when its place gives no heading",30 chars
 screens.deck.foot.empty,Nothing is in the deck.,"The deck opened to look at, when it is empty",80 chars
 screens.deck.foot.close,Escape or a click to close,"The deck opened to look at, at its foot",80 chars
@@ -94,8 +94,8 @@ screens.ending.where.scene,"Night {night} of {nights}, the Scene","The ending, t
 screens.ending.best,"Best hand: {name}, {score}","The ending, a fact: the best hand of the run",80 chars
 screens.ending.hands,"Hands played: {jekyll} as Jekyll, {hyde} as Hyde","The ending, a fact: the hands played as each man",80 chars
 screens.ending.draughts,"Draughts: {drinks}, salts: {salts}","The ending, a fact: the draughts and salts taken",80 chars
-screens.ending.line,The line at the end: {paper} Paper against {ink} Ink,"The ending, a fact: the line when the run ended",80 chars
-screens.ending.lost.line,His Roots outnumbered yours: {ink} against {paper},"The ending of a loss to the line, its last fact",80 chars
+screens.ending.line,"The line at the end: Virtues {paper}, Vices {ink}","The ending, a fact: the line when the run ended",80 chars
+screens.ending.lost.line,His Vices outnumbered your Virtues: {ink} against {paper},"The ending of a loss to the line, its last fact",80 chars
 screens.ending.lost.short,Short of the target: {score} against {target},"The ending of a loss short of the target, its last fact",80 chars
 screens.ending.lost.gaveup,Given up,"The ending of a run given up, its last fact",80 chars
 screens.ending.close,Close the journal,"The ending, the button that goes back to the title",14 chars
