@@ -25,8 +25,8 @@ extends Control
 ## the paper as spent. What lies outside this element (the restraint as stored drops, the
 ## stored drops struck through) is for the arena to mark: `preview_changed` says which to
 ## show. Hovering an instrument shows its name, what it does and whose it is in a note just left
-## of the emblem, level with its top. Every note lies over the emblems and the page's other
-## elements. Nothing asks "are you sure".
+## of the emblem, level with its top. Every note lies over the emblems, and on the arena's
+## note layer over its other elements too. Nothing asks "are you sure".
 ##
 ## Pressing the flask or the salt only sends `drink_pressed` or `salt_pressed`, and only when
 ## it can be used. What a drink and a dose do is the arena's.
@@ -200,7 +200,7 @@ var _fills := Control.new()
 var _drawings := Control.new()
 var _lines := Control.new()
 var _text := Control.new()
-## The hover's note, over everything else on the page: the emblems and the other elements.
+## The hover's note, over the emblems: the last layer here, or the page's note layer.
 var _note := Control.new()
 var _heavy := FontVariation.new()
 var _slanted := FontVariation.new()
@@ -222,7 +222,6 @@ func _init() -> void:
 	_lines.draw.connect(_draw_lines)
 	_text.draw.connect(_draw_text)
 	_note.draw.connect(_draw_note)
-	_note.z_index = 1
 	for child: Control in [_back, _fills, _drawings, _lines, _text, _note]:
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(child)
@@ -230,7 +229,6 @@ func _init() -> void:
 
 func _ready() -> void:
 	resized.connect(_lay_out)
-	set_process(false)
 	_lay_out()
 
 
@@ -264,6 +262,14 @@ func show_table(table: Dictionary, dials: RulesDials = null) -> void:
 		_slots.append(_slot(held[i], 1.0))
 	_redraw()
 	_hovered(_hover if _part_exists(_hover) else "")
+
+
+## Moves the hover's note into `layer`, a page-wide layer the page lays over its elements and
+## under its overlays, so that the note lies over the other elements. Without one the note stays
+## in this element.
+func set_note_layer(layer: Control) -> void:
+	_note.reparent(layer, false)
+	_lay_out()
 
 
 ## Shows a part's note as if the pointer were over it, for screenshots: "flask", "salt", an
@@ -458,22 +464,12 @@ func _part_exists(part: String) -> bool:
 func _hovered(part: String) -> void:
 	var kind := _preview_kind()
 	_hover = part
-	set_process(part != "")
 	var now := _preview_kind()
 	var usable: bool = (part == "flask" and _draught.ok) or (part == "salt" and _salt.ok)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if usable else Control.CURSOR_ARROW
 	_redraw()
 	if now != kind:
 		preview_changed.emit(now)
-
-
-## A notice laid over the page takes the pointer without moving it, so no exit comes: while a
-## note is open, it is closed when one shows, since the note lies over the notice's shade.
-func _process(_delta: float) -> void:
-	for node in get_parent().get_children():
-		if node is ArenaNotice and node.showing:
-			_hovered("")
-			return
 
 func _preview_kind() -> String:
 	if _hover == "flask" and _draught.ok:
@@ -674,6 +670,7 @@ func _redraw() -> void:
 func _lay_out() -> void:
 	for child: Control in [_back, _fills, _drawings, _lines, _text, _note]:
 		child.size = size
+	_note.global_position = global_position
 	_redraw()
 
 

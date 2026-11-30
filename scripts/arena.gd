@@ -241,6 +241,14 @@ func _build() -> void:
 	var stage := ArenaStage.new()
 	var piles := ArenaPiles.new()
 	var travel := ArenaTravel.new()
+	# The hover notes of the symbols and the means, over the page's elements and under the rest.
+	var notes := Control.new()
+	notes.set_anchors_preset(Control.PRESET_FULL_RECT)
+	notes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(notes)
+	move_child(notes, _means.get_index() + 1)
+	_symbols.set_note_layer(notes)
+	_means.set_note_layer(notes)
 	add_child(stage)
 	move_child(stage, _hand.get_index())
 	add_child(piles)

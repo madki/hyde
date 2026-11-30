@@ -197,15 +197,12 @@ func _init() -> void:
 	_rest.wait_time = REST
 	_rest.timeout.connect(_rested)
 	add_child(_rest)
-	# Over the page's other elements, the flask's and salt's words among them.
-	_note_box.z_index = 1
 	add_child(_note_box)
 	_measure()
 
 
 func _ready() -> void:
 	resized.connect(_lay_out)
-	set_process(false)
 	_lay_out()
 
 
@@ -275,21 +272,19 @@ func show_numbers(on: bool) -> void:
 	_redraw()
 
 
+## Moves the hover's note into `layer`, a page-wide layer the page lays over its elements and
+## under its overlays, so that the note lies over the other elements. Without one the note stays
+## in this element.
+func set_note_layer(layer: Control) -> void:
+	_note_box.reparent(layer, false)
+	_sync_note()
+
+
 ## Opens the note of one part of a symbol's gauge, as if the pointer rested there: `part` is
 ## "habit", "craving" (the meter) or "temper"; `sym` "" closes it. For screenshots too.
 func hover_part(sym: String, part: String = "craving") -> void:
 	_hover = "" if sym == "" else sym + "/" + part
-	set_process(_hover != "")
 	_sync_note()
-
-
-## A notice laid over the page takes the pointer without moving it, so no exit comes: while a
-## note is open, it is closed when one shows, since the note lies over the notice's shade.
-func _process(_delta: float) -> void:
-	for node in get_parent().get_children():
-		if node is ArenaNotice and node.showing:
-			hover_part("")
-			return
 
 
 ## Fills the open note again if what it shows has changed, and puts it in its place: just right
@@ -309,7 +304,7 @@ func _sync_note() -> void:
 		_note_box.show_part(sym, part, s, _dials)
 	var gauge := _gauge_rect(sym)
 	var at := Vector2(gauge.end.x + BESIDE_GAP, gauge.position.y)
-	_note_box.position = at.clamp(Vector2.ZERO, (size - _note_box.size).max(Vector2.ZERO))
+	_note_box.global_position = get_global_transform() * at.clamp(Vector2.ZERO, (size - _note_box.size).max(Vector2.ZERO))
 	_note_box.visible = true
 
 
