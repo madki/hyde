@@ -437,7 +437,7 @@ func _build_round() -> void:
 	var sum := str(chips)
 	for i in cards.size():
 		var place := i - (cards.size() - 1) * 0.5
-		_card(cards[i], Vector2(mid + place * 126.0, PIC.position.y + 104.0 + absf(place) * 6.0), 1.15, place * 4.0)
+		_card(cards[i], Vector2(mid + place * 126.0, PIC.position.y + 104.0 + absf(place) * 6.0), 1.0, place * 4.0)
 		chips += int(cards[i].chips)
 		sum += " + %d" % cards[i].chips
 	var y := PIC.position.y + 222.0
