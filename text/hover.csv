@@ -70,8 +70,8 @@ hover.ledger.temper_none,Temper 0: pays nothing yet.,"The gauge's ledger, with n
 hover.ledger.rise,Craving rises as Hyde plays {ink} in any hand from {rise} up. {turn} ({paper} with {ink}) turns it into Temper.,"The gauge's ledger, always",90 chars
 hover.ledger.in_deck,"{n} {card} in the deck, {chips} chips each","The gauge's ledger, its last two lines: the Paper Roots, then the Ink Roots",90 chars
 hover.readout.hunted,hunted: mult halved,"After the hand's name in the readout, when the hunted twist halves its mult",30 chars
-hover.card.factor.jekyll,"Factor, Jekyll's face: {face}. Hyde reads it as {other_face}, after a shift: {does}",The pointer rests on a Factor in Jekyll's hand,90 chars
-hover.card.factor.hyde,"Factor, Hyde's face: {face}. Jekyll reads it as {other_face}, after a shift: {does}",The pointer rests on a Factor in Hyde's hand,90 chars
+hover.card.face.jekyll,Jekyll,"A Factor's note: over the face on the left, the card as it is on Jekyll's table",12 chars
+hover.card.face.hyde,Hyde,"A Factor's note: over the face on the right, the card as it is on Hyde's table",12 chars
 hover.score.craving,+{chips} Craving,"A Root's note, its first line, for an Ink Root: the chips its Craving adds",24 chars
 hover.score.mult.temper,once a play,"A Root's note, its second line, after the mult a Temper pays (+6 mult)",40 chars
 hover.score.mult.habit,for every {root} in play,"A Root's note, its second line, after the mult a Habit pays (+1 mult)",40 chars
