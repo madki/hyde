@@ -36,7 +36,7 @@ const NOTE_SIZE := 14
 ## The things a note is about besides the night and the restraint, in the order the pointer
 ## finds them.
 const _THINGS: Array[String] = ["line", "goal", "purse", "discards"]
-## The Notebook's first card, from the middle of the draw pile's zone.
+## The Hand Lens's first card, from the middle of the draw pile's zone.
 const NOTEBOOK_FROM_PILE := Vector2(-20.0, -104.0)
 ## How long after the pointer has left a gauge the help book still opens at the gauges' page,
 ## in milliseconds: long enough to cross the page to the "?".

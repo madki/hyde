@@ -240,7 +240,7 @@ func _show_places() -> void:
 	# With the Hand Lens: the top of the draw pile, next first.
 	for i in table.notebook.size():
 		_card(Rules.card(_run, table.notebook[i].id), _run.stance, Vector2(60.0 + i * 112.0, 320.0))
-	_note("The Notebook: the next cards of the draw pile, the next one first", Vector2(60.0, 470.0))
+	_note("The Hand Lens: the next cards of the draw pile, the next one first", Vector2(60.0, 470.0))
 
 
 ## A card that is in no hand, shown with the name, chips and text the rules give it.
