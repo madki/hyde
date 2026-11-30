@@ -282,7 +282,7 @@ static func _factor_name(kind: String, stance: String) -> String:
 
 
 # Tame the Other: Paper Roots beside their Ink twins, and one Factor at most. One Ink Root
-# turns, or two with the Glass saucers: one Paper Root and two of its twins, or two twin
+# turns, or two with the Mirror: one Paper Root and two of its twins, or two twin
 # pairs. The Ink Roots resolve one at a time, Cloak before Quill before Cane, each at the
 # Craving its symbol has by then.
 static func _sublimation(run: RulesRun, res: Dictionary, paper: Array, ink: Array, fac: Array) -> Dictionary:
@@ -380,11 +380,11 @@ static func _has_sym(cards: Array, sym: String) -> bool:
 # The score of an allowed play as the steps a table performs it in, one card at a time: the
 # hand's base; each Root, by Cloak, Quill, Cane (Paper before Ink, then by id), with its
 # gauge bonus right after it; each Factor, by Chalice, Hourglass, Mask, Scale, Key (then by id), with
-# its effect right after it; then stored restraint, one step a point, and The Cane.
+# its effect right after it; then stored restraint, one step a point, and the Heavy Boot.
 #
 # A step is {kind, id, of, sym, gauge, chips, mult, label, chips_to, mult_to}. `kind` is
 # "base", "root", "gauge", "factor", "effect", "again", "stored" or "instrument". `id` is
-# the card that acts (-1 for the base, stored restraint and The Cane); `of` is the Root an
+# the card that acts (-1 for the base, stored restraint and the Heavy Boot); `of` is the Root an
 # effect counts or an "again" repeats (-1 otherwise); `sym` is the Root's symbol ("" for none).
 # `gauge` names a gauge step's source: "temper", "habit" or "burst". `chips` and `mult` are
 # what the step adds (the base step's are the hand's own); `chips_to` and `mult_to` are the

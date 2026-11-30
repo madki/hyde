@@ -41,7 +41,7 @@ func test_dealing() -> void:
 	ok(not Rules.discard(run, [run.hand[0]]).ok, "three a round")
 	run.instruments.append("spirit")
 	Rules.start_round(run)
-	eq(run.discards, 4, "the Spirit lamp gives one more")
+	eq(run.discards, 4, "the Hearth gives one more")
 	# Plays.
 	ok(not Rules.play(run, []).ok and not Rules.play(run, [999]).ok and not Rules.play(run, [run.hand[0], run.hand[0]]).ok, "a play is cards of the hand, each once")
 	eq(run.plays, 4, "a refused play costs nothing")

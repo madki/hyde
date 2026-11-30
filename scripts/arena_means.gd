@@ -5,8 +5,8 @@ extends Control
 ## which lies over the whole page and takes the pointer only on its parts.
 ##
 ## - The laboratory's instruments (`whose` "lab" in the rules' config): small round emblems
-##   of cream stock with a pencil sketch.
-## - His instruments (`whose` "his"): seals of dark wax with a pale rim and a pale sketch.
+##   of cream stock with the instrument's drawing in pencil.
+## - His instruments (`whose` "his"): seals of dark wax with a pale rim and a pale drawing.
 ##   Neither kind is named at rest. They stand in a grid at the top of the right column, five
 ##   to a row, each row filled from the column's right side, so that none moves when another
 ##   joins its row: the laboratory's rows first, his rows under them, and a kind with none
@@ -45,7 +45,7 @@ extends Control
 ## - `set_salt(salt)`: the paper unfolds or folds shut; `salt` is the table's {doses, ok, why}.
 ## - `set_instruments(keys)`: an instrument new to the list is laid in its place, one gone is
 ##   taken away.
-## - `hop(key)`: an instrument hops (The Cane, on his Spread Ruin). `glint(key)`: a light crosses it
+## - `hop(key)`: an instrument hops (the Heavy Boot, on his Spread Ruin). `glint(key)`: a light crosses it
 ##   (the Cheque book, when it pays). `spot(key)` is its middle, on the page: where what it
 ##   gives starts from.
 
@@ -59,6 +59,20 @@ signal salt_pressed
 signal twist_acted
 
 const LINE_MATERIAL: ShaderMaterial = preload("res://shaders/pencil_line_material.tres")
+## An instrument's drawing is printed through this, in the colour it is drawn with.
+const DRAWING_MATERIAL: ShaderMaterial = preload("res://shaders/card_drawing_material.tres")
+## Each instrument's drawing (art/instrument_pictures, baked by studio/card_picture_bake.gd),
+## laid in its emblem's round. An instrument with none is sketched by `_instrument` instead.
+const PICTURES := {
+	"spirit": preload("res://art/instrument_pictures/hearth.png"),
+	"notebook": preload("res://art/instrument_pictures/lens.png"),
+	"balance": preload("res://art/instrument_pictures/window.png"),
+	"saucers": preload("res://art/instrument_pictures/mirror.png"),
+	"hcane": preload("res://art/instrument_pictures/boot.png"),
+	"cheque": preload("res://art/instrument_pictures/cheque.png"),
+}
+## The side of the square an instrument's drawing is fitted in, about its emblem's middle.
+const PICTURE_SIDE := 24.0
 
 ## An emblem's radius, and the side of the square place it stands in, one beside the next.
 const ROUND_R := 18.0
@@ -182,6 +196,7 @@ var _last := false
 
 var _back := Control.new()
 var _fills := Control.new()
+var _drawings := Control.new()
 var _lines := Control.new()
 var _text := Control.new()
 var _heavy := FontVariation.new()
@@ -196,11 +211,14 @@ func _init() -> void:
 	_slanted.variation_embolden = 0.4
 	_slanted.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(-0.2, 1.0), Vector2.ZERO)
 	_lines.material = LINE_MATERIAL
+	_drawings.material = DRAWING_MATERIAL
+	_drawings.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_back.draw.connect(_draw_back)
 	_fills.draw.connect(_draw_fills)
+	_drawings.draw.connect(_draw_drawings)
 	_lines.draw.connect(_draw_lines)
 	_text.draw.connect(_draw_text)
-	for child: Control in [_back, _fills, _lines, _text]:
+	for child: Control in [_back, _fills, _drawings, _lines, _text]:
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(child)
 
@@ -634,12 +652,12 @@ func _tween(seconds: float, apply: Callable) -> void:
 
 
 func _redraw() -> void:
-	for child: Control in [_back, _fills, _lines, _text]:
+	for child: Control in [_back, _fills, _drawings, _lines, _text]:
 		child.queue_redraw()
 
 
 func _lay_out() -> void:
-	for child: Control in [_back, _fills, _lines, _text]:
+	for child: Control in [_back, _fills, _drawings, _lines, _text]:
 		child.size = size
 	_redraw()
 
@@ -884,6 +902,8 @@ func _draw_lines() -> void:
 			_lines.draw_set_transform_matrix(_slot_xform(i))
 			ring.stroke(_circle(Vector2.ZERO, ROUND_R - 2.5, 30), 1.6, 0.2)
 			ring.draw(_lines)
+		if PICTURES.has(s.key):
+			continue
 		var drawing := Pencil.new(base + 600 + hash(s.key) % 97)
 		drawing.colour = colour
 		# A pale line on wax reads lighter than pencil on cream: it is given a little more.
@@ -905,6 +925,26 @@ func _draw_lines() -> void:
 		ring.colour = CHALK if usable else CHALK_DIM
 		ring.stroke(PackedVector2Array([Vector2(hit.position.x, hit.end.y + 1.0), hit.end]), 1.6, 0.3)
 		ring.draw(_lines)
+
+
+## Each held instrument's drawing, in its emblem's round.
+func _draw_drawings() -> void:
+	for i in _slots.size():
+		var s: Dictionary = _slots[i]
+		_drawings.draw_set_transform_matrix(_slot_xform(i))
+		draw_picture(_drawings, s.key, Color(WAX_LINE if _his(s.key) else PENCIL, s.in))
+	_drawings.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Draws an instrument's drawing on `item` (which prints it through DRAWING_MATERIAL), fitted
+## about the origin of its present transform, in `colour`. False for one with no drawing.
+static func draw_picture(item: CanvasItem, key: String, colour: Color) -> bool:
+	var drawn: Texture2D = PICTURES.get(key)
+	if drawn == null:
+		return false
+	var box := Rect2(Vector2.ONE * -PICTURE_SIDE * 0.5, Vector2.ONE * PICTURE_SIDE)
+	item.draw_texture_rect(drawn, ArenaCardPictures.drawing_box(drawn, box), false, colour)
+	return true
 
 
 ## How wide the draught's words are.
@@ -1008,7 +1048,7 @@ func _paper_path(pencil: Pencil, c: Vector2, open: float) -> void:
 	pencil.stroke(PackedVector2Array([c + Vector2(w, w), c + Vector2(w * 0.2, w * 0.2)]), 0.9, 0.1)
 
 
-## The placeholder sketch of an instrument, about its card's middle.
+## The placeholder sketch of an instrument with no drawing (PICTURES), about its card's middle.
 func _instrument(pencil: Pencil, key: String) -> void:
 	match key:
 		"spirit":

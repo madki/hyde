@@ -131,7 +131,7 @@ func test_laboratory_refusals() -> void:
 	p = _agrees(run, "a full rack")
 	eq([p.slots_free, _whys(p.instruments)], [0, ["3 instruments held. Drop one first.", "3 instruments held. Drop one first."]], "a full rack: no instrument can be bought")
 	eq(p.held.map(func(o: Dictionary) -> Array: return [o.key, o.name, o.text]),
-			[["hcane", "The Cane", "Spread Ruin gains 4 mult when he plays it."], ["cheque", "Cheque book", "Each of his hands from Indulge Vice up pays 1 sovereign."], ["spirit", "Spirit lamp", "One more discard a round."]], "the instruments held, with what they do")
+			[["hcane", "Heavy Boot", "Spread Ruin gains 4 mult when he plays it."], ["cheque", "Cheque book", "Each of his hands from Indulge Vice up pays 1 sovereign."], ["spirit", "Hearth", "One more discard a round."]], "the instruments held, with what they do")
 	Rules.drop_instrument(run, "hcane")
 	p = _agrees(run, "one dropped")
 	eq([p.slots_free, _oks(p.instruments), p.held.size()], [1, [true, true], 2], "one dropped: a slot is free")
@@ -160,7 +160,7 @@ func test_back_alley() -> void:
 	eq(p.habit.map(func(o: Dictionary) -> Array: return [o.sym, o.name, o.habit, o.adds, o.taken, o.ok]),
 			[["lamp", "Corruption", 0, 1, false, true], ["heart", "Madness", 0, 1, false, true], ["mirror", "Brutality", 0, 1, false, true]], "a Habit on any Root of his")
 	eq(p.instruments.map(func(o: Dictionary) -> Array: return [o.key, o.name, o.text, o.taken, o.ok]),
-			[["hcane", "The Cane", "Spread Ruin gains 4 mult when he plays it.", false, true], ["cheque", "Cheque book", "Each of his hands from Indulge Vice up pays 1 sovereign.", false, true]], "his two instruments")
+			[["hcane", "Heavy Boot", "Spread Ruin gains 4 mult when he plays it.", false, true], ["cheque", "Cheque book", "Each of his hands from Indulge Vice up pays 1 sovereign.", false, true]], "his two instruments")
 	eq(p.taken, {"habit": "", "instrument": ""}, "nothing taken yet")
 	# The Habit, once.
 	Rules.alley_habit(run, "heart")
@@ -206,7 +206,7 @@ func test_back_alley_refusals() -> void:
 	Rules.drink(run)
 	win_scene(run)
 	Rules.continue_result(run)
-	p = _agrees(run, "The Cane held")
+	p = _agrees(run, "Heavy Boot held")
 	eq([p.instruments.map(func(o: Dictionary) -> String: return o.key), p.held[0].key], [["cheque"], "hcane"], "an instrument of his already held is not offered again")
 
 

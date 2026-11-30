@@ -20,6 +20,11 @@ extends SceneTree
 ## That is done on the sheet itself, before the drawing is made small, so the gaps keep clean
 ## edges.
 ##
+## An instrument's picture, art/instrument_pictures/<name>.png, is baked the same way, from a
+## name that starts with "instrument/" (scripts/arena_means.gd draws it in the emblem's round):
+##
+##   godot --headless --path . -s studio/card_picture_bake.gd -- /abs/path/drawing.png instrument/<name>
+##
 ## A gauge's picture, art/gauge_pictures/<name>.png, is baked from the same sheet in chalk:
 ##
 ##   godot --headless --path . -s studio/card_picture_bake.gd -- /abs/path/drawing.png <name> chalk <width> [inner]
@@ -36,6 +41,7 @@ extends SceneTree
 
 const OUT := "res://art/card_pictures/%s.png"
 const CHALK_OUT := "res://art/gauge_pictures/%s.png"
+const INSTRUMENT_OUT := "res://art/instrument_pictures/%s.png"
 const OUT_SIDE := 256
 ## The room left around the drawing, in pixels of the baked picture.
 const PAD := 18
@@ -147,6 +153,8 @@ func _init() -> void:
 		out_bytes[i * 3 + 1] = int(round(clampf(glow[i], 0.0, 1.0) * 255.0))
 	var out := Image.create_from_data(_size.x, _size.y, false, Image.FORMAT_RGB8, out_bytes)
 	var path := (CHALK_OUT if chalk else OUT) % args[1]
+	if args[1].begins_with("instrument/"):
+		path = INSTRUMENT_OUT % args[1].trim_prefix("instrument/")
 	out.save_png(path)
 	if chalk:
 		print("baked %s in chalk: the drawing is %s on its sheet, %s here" % [path, found, _size])

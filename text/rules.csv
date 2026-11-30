@@ -67,16 +67,16 @@ rules.step.draws,draws 1 more,A play's score: what an Hourglass does; the arena 
 rules.step.no_restraint,no restraint,A play's score: what a Mask does for Jekyll; the arena looks for these words,24 chars
 rules.step.no_craving,no Craving,A play's score: what a Mask does for Hyde; the arena looks for these words,24 chars
 rules.step.stored,stored restraint,A play's score: the mult Hyde gets from the restraint stored,24 chars
-rules.instrument.spirit.name,Spirit lamp,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
-rules.instrument.spirit.text,One more discard a round.,"What the instrument Spirit lamp does, on the shelf and on hover",90 chars
-rules.instrument.notebook.name,Notebook,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
-rules.instrument.notebook.text,Shows the next three cards of the draw pile.,"What the instrument Notebook does, on the shelf and on hover",90 chars
-rules.instrument.balance.name,Balance,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
-rules.instrument.balance.text,Restraint holds {balance_bonus} more.,"What the instrument Balance does, on the shelf and on hover",90 chars
-rules.instrument.saucers.name,Glass saucers,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
-rules.instrument.saucers.text,Tame the Other may turn two of his Roots.,"What the instrument Glass saucers does, on the shelf and on hover",90 chars
-rules.instrument.hcane.name,The Cane,"The name of an instrument, his, bought in the back alley, on the shelf and on hover",24 chars
-rules.instrument.hcane.text,Spread Ruin gains {hcane_mult} mult when he plays it.,"What the instrument The Cane does, on the shelf and on hover",90 chars
+rules.instrument.spirit.name,Hearth,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
+rules.instrument.spirit.text,One more discard a round.,"What the instrument Hearth does, on the shelf and on hover",90 chars
+rules.instrument.notebook.name,Hand Lens,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
+rules.instrument.notebook.text,Shows the next three cards of the draw pile.,"What the instrument Hand Lens does, on the shelf and on hover",90 chars
+rules.instrument.balance.name,Iron Window,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
+rules.instrument.balance.text,Restraint holds {balance_bonus} more.,"What the instrument Iron Window does, on the shelf and on hover",90 chars
+rules.instrument.saucers.name,Mirror,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
+rules.instrument.saucers.text,Tame the Other may turn two of his Roots.,"What the instrument Mirror does, on the shelf and on hover",90 chars
+rules.instrument.hcane.name,Heavy Boot,"The name of an instrument, his, bought in the back alley, on the shelf and on hover",24 chars
+rules.instrument.hcane.text,Spread Ruin gains {hcane_mult} mult when he plays it.,"What the instrument Heavy Boot does, on the shelf and on hover",90 chars
 rules.instrument.cheque.name,Cheque book,"The name of an instrument, his, bought in the back alley, on the shelf and on hover",24 chars
 rules.instrument.cheque.text,Each of his hands from Indulge Vice up pays 1 sovereign.,"What the instrument Cheque book does, on the shelf and on hover",90 chars
 rules.night.1.title,Story of the Door,"Night 1's title, at the top of the page and when the night opens",30 chars
@@ -93,11 +93,11 @@ rules.why.not_now,Not now.,A move asked for at a time it cannot be made,60 chars
 rules.why.play.choose,Choose cards for a hand.,Play pressed with no card chosen,60 chars
 rules.why.play.too_many,A hand is up to {max} cards.,Play pressed with more cards chosen than a hand may hold,60 chars
 rules.why.play.paper_as_hyde,Hyde cannot play Jekyll's Roots.,A Paper Root chosen while Hyde has the table,60 chars
-rules.why.tame.one,{hand} turns one of his Roots.,"Tame the Other with more than one Ink Root, without the Glass saucers",60 chars
-rules.why.tame.two,{hand} turns two of his Roots at most.,"Tame the Other with more than two Ink Roots, with the Glass saucers",60 chars
+rules.why.tame.one,{hand} turns one of his Roots.,"Tame the Other with more than one Ink Root, without the Mirror",60 chars
+rules.why.tame.two,{hand} turns two of his Roots at most.,"Tame the Other with more than two Ink Roots, with the Mirror",60 chars
 rules.why.tame.beside,Jekyll can play {ink} only beside {paper}.,Tame the Other with an Ink Root whose Paper twin is not in the play,60 chars
-rules.why.tame.spare.one,"{hand} takes one of Jekyll's Roots, its ink twin, and one Factor at most.","Tame the Other with a Paper Root to spare, without the Glass saucers",60 chars
-rules.why.tame.spare.two,"{hand} takes his Roots beside their paper twins, and one Factor at most.","Tame the Other with a Paper Root to spare, with the Glass saucers",60 chars
+rules.why.tame.spare.one,"{hand} takes one of Jekyll's Roots, its ink twin, and one Factor at most.","Tame the Other with a Paper Root to spare, without the Mirror",60 chars
+rules.why.tame.spare.two,"{hand} takes his Roots beside their paper twins, and one Factor at most.","Tame the Other with a Paper Root to spare, with the Mirror",60 chars
 rules.why.tame.factors,{hand} holds one Factor at most.,Tame the Other with more than one Factor,60 chars
 rules.why.discard.none,No discards left.,Discard pressed with no discards left this round,60 chars
 rules.why.discard.choose,Choose cards to discard.,Discard pressed with no card chosen,60 chars

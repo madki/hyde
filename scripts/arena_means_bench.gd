@@ -7,7 +7,7 @@ extends Control
 ## Keys: Q drinks (the flask tips and empties, then is filled and corked: he has the table, and
 ## the next drink stains). W takes a dose (a paper is opened and spent). E turns the draught
 ## refused or not, R the salt. T switches the next drink's cost. A lays the next instrument,
-## Z takes the last away. H makes The Cane hop, G the Cheque book glint. B switches the page
+## Z takes the last away. H makes the Heavy Boot hop, G the Cheque book glint. B switches the page
 ## between Jekyll's and Hyde's.
 ##
 ## For a screenshot: `tools/shot.sh /abs/out.png res://scenes/arena_means_bench.tscn`, with

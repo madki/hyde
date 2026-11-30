@@ -65,11 +65,11 @@ func test_dawn_1_in_the_back_alley() -> void:
 	eq([Rules.salt_cost(run, "alley"), Rules.alley_salt(run).ok, run.sov, run.salt, run.doses_bought, Rules.salt_cost(run, "alley")], [5, true, 15, 4, 1, 6], "street chemist: salt at 2 over the price, and it still raises the price")
 	Rules.alley_leave(run)
 	eq([run.night, run.round, run.phase, run.stance], [1, 0, "play", "hyde"], "straight to night 2, still Hyde")
-	# The Cane: Spread Ruin gains 4.
+	# The Heavy Boot: Spread Ruin gains 4.
 	run.habit.lamp = 0
 	run.craving.lamp = 0
 	run.stored = 0
-	eq(Rules.evaluate(run, cards("I:lamp I:lamp I:lamp")).mult, 11, "The Cane on Spread Ruin")
+	eq(Rules.evaluate(run, cards("I:lamp I:lamp I:lamp")).mult, 11, "the Heavy Boot on Spread Ruin")
 	eq(Rules.evaluate(run, cards("I:lamp I:lamp")).mult, 5, "and not on Stoke Compulsion")
 
 

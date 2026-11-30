@@ -102,6 +102,7 @@ var _card: ArenaCard
 ## A table's ArenaMeans that is never shown: its emblems are drawn from it.
 var _means: ArenaMeans
 var _back := Control.new()
+var _drawings := Control.new()
 var _lines := Control.new()
 var _over := Control.new()
 var _note := Control.new()
@@ -116,11 +117,14 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_set_slot(SMALL_SLOT)
 	_lines.material = ArenaMeans.LINE_MATERIAL
+	_drawings.material = ArenaMeans.DRAWING_MATERIAL
+	_drawings.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_back.draw.connect(_draw_back)
+	_drawings.draw.connect(_draw_drawings)
 	_lines.draw.connect(_draw_lines)
 	_over.draw.connect(_draw_over)
 	_note.draw.connect(_draw_note)
-	for child: Control in [_back, _lines, _over, _note]:
+	for child: Control in [_back, _drawings, _lines, _over, _note]:
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(child)
 	# The note lies over the page, wherever the slot is in it.
@@ -365,13 +369,15 @@ func _refresh() -> void:
 		_card.position = CARD_AT + _rise()
 	_back.visible = not gone
 	_lines.visible = not gone
+	_drawings.visible = not gone
 	_back.modulate.a = DIM if dim else 1.0
 	_lines.modulate.a = DIM if dim else 1.0
+	_drawings.modulate.a = DIM if dim else 1.0
 	_redraw()
 
 
 func _redraw() -> void:
-	for child: Control in [_back, _lines, _over, _note]:
+	for child: Control in [_back, _drawings, _lines, _over, _note]:
 		child.queue_redraw()
 
 
@@ -427,6 +433,8 @@ func _draw_lines() -> void:
 				ring.min_width = ArenaMeans.MIN_STROKE
 				ring.stroke(ArenaMeans._circle(Vector2.ZERO, ArenaMeans.ROUND_R - 2.5, 30), 1.6, 0.2)
 				ring.draw(_lines)
+			if ArenaMeans.PICTURES.has(_key):
+				return
 			var sketch := Pencil.new(base + 600)
 			sketch.colour = colour
 			sketch.min_width = ArenaMeans.MIN_STROKE * (1.3 if his else 1.0) / ArenaMeans.SKETCH_SCALE
@@ -451,6 +459,15 @@ func _draw_lines() -> void:
 			cut.stroke(PackedVector2Array([centre + Vector2(-21.0, 20.0), centre + Vector2(21.0, -20.0)]), 3.0, 0.4)
 			cut.draw(_lines)
 	_lines.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## An instrument's drawing, in its emblem's round, as the table prints it.
+func _draw_drawings() -> void:
+	if _kind != "instrument" or _key == "":
+		return
+	_drawings.draw_set_transform(_ware_rect().get_center(), 0.0, Vector2.ONE * _emblem_scale())
+	ArenaMeans.draw_picture(_drawings, _key, ArenaMeans.WAX_LINE if ArenaMeans._his(_key) else ArenaMeans.PENCIL)
+	_drawings.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 ## What lies over the ware: its name, the ring of a lit slot, the mark of one that is not

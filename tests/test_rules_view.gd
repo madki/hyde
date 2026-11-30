@@ -231,7 +231,7 @@ func test_night_and_dawn() -> void:
 
 func test_notebook() -> void:
 	var run := at(fresh({}, 5), 0, 1)
-	eq(RulesView.table(run).notebook, null, "without the Notebook nothing of the draw pile is shown")
+	eq(RulesView.table(run).notebook, null, "without the Hand Lens nothing of the draw pile is shown")
 	run.instruments.append("notebook")
 	var v := RulesView.table(run)
 	var top: Array = run.draw.slice(-3)
