@@ -1,7 +1,7 @@
 class_name ArenaCardNote
 extends PanelContainer
 ## The note a card has when the pointer rests on it, on the paper of the story's page
-## (StoryPage.paper), written in chalk. A Root's note is a picture of it being scored
+## (StoryPage.paper), written in chalk. A Root's note is what it scores, in three lines
 ## (ArenaScoreNote): its chips, what its gauges add and the mult they pay. A Factor's is words,
 ## 14 px: the other man's reading of it. The hand adds under either, in words, why a card
 ## cannot be played.
@@ -11,11 +11,6 @@ extends PanelContainer
 
 ## The words are broken into lines no wider than this, in pixels.
 var width := 330.0
-## True to lay a Root's picture wide and low, for a place with little height.
-var wide := false:
-	set(value):
-		wide = value
-		_picture.wide = value
 
 var _rows := VBoxContainer.new()
 var _picture := ArenaScoreNote.new()

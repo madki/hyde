@@ -6,7 +6,7 @@ extends Control
 ## (ArenaLayout.reward_none). The keys 1 to 3 take a card too, and 0 or Esc takes none.
 ##
 ## A card the pointer rests on (ArenaViews.REST seconds, still) has its note, the hand's
-## (ArenaCardNote), a Root's picture laid wide: what it is and what it is worth now. The caption lies on the row's top,
+## (ArenaCardNote): what it is and what it is worth now. The caption lies on the row's top,
 ## so the note opens under "Take none", in the hand's zone, which is empty then, at the page's
 ## middle whichever card it is of. With `--shot`, `--reward_note=<place>` (from 0) holds the
 ## note of that card open, for the still.
@@ -68,7 +68,6 @@ func _init() -> void:
 	ArenaControls.dress_dark(_none)
 	_none.pressed.connect(_pick_by_player.bind(-1))
 	add_child(_none)
-	_note.wide = true
 	add_child(_note)
 	set_process(false)
 
