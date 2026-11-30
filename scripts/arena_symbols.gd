@@ -12,10 +12,12 @@ extends Control
 ## tallies to the right, both at one pitch so the longer side is the side ahead, with the two
 ## counts at the banner's ends.
 ##
-## Resting the pointer on a gauge opens its ledger to the right of the column: what each of
-## its three gauges pays now (from the run's numbers, `set_dials`), how each is earned, how
-## many Paper and Ink Roots of it the deck holds, and what one of each is worth now. When a gauge changes, what changed is written there too for a moment, by name
-## ("Craving 2"), level with the gauge; not while `show_numbers(true)` is on.
+## Each gauge has three places for the pointer, from left to right: Habit, the meter (the
+## drawing, the pips and the bar) and Temper. Resting on one opens its note to the right of the
+## column (ArenaGaugeNote, from the run's numbers, `set_dials`): what that side's Root scores
+## now and how the gauge is earned, or for the meter where its pips go. When a gauge changes,
+## what changed is written there too for a moment, by name ("Craving 2"), level with the
+## gauge. Neither shows while `show_numbers(true)` is on.
 ##
 ## Nothing here works out a rule, and nothing moves at rest. Give it RulesView.table() with
 ## `show_table` to set it at once. The beats of a move then drive it, each call a coroutine to
@@ -92,18 +94,10 @@ const LINE_SLOT_MIN := 5.0
 const LINE_NEAR := 2
 ## How much larger the line is drawn at the centre of the page.
 const GROW_SCALE := 1.6
-## The ledger's width (its height is its lines'), how far right of the column it and a
-## change's number stand, the room inside its edge, the size of its words and of its head, the
-## room between two of its parts, and how long the pointer rests on a gauge before it opens.
-const LEDGER := Vector2(440.0, 0.0)
-const LEDGER_GAP := 8.0
-const LEDGER_PAD := 10.0
-const LEDGER_SIZE := 14
-const LEDGER_HEAD := 15
-const LEDGER_STEP := 6.0
-## The room between two lines of the ledger's words, over their size.
-const LEDGER_LEADING := 4.0
-const LEDGER_REST := 0.15
+## How far right of the column a gauge's note and a change's number stand, and how long the
+## pointer rests on a part of a gauge before its note opens.
+const BESIDE_GAP := 8.0
+const REST := 0.15
 ## The size a change's number is written at, and from one line of them to the next.
 const NOTE_SIZE := 15
 const NOTE_STEP := 17.0
@@ -124,7 +118,7 @@ const SURFACE := Palette.NIGHT_2
 const FRAME := Palette.CHALK_2
 const MARK := Palette.CHALK
 const INK := Palette.HYDE
-## Each gauge's own colour: its tallies, its ghosts, its words and its line in the ledger.
+## Each gauge's own colour: its tallies, its ghosts and its words.
 const TEMPER := Palette.TEMPER
 const HABIT := Palette.HABIT
 ## The size of the words a gauge that pays stands beside it.
@@ -152,9 +146,13 @@ var _lead := 0.0
 var _flood := 0.0
 var _lock := 0.0
 var _numbers := false
+## The part of a gauge whose note is open, as "lamp/temper", or "".
 var _hover := ""
-## The gauge under the pointer whose ledger opens when the pointer has rested (LEDGER_REST).
+## The part under the pointer, whose note opens when the pointer has rested (REST).
 var _pending := ""
+var _note_box := ArenaGaugeNote.new()
+## What the open note was last filled from, so that it is filled again only when that changes.
+var _note_for := []
 var _rest := Timer.new()
 ## The numbers the run plays by, for what each gauge pays: the game's own until set_dials.
 var _dials := RulesDials.new()
@@ -196,9 +194,10 @@ func _init() -> void:
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(child)
 	_rest.one_shot = true
-	_rest.wait_time = LEDGER_REST
+	_rest.wait_time = REST
 	_rest.timeout.connect(_rested)
 	add_child(_rest)
+	add_child(_note_box)
 	_measure()
 
 
@@ -257,25 +256,47 @@ func set_roots(sym: String, paper: int, ink: int, paper_chips: int, ink_chips: i
 	s.ink = ink
 	s.paper_chips = paper_chips
 	s.ink_chips = ink_chips
-	_text.queue_redraw()
+	_sync_note()
 
 
-## The numbers the run plays by (`run.dials`): the ledger says from them what each gauge pays.
+## The numbers the run plays by (`run.dials`): a gauge's note says from them what it pays.
 func set_dials(dials: RulesDials) -> void:
 	_dials = dials
-	_text.queue_redraw()
+	_note_for = []
+	_redraw()
 
 
-## While on (its bench sets it), the gauges show no ledger and no change's number.
+## While on (its bench sets it), the gauges open no note and show no change's number.
 func show_numbers(on: bool) -> void:
 	_numbers = on
 	_redraw()
 
 
-## Shows a symbol's detail as if it were hovered ("" for none): for screenshots.
-func hover_symbol(sym: String) -> void:
-	_hover = sym
-	_text.queue_redraw()
+## Opens the note of one part of a symbol's gauge, as if the pointer rested there: `part` is
+## "habit", "craving" (the meter) or "temper"; `sym` "" closes it. For screenshots too.
+func hover_part(sym: String, part: String = "craving") -> void:
+	_hover = "" if sym == "" else sym + "/" + part
+	_sync_note()
+
+
+## Fills the open note again if what it shows has changed, and puts it in its place: right of
+## the column, its top at the readout's, so that it lies under the line's banner and above the
+## hand, whichever gauge it is.
+func _sync_note() -> void:
+	if _hover == "" or _numbers:
+		_note_box.visible = false
+		_note_for = []
+		return
+	var sym := _hover.get_slice("/", 0)
+	var part := _hover.get_slice("/", 1)
+	var s: Dictionary = _s[sym]
+	var now := [_hover, s.craving, s.habit, s.temper, s.paper_chips, s.ink_chips]
+	if now != _note_for:
+		_note_for = now
+		_note_box.show_part(sym, part, s, _dials)
+	var at := Vector2(_beside_x(), ArenaLayout.readout(size).position.y)
+	_note_box.position = at.clamp(Vector2.ZERO, (size - _note_box.size).max(Vector2.ZERO))
+	_note_box.visible = true
 
 
 # --- Ghost marks ----------------------------------------------------------------------------
@@ -612,6 +633,7 @@ func _redraw() -> void:
 	_measure()
 	for child: Control in [_back, _drawings, _lines, _fills, _text]:
 		child.queue_redraw()
+	_sync_note()
 
 
 # --- Where things are -----------------------------------------------------------------------
@@ -688,9 +710,9 @@ func _gauge_rect(sym: String) -> Rect2:
 	return _g[sym].rect
 
 
-## Where what stands beside the column begins: the ledger, and a change's number.
+## Where what stands beside the column begins: a gauge's note, and a change's number.
 func _beside_x() -> float:
-	return ArenaLayout.symbols(size).end.x + LEDGER_GAP
+	return ArenaLayout.symbols(size).end.x + BESIDE_GAP
 
 
 ## The height of the middle of a symbol's gauge.
@@ -787,18 +809,30 @@ func _has_point(point: Vector2) -> bool:
 	return false
 
 
-## A gauge's ledger opens once the pointer has rested on it, so that crossing the column does
-## not flash one ledger after another; it closes as soon as the pointer leaves the gauge.
+## The part of a gauge under `point`, as "lamp/temper", or "": Habit up to the drawing, the
+## meter from the drawing to the bar, Temper after it. A side with only its dash has its part.
+func _part_at(point: Vector2) -> String:
+	for sym in SYMS:
+		var g: Dictionary = _g[sym]
+		if not (g.rect as Rect2).has_point(point):
+			continue
+		if point.x < float(g.sketch_x) - SKETCH_W * 0.5 - 1.5:
+			return sym + "/habit"
+		if point.x < float(g.bar_x) + 3.0:
+			return sym + "/craving"
+		return sym + "/temper"
+	return ""
+
+
+## A part's note opens once the pointer has rested on it, so that crossing the column does not
+## flash one note after another; it closes as soon as the pointer leaves that part.
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		var over := ""
-		for sym in SYMS:
-			if _gauge_rect(sym).has_point(event.position):
-				over = sym
+		var over := _part_at(event.position)
 		if over == _hover and over != "":
 			return
 		if _hover != "":
-			hover_symbol("")
+			hover_part("")
 		_pending = over
 		if over == "":
 			_rest.stop()
@@ -808,7 +842,7 @@ func _gui_input(event: InputEvent) -> void:
 
 func _rested() -> void:
 	if _pending != "":
-		hover_symbol(_pending)
+		hover_part(_pending.get_slice("/", 0), _pending.get_slice("/", 1))
 
 
 func _notification(what: int) -> void:
@@ -816,7 +850,7 @@ func _notification(what: int) -> void:
 		_pending = ""
 		_rest.stop()
 		if _hover != "":
-			hover_symbol("")
+			hover_part("")
 
 
 # --- Drawing --------------------------------------------------------------------------------
@@ -1048,8 +1082,7 @@ func _draw_fills() -> void:
 		_fills.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-## The numbers when they show, the slip of a rollover's card, the line's counts, and the
-## ledger.
+## The numbers when they show, the slip of a rollover's card, and the line's counts.
 func _draw_text() -> void:
 	var edge := Color(Palette.OUTLINE, 0.85)
 	for sym in SYMS:
@@ -1100,8 +1133,6 @@ func _draw_text() -> void:
 	# Ink's count in Hyde's light while Ink is near.
 	_text.draw_string(_heavy, xf * Vector2(LINE_HALF - LINE_NOTCH - 5.0, 0.0) + Vector2(-ink_w, drop), ink_text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1.0, ink_px, INK if _line_near() else Palette.CHALK)
-	if _hover != "" and not _numbers:
-		_draw_ledger(_hover)
 
 
 ## The words of a gauge that pays ("Temper 2"), just right of its slip and level with it, in
@@ -1116,93 +1147,6 @@ func _draw_pay(sym: String, edge: Color) -> void:
 	var at := Vector2(_pay_x(sym), _gauge_rect(sym).get_center().y + _heavy.get_ascent(PAY_SIZE) * 0.36)
 	_text.draw_string_outline(_heavy, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, PAY_SIZE, 4, Color(edge, edge.a * a))
 	_text.draw_string(_heavy, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, PAY_SIZE, Color(colour, a))
-
-
-## A symbol's ledger, to the right of the column, its top at the readout's, so that it lies
-## under the line's banner and not on it, and above the hand: what its three
-## gauges pay now, how each is earned, and its two Roots in the deck with their worth.
-func _draw_ledger(sym: String) -> void:
-	var parts := _ledger_parts(sym)
-	var inner := LEDGER.x - LEDGER_PAD * 2.0
-	var height := LEDGER_PAD * 2.0
-	for part: Dictionary in parts:
-		part.lines = _wrap(part.font, part.text, part.size, inner)
-		height += float(part.gap) + (part.lines as PackedStringArray).size() * (part.size + LEDGER_LEADING)
-	# At the readout's top whichever gauge is hovered: lower, the hand would cover its foot.
-	var top := ArenaLayout.readout(size).position.y
-	var box := Rect2(Vector2(_beside_x(), top), Vector2(LEDGER.x, height))
-	box.position = box.position.clamp(Vector2.ZERO, (size - box.size).max(Vector2.ZERO))
-	_text.draw_rect(box, SURFACE)
-	_text.draw_rect(box, Palette.RULE, false, 1.5)
-	var x := box.position.x + LEDGER_PAD
-	var y := box.position.y + LEDGER_PAD
-	for part: Dictionary in parts:
-		var gap: float = part.gap
-		y += gap
-		if part.rule:
-			var at := y - gap * 0.5
-			_text.draw_line(Vector2(x, at), Vector2(box.end.x - LEDGER_PAD, at), Palette.RULE, 1.0)
-		var font: Font = part.font
-		var px: int = part.size
-		for line in part.lines as PackedStringArray:
-			_text.draw_string(font, Vector2(x, y + font.get_ascent(px)), line, HORIZONTAL_ALIGNMENT_LEFT, -1.0, px, part.colour)
-			y += px + LEDGER_LEADING
-
-
-## Words broken into lines no wider than `width`, at word ends.
-static func _wrap(font: Font, text: String, px: int, width: float) -> PackedStringArray:
-	var out := PackedStringArray()
-	var line := ""
-	for word in text.split(" ", false):
-		var next := word if line == "" else line + " " + word
-		if line != "" and font.get_string_size(next, HORIZONTAL_ALIGNMENT_LEFT, -1.0, px).x > width:
-			out.append(line)
-			line = word
-		else:
-			line = next
-	if line != "":
-		out.append(line)
-	return out
-
-
-## The ledger's words, from the top down, each {text, font, size, colour, gap (the room over
-## it), rule (a rule in that room)}. Every number is the run's: the gauges from the table,
-## what they pay from the dials.
-func _ledger_parts(sym: String) -> Array[Dictionary]:
-	var s: Dictionary = _s[sym]
-	var d := _dials
-	var paper: String = RulesConfig.root_paper(sym)
-	var ink: String = RulesConfig.root_ink(sym)
-	var out: Array[Dictionary] = []
-	var add := func(text: String, font: Font, px: int, colour: Color, gap: float, rule: bool = false) -> void:
-		out.append({"text": text, "font": font, "size": px, "colour": colour, "gap": gap, "rule": rule})
-	add.call(Text.say("hover.ledger.head", {"root": RulesConfig.root_label(sym), "paper": paper, "ink": ink}), _heavy, LEDGER_HEAD,
-			Palette.CHALK, 0.0)
-	var habit := int(s.habit)
-	if habit > 0:
-		add.call(Text.say("hover.ledger.habit", {"habit": habit, "ink": ink, "chips": int(d.habit_chips) * habit,
-				"mult": int(d.habit_mult) * habit}), _heavy, LEDGER_SIZE, HABIT, LEDGER_STEP)
-	else:
-		add.call(Text.say("hover.ledger.habit_none"), _heavy, LEDGER_SIZE, HABIT, LEDGER_STEP)
-	var craving := int(s.craving)
-	add.call(Text.say("hover.ledger.craving" if craving > 0 else "hover.ledger.craving_none", {"craving": craving,
-			"cap": int(d.craving_cap), "ink": ink, "chips": int(d.craving_chips) * craving}), _heavy, LEDGER_SIZE,
-			Palette.CHALK, LEDGER_STEP)
-	var temper := int(s.temper)
-	if temper > 0:
-		add.call(Text.say("hover.ledger.temper", {"temper": temper, "paper": paper, "chips": int(d.temper_chips) * temper,
-				"mult": int(d.temper_mult) * temper}), _heavy, LEDGER_SIZE, TEMPER, LEDGER_STEP)
-	else:
-		add.call(Text.say("hover.ledger.temper_none"), _heavy, LEDGER_SIZE, TEMPER, LEDGER_STEP)
-	var rise: String = RulesConfig.hand_name("stirring")
-	var turn: String = RulesConfig.hand_name("sublimation")
-	add.call(Text.say("hover.ledger.rise", {"ink": ink, "rise": rise, "turn": turn, "paper": paper}), _slanted,
-			LEDGER_SIZE, Palette.CHALK_2, LEDGER_STEP * 2.0, true)
-	add.call(Text.say("hover.ledger.in_deck", {"n": int(s.paper), "card": paper, "chips": int(s.paper_chips)}), _slanted,
-			LEDGER_SIZE, Palette.CHALK_2, LEDGER_STEP * 2.0, true)
-	add.call(Text.say("hover.ledger.in_deck", {"n": int(s.ink), "card": ink, "chips": int(s.ink_chips)}), _slanted,
-			LEDGER_SIZE, Palette.CHALK_2, 0.0)
-	return out
 
 
 # --- Shapes ---------------------------------------------------------------------------------

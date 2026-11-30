@@ -226,7 +226,7 @@ func _show_note() -> void:
 
 
 # True while a note may open: no move plays, and no notice or piles' view is up. (A gauge's
-# ledger opens only while the pointer rests on its gauge, where none of these things lies.)
+# note opens only while the pointer rests on its gauge, where none of these things lies.)
 func _quiet_ok() -> bool:
 	if _deck.visible or t.waiting_press:
 		return false
