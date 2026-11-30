@@ -92,10 +92,10 @@ rules.night.5.twist,No draught and no salt work in the scene.,"What night 5's sc
 rules.why.not_now,Not now.,A move asked for at a time it cannot be made,60 chars
 rules.why.play.choose,Choose cards for a hand.,Play pressed with no card chosen,60 chars
 rules.why.play.too_many,A hand is up to {max} cards.,Play pressed with more cards chosen than a hand may hold,60 chars
-rules.why.play.paper_as_hyde,Jekyll's Roots cannot be played while Hyde has the table.,A Paper Root chosen while Hyde has the table,60 chars
+rules.why.play.paper_as_hyde,Hyde cannot play Jekyll's Roots.,A Paper Root chosen while Hyde has the table,60 chars
 rules.why.tame.one,{hand} turns one of his Roots.,"Tame the Other with more than one Ink Root, without the Glass saucers",60 chars
 rules.why.tame.two,{hand} turns two of his Roots at most.,"Tame the Other with more than two Ink Roots, with the Glass saucers",60 chars
-rules.why.tame.beside,{ink} turns only beside {paper}.,Tame the Other with an Ink Root whose Paper twin is not in the play,60 chars
+rules.why.tame.beside,Jekyll can play {ink} only beside {paper}.,Tame the Other with an Ink Root whose Paper twin is not in the play,60 chars
 rules.why.tame.spare.one,"{hand} takes one of Jekyll's Roots, its ink twin, and one Factor at most.","Tame the Other with a Paper Root to spare, without the Glass saucers",60 chars
 rules.why.tame.spare.two,"{hand} takes his Roots beside their paper twins, and one Factor at most.","Tame the Other with a Paper Root to spare, with the Glass saucers",60 chars
 rules.why.tame.factors,{hand} holds one Factor at most.,Tame the Other with more than one Factor,60 chars

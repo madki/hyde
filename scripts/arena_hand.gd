@@ -34,9 +34,9 @@ extends Control
 ## {centre (on the page), turn (degrees), size (the card's scale there)}.
 ##
 ## On the arena's page, a card the pointer rests on (ArenaViews.REST seconds, still) has a
-## note above the row, in the look of the page's other notes: what the card is and, for a Root,
-## how its chips are made up and what it is worth now; for a Factor, the other man's reading of
-## it; for a card printed dark, the rules' answer to playing it. None opens while a move
+## note above the row, on the paper of the story's page: for a Root, a picture of it being
+## scored (its chips, what its gauges add, the mult they pay); for a Factor, the other man's
+## reading of it; for a card printed dark, under either, the rules' answer to playing it. None opens while a move
 ## plays, a notice or the help book is up, or the piles' view is open.
 ## `--card_note=<place>` (from 0) raises that card of the first hand and holds its note open,
 ## for a still.
@@ -113,7 +113,7 @@ var _noted: ArenaCard
 var _note_wait: ArenaCard
 var _note_left := 0.0
 var _note_point := Vector2.INF
-## The table the hand shows, for the note's words.
+## The table the hand shows, for the note.
 var _table: Dictionary = {}
 ## The place of the card whose note `--card_note` holds open, or -1.
 var _forced_note := int(Shot.arg("card_note")) if Shot.has_arg("card_note") else -1
@@ -672,7 +672,7 @@ const NOTE_GAP := 8.0
 const NOTE_TILT_ROOM := 6.0
 
 
-# The note (ArenaCardNote), in the look of the page's other notes.
+# The note (ArenaCardNote), on the paper of the story's page.
 func _build_note() -> void:
 	_note.width = NOTE_WIDTH
 	add_child(_note)
@@ -714,12 +714,10 @@ func _note_ok() -> bool:
 
 
 func _open_note(card: ArenaCard) -> void:
-	var words := _note_words_of(card)
-	if words == "":
+	if not _fill_note(card):
 		_close_note()
 		return
 	_noted = card
-	_note.say(words)
 	move_child(_note, get_child_count() - 1)
 	_note.visible = true
 	_place_note()
@@ -770,20 +768,22 @@ func _place_note() -> void:
 	_note.position = Vector2(x, maxf(8.0, top - NOTE_TILT_ROOM - NOTE_GAP - extent.y))
 
 
-# The note's words for this card: what it is and, printed dark, why it cannot be played. The
-# numbers are the run's dials and the table's; the reason is the rules' answer to playing it.
-func _note_words_of(card: ArenaCard) -> String:
+# Fills the note for this card: what it is and, under it, why it cannot be played. The numbers
+# are the run's dials and the table's; the reason is the rules' answer to playing it. False if
+# the card is not in the table's hand.
+func _fill_note(card: ArenaCard) -> bool:
 	var entry := {}
 	for e: Dictionary in _table.get("hand", []):
 		if int(e.id) == card.card_id:
 			entry = e
 	var arena := get_parent()
 	if entry.is_empty() or arena == null or not arena.has_method("run"):
-		return ""
+		return false
 	var run: RulesRun = arena.call("run")
-	var out := ArenaCardNote.words(entry, _table.symbols, run.dials, _table.stance)
+	var reason := ""
 	if not entry.playable:
 		var answer := RulesView.preview(run, [card.card_id])
-		if not answer.ok and String(answer.reason) != "":
-			out += "\n" + String(answer.reason)
-	return out
+		if not answer.ok:
+			reason = String(answer.reason)
+	_note.show_card(entry, _table.symbols, run.dials, _table.stance, reason)
+	return true

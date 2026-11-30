@@ -259,7 +259,8 @@ static func _step(t: ArenaTable, step: Dictionary, n: int, laid: Dictionary, eye
 			at = t.means.spot("hcane") + Vector2(0.0, -ArenaMeans.ROUND_R - 6.0)
 	if words != "" and at != Vector2.ZERO:
 		ArenaPop.text(t.beats, t.travel, at, words, colour,
-				_pop_size(20 if step.chips != 0 or step.mult != 0 else 15, climb), _pop_rise(climb))
+				_pop_size(ArenaPop.NUMBER_SIZE if step.chips != 0 or step.mult != 0 else ArenaPop.WORDS_SIZE, climb),
+				_pop_rise(climb))
 	if step.chips != 0:
 		if step.chips > 0:
 			_ramp(t, "chips", ramp)
@@ -300,10 +301,10 @@ static func _gauge_chips(t: ArenaTable, step: Dictionary, card: ArenaCard, colou
 	if given <= 0 or given >= step.chips:
 		return false
 	var at := _above(card)
-	var big := _pop_size(20, climb)
+	var big := _pop_size(ArenaPop.NUMBER_SIZE, climb)
 	ArenaPop.text(t.beats, t.travel, at, "+%d" % (step.chips - given), colour, big, _pop_rise(climb))
 	ArenaPop.text(t.beats, t.travel, at + Vector2(0.0, big), Text.say("notices.pop." + row, {"chips": given}),
-			_gauge_colour(row), _pop_size(15, climb), _pop_rise(climb))
+			_gauge_colour(row), _pop_size(ArenaPop.WORDS_SIZE, climb), _pop_rise(climb))
 	return true
 
 

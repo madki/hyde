@@ -19,7 +19,7 @@ func test_chosen_cards() -> void:
 	eq(p.ev.parts.map(func(x: Dictionary) -> int: return x.v), [55, 15, 15, 15, 10, 10], "the parts of the chips")
 	eq(p.ev.mult_parts.map(func(x: Dictionary) -> Array: return [x.label, x.v]), [["Master the Self", 5], ["Temperance", 2]], "the parts of the mult")
 	p = RulesView.preview(run, [h[5].id])
-	eq([p.ok, p.reason], [false, "Corruption turns only beside Piety."], "a play that is not allowed, and why")
+	eq([p.ok, p.reason], [false, "Jekyll can play Corruption only beside Piety."], "a play that is not allowed, and why")
 	eq(RulesView.table(run).play, null, "nothing chosen: no preview")
 	ok(not RulesView.preview(run, []).ok and not RulesView.preview(run, [999]).ok, "the chosen cards must be in the hand")
 

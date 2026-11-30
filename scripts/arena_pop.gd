@@ -15,6 +15,10 @@ const OUTLINE := Color(Palette.OUTLINE, 0.9)
 ## How far a number rises, in pixels, and how long it is on the page.
 const RISE := 30.0
 const TIME := 0.55
+## The size a number is written at ("+15", "+2 mult"), and a number with a gauge's name or a
+## few words, before a play's ramp makes them larger.
+const NUMBER_SIZE := 20
+const WORDS_SIZE := 15
 ## A gauge's tally mark: its height and its stroke, in pixels.
 const TALLY_H := 10.0
 const TALLY_W := 2.4
@@ -48,7 +52,7 @@ static func man(hyde: bool) -> Color:
 ## `text` rises from `at` (a point on the page) on `layer` and fades: `font_size` tall, `rise`
 ## pixels in the same time, so that a larger one rises further.
 static func text(beats: ArenaBeats, layer: Control, at: Vector2, words: String, colour: Color,
-		font_size: int = 20, rise: float = RISE) -> void:
+		font_size: int = NUMBER_SIZE, rise: float = RISE) -> void:
 	var label := _label(layer, at, words, colour, font_size)
 	var t := beats.tween()
 	t.tween_property(label, "position:y", label.position.y - rise, TIME) \
@@ -62,7 +66,7 @@ static func text(beats: ArenaBeats, layer: Control, at: Vector2, words: String, 
 ## gauge pays, from the gauge into the mult. Returns the end of the flight.
 static func fly_text(beats: ArenaBeats, layer: Control, from: Vector2, to: Vector2, words: String,
 		colour: Color, time: float) -> Signal:
-	var label := _label(layer, from, words, colour, 20)
+	var label := _label(layer, from, words, colour, NUMBER_SIZE)
 	var end: Vector2 = layer.get_global_transform().affine_inverse() * to - label.size * 0.5
 	var t := beats.tween()
 	t.tween_property(label, "position", end, time).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
@@ -70,20 +74,25 @@ static func fly_text(beats: ArenaBeats, layer: Control, from: Vector2, to: Vecto
 	return t.finished
 
 
-static func _label(layer: Control, at: Vector2, words: String, colour: Color, font_size: int) -> Label:
+## Gives `label` the look of a number that rises from a card: heavy, in `colour`, outlined dark.
+static func dress(label: Label, colour: Color, font_size: int) -> void:
 	if _font == null:
 		_font = FontVariation.new()
 		_font.base_font = ThemeDB.fallback_font
 		_font.variation_embolden = 0.9
-	var label := Label.new()
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.text = words
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_override("font", _font)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", colour)
 	label.add_theme_color_override("font_outline_color", OUTLINE)
 	label.add_theme_constant_override("outline_size", 6)
+
+
+static func _label(layer: Control, at: Vector2, words: String, colour: Color, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = words
+	dress(label, colour, font_size)
 	layer.add_child(label)
 	label.size = label.get_minimum_size()
 	label.position = layer.get_global_transform().affine_inverse() * at - label.size * 0.5
