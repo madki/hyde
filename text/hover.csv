@@ -73,8 +73,8 @@ hover.readout.hunted,hunted: mult halved,"After the hand's name in the readout, 
 hover.card.factor.jekyll,"Factor, Jekyll's face: {face}. Hyde reads it as {other_face}, after a shift: {does}",The pointer rests on a Factor in Jekyll's hand,90 chars
 hover.card.factor.hyde,"Factor, Hyde's face: {face}. Jekyll reads it as {other_face}, after a shift: {does}",The pointer rests on a Factor in Hyde's hand,90 chars
 hover.score.craving,+{chips} Craving,"A Root's note, its first line, for an Ink Root: the chips its Craving adds",24 chars
-hover.score.mult.temper,", once a play","A Root's note, its second line, after the mult a Temper pays (+6 mult)",40 chars
-hover.score.mult.habit,", by every {root} in the play","A Root's note, its second line, after the mult a Habit pays (+1 mult)",40 chars
+hover.score.mult.temper,once a play,"A Root's note, its second line, after the mult a Temper pays (+6 mult)",40 chars
+hover.score.mult.habit,for every {root} in play,"A Root's note, its second line, after the mult a Habit pays (+1 mult)",40 chars
 hover.score.total,{chips} chips now,"A Root's note, its third line: what the Root's chips come to",24 chars
 hover.tag.turning,turning +{n},At a card's foot: a Root the chosen play turns to Ink,24 chars
 hover.tag.best,best,At a card's foot: the Root that scores best in the chosen play,24 chars

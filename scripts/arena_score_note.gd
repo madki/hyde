@@ -44,7 +44,7 @@ func show_root(sym: String, ink: bool, gauges: Dictionary, d: RulesDials) -> voi
 	var each: int = d.habit_chips if ink else d.temper_chips
 	chips.add_child(_pop(Text.say("notices.pop." + row, {"chips": each * points}), tint, ArenaPop.WORDS_SIZE, points > 0))
 	add_child(chips)
-	var mult := _row(0)
+	var mult := _row(6)
 	mult.add_child(_pop(Text.say("notices.pop.mult", {"mult": (d.habit_mult if ink else d.temper_mult) * points}),
 			tint, ArenaPop.NUMBER_SIZE, points > 0))
 	mult.add_child(_words(Text.say("hover.score.mult." + row, {"root": RulesConfig.root_name(sym, ink)})))
