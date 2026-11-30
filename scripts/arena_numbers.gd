@@ -681,7 +681,7 @@ func heading_rect() -> Rect2:
 
 
 ## Where a thing a note is about lies, on the page, for a hover: "goal" (the score and the
-## target), "purse" (the sovereigns), "plays" or "discards" (that tally, a little round it).
+## target), "purse" (the sovereigns), "discards" (that tally, a little round it).
 func note_rect(what: String) -> Rect2:
 	var r := Rect2()
 	match what:
@@ -689,10 +689,9 @@ func note_rect(what: String) -> Rect2:
 			r = ArenaLayout.goal(size)
 		"purse":
 			r = ArenaLayout.sovereigns(size)
-		"plays", "discards":
-			var i := 0 if what == "plays" else 1
-			var left := _tally_left(i)
-			r = Rect2(left, _tally_top(i), _tally_zone(i).end.x - TALLY_INSET - left, TALLY_HIGH).grow(6.0)
+		"discards":
+			var left := _tally_left(1)
+			r = Rect2(left, _tally_top(1), _tally_zone(1).end.x - TALLY_INSET - left, TALLY_HIGH).grow(6.0)
 	return get_global_transform() * r
 
 

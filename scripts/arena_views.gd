@@ -6,8 +6,8 @@ extends Control
 ##   twist's block or on the night's heading, the night, its twist and what the dawn brings
 ##   (on the heading, the road under it too); on the restraint track, its limit and why; on
 ##   the line's bar, the Roots on each side and what Ink ahead costs; on the score and target,
-##   what is left to reach and, on the last play, the rescue; on a tally of PLAY or DISCARD,
-##   what is left of it; on the sovereigns, how they are won and spent; on a pile, its count.
+##   what is left to reach and, on the last play, the rescue; on DISCARD's tally, the
+##   discards left; on the sovereigns, how they are won and spent; on a pile, its count.
 ##   None opens over a notice or the piles' view.
 ##   `--hover=<name>` (a name of `_THINGS`, or "night", "twist", "restraint") holds one open
 ##   as though the pointer rested on it, for a still, while a note may open.
@@ -33,7 +33,7 @@ const REST := 0.25
 const NOTE_SIZE := 14
 ## The things a note is about besides the night and the restraint, in the order the pointer
 ## finds them.
-const _THINGS: Array[String] = ["line", "goal", "purse", "plays", "discards", "draw_pile", "discard_pile"]
+const _THINGS: Array[String] = ["line", "goal", "purse", "discards", "draw_pile", "discard_pile"]
 ## The Notebook's first card, from the middle of the draw pile's zone.
 const NOTEBOOK_FROM_PILE := Vector2(-20.0, -104.0)
 ## How long after the pointer has left a gauge the help book still opens at the gauges' page,
@@ -278,7 +278,7 @@ func _rect_of(name: String) -> Rect2:
 			return t.numbers.restraint.get_global_rect()
 		"line":
 			return t.symbols.line_rect()
-		"goal", "purse", "plays", "discards":
+		"goal", "purse", "discards":
 			return t.numbers.note_rect(name)
 		"draw_pile":
 			return t.piles.pile("draw").get_global_rect()
@@ -299,8 +299,8 @@ func _words_of(name: String) -> String:
 			return _goal_words()
 		"purse":
 			return _purse_words()
-		"plays", "discards":
-			return _tally_words(name)
+		"discards":
+			return _discards_words()
 		"draw_pile", "discard_pile":
 			return _pile_words(name)
 	return ""
@@ -467,11 +467,8 @@ func _purse_words() -> String:
 	])
 
 
-func _tally_words(which: String) -> String:
-	var n := int(_table[which])
-	if which == "plays":
-		return Text.say("hover.plays.left.one" if n == 1 else "hover.plays.left.many", {"n": n}) + "\n" \
-				+ Text.say("hover.plays.pay", {"pay": int(t.run.dials.unused_play_pay)})
+func _discards_words() -> String:
+	var n := int(_table.discards)
 	if n == 0:
 		return Text.say("hover.discards.none")
 	return Text.say("hover.discards.left.one" if n == 1 else "hover.discards.left.many", {"n": n})
