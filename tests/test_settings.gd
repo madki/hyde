@@ -105,6 +105,28 @@ func test_story_off_tells_no_entry_but_the_command_line_story_still_does() -> vo
 	settings.story = kept
 
 
+func test_an_entry_queued_before_story_is_turned_off_is_not_told() -> void:
+	var settings: Node = Engine.get_main_loop().root.get_node_or_null("Settings")
+	if settings == null or _driven_by_cut_args() or Shot.has_arg("story"):
+		ok(false, "needs the Settings autoload and a command line that leaves the story to it")
+		return
+	var kept: bool = settings.story
+	settings.story = true
+	var t := ArenaTable.new()
+	t.run = Rules.new_run({}, 1)
+	t.beats = ArenaBeats.new()
+	ArenaStory.add(t, ["night.1"])
+	eq(t.beats._queue.size(), 1, "Story on: the night's line is queued")
+	settings.story = false
+	if t.beats._queue.size() == 1:
+		# Told, it would lay a page over the table (and fail here, with no arena).
+		await t.beats._queue[0].call.call()
+	ok(not t.story_up, "Story turned off meanwhile: the queued entry tells nothing")
+	ok(ArenaStory._queued.is_empty() and ArenaStory._queued_in == null, "and the queue is let go")
+	t.beats.free()
+	settings.story = kept
+
+
 # True when the command line cuts the story (SceneFlow.CUT_ARGS) and does not give --story.
 func _driven_by_cut_args() -> bool:
 	if Shot.has_arg("story"):

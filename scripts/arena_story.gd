@@ -20,7 +20,7 @@ class_name ArenaStory
 ## `story_up` is true.
 ##
 ## With the player's Story switch off (Settings.story) the table tells no entry; an entry
-## already up is finished, and none is told after. Driven from the command line
+## already up is finished, and none is told after, not even one queued before the switch. Driven from the command line
 ## (SceneFlow.CUT_ARGS: the bench, the self-test, a still) it tells none either, since no
 ## player is there to move one on; `--story` tells them there, whatever the switch, and the
 ## bench then presses each page on (ArenaBench), but for the one a still with `--at` is
@@ -85,6 +85,9 @@ static func add(t: ArenaTable, keys: Array[String]) -> void:
 		if is_same(_queued, entry):
 			_queued = []
 			_queued_in = null
+		# The Story switch may have been turned off while the entry waited in the queue.
+		if not on():
+			return
 		t.freshen()
 		await _tell_over(t, entry))
 
