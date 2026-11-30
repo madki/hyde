@@ -14,8 +14,8 @@ class_name ArenaMomentAfter
 ##
 ## The Craving pips on every face-up Ink Root of the symbol in the hand and in travel follow the
 ## gauge's in the same beat (`follow_craving`). After a symbol's gauges change, the chips on
-## every card of that symbol on the table count to their new value (`recount`). The locks of Truth and Deceit, which landed while the
-## play scored, open and fall away (`unlock`).
+## every card of that symbol on the table count to their new value (`recount`). The locks of
+## Truth and Deceit, which landed while the play scored, open and fall away (`unlock`).
 
 
 ## Seconds the Cheque book's sovereign takes to reach the purse.
