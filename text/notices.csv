@@ -38,7 +38,7 @@ notices.arrival.first_window.title,Hyde arrives,"The notice of Hyde's first arri
 notices.arrival.first_window.1,"The window lets him in unasked, and four of his Vices come with him.","The notice of Hyde's first arrival, by night 4's window before any draught",90 chars
 notices.arrival.first_other.title,Hyde arrives,The notice of Hyde's first arrival by any other road,24 chars
 notices.arrival.first_other.1,"He is here at last, and four of his Vices come with him.",The notice of Hyde's first arrival by any other road,90 chars
-notices.ink_means,"Hyde plays Vices; Jekyll only to tame the Other. Vices ahead as a round ends lose the run.",The second line of every notice of his Vices joining the deck,90 chars
+notices.ink_means,"Only Hyde plays Vices; Jekyll tames them. If they lead as a round ends, the run is lost.",The second line of every notice of his Vices joining the deck,90 chars
 notices.line.stands,"The line: Virtues {paper}, Vices {ink}.",The last line of a notice of his Vices joining the deck: the line as it will stand,90 chars
 notices.brings,{man} brings {names}.,"Whoever arrived brings his own cards to the hand: Jekyll his Virtues, Hyde his Vices",90 chars
 notices.brings.none,He finds none of his own to bring.,"Whoever arrived finds none of his own (Jekyll's Virtues, Hyde's Vices) to bring to the hand",90 chars

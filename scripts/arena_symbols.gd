@@ -171,6 +171,8 @@ var _fills := Control.new()
 var _text := Control.new()
 var _heavy := FontVariation.new()
 var _slanted := FontVariation.new()
+## The room each of the line's counts takes at the banner's ends (_measure_counts).
+var _count_room := LINE_COUNT
 
 
 func _init() -> void:
@@ -202,6 +204,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_measure_counts()
 	resized.connect(_lay_out)
 	_lay_out()
 	# The player's Hover notes switch, turned off while a note is open, closes it.
@@ -762,16 +765,21 @@ func _tally_at(sym: String, row: String, n: int) -> Vector2:
 	return _tally_top(sym, row, mini(n, TALLY_MAX - 1)) + Vector2(0.0, _tally_h(sym, row) * 0.5)
 
 
-## Half the bar between the two counts. A count wider than LINE_COUNT leaves room for, at
-## its largest, takes that room from the bar, at both ends alike so the middle stays put.
+## Half the bar between the two counts: LINE_COUNT at each end, or more when the widest a
+## count can be needs it (_measure_counts), the same at both ends so the middle stays put.
 func _bar_half() -> float:
-	var widest := maxf(_count_width(_paper_words()), _count_width(_ink_words()))
-	return LINE_HALF - maxf(LINE_COUNT, LINE_NOTCH + 5.0 + widest + 6.0)
+	return LINE_HALF - _count_room
 
 
-## A count's width in the line's own coordinates, as large as it grows when it changes.
-func _count_width(words: String) -> float:
-	return _heavy.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 15).x
+## The room each count takes at the banner's ends, from the widest each can be: its words for
+## many, with a two-digit count, as large as it grows when it changes. Measured when the words
+## may have changed, never while drawing.
+func _measure_counts() -> void:
+	var widest := 0.0
+	for key in ["hover.line.paper_count", "hover.line.ink_count"]:
+		var words := Text.say(key, {"n": 88})
+		widest = maxf(widest, _heavy.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 15).x)
+	_count_room = maxf(LINE_COUNT, LINE_NOTCH + 5.0 + widest + 6.0)
 
 
 ## The line's counts, as written at the banner's two ends.
@@ -874,7 +882,10 @@ func _rested() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_MOUSE_EXIT:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_measure_counts()
+		queue_redraw()
+	elif what == NOTIFICATION_MOUSE_EXIT:
 		_pending = ""
 		_rest.stop()
 		if _hover != "":

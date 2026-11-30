@@ -45,8 +45,8 @@ hover.goal.last.2,"turn to Vices one by one, each doubling what the play scored,
 hover.goal.last.3,"is reached; the round then pays nothing. If even all of them fall short, the run is lost.","The score's note at the last play, its third line",90 chars
 hover.twist.coming,IN THE SCENE · {twist},"Top band, in a night's rounds: the twist its scene will have",30 chars
 hover.twist.now,TWIST · {twist},"Top band, in the night's scene: over the twist's wording",30 chars
-hover.line.paper_count,{n} VIRTUES,"The line's banner, at its left end, when the count is not one",24 chars
-hover.line.paper_count.one,{n} VIRTUE,"The line's banner, at its left end, when the count is one",24 chars
+hover.line.paper_count,VIRTUES {n},"The line's banner, at its left end, when the count is not one",24 chars
+hover.line.paper_count.one,VIRTUE {n},"The line's banner, at its left end, when the count is one",24 chars
 hover.line.ink_count,{n} VICES,"The line's banner, at its right end, when the count is not one",24 chars
 hover.line.ink_count.one,{n} VICE,"The line's banner, at its right end, when the count is one",24 chars
 hover.line.roots.one_one,"{paper} Virtue against {ink} Vice, in the whole deck.",The pointer rests on the line: one Virtue and one Vice,90 chars
@@ -74,9 +74,9 @@ hover.score.craving,+{chips} Craving,"A Virtue's or Vice's note, its first line,
 hover.score.mult.temper,once a play,"A Virtue's or Vice's note, its second line, after the mult a Temper pays (+6 mult)",40 chars
 hover.score.mult.habit,for every {root} in play,"A Virtue's or Vice's note, its second line, after the mult a Habit pays (+1 mult)",40 chars
 hover.score.total,Total Chips: {chips},"A Virtue's or Vice's note, its third line: what its chips come to",24 chars
-hover.tag.turning,turning +{n},At a card's foot: a Virtue the chosen play turns to a Vice,24 chars
+hover.tag.turning,turning +{n},At a card's foot: a Vice the chosen play turns back to its Virtue,24 chars
 hover.tag.best,best,At a card's foot: the card that scores best in the chosen play,24 chars
-hover.tag.turns,turns +{n},"At a card's foot: a Virtue that could turn, with the Craving it would add",24 chars
+hover.tag.turns,turns +{n},"At a card's foot: a Vice Jekyll could turn back, with the Craving it would add",24 chars
 hover.tag.line,{n} · line,"At a card's foot, at the last play: the Virtue at risk that would tip the line",24 chars
 hover.tag.at_risk,at risk {n},"At a card's foot, at the last play: a Virtue he would take, in order",24 chars
 hover.last_play.risk,"Last play. If it falls short, he takes these.","The caption at the last play, when Virtues are at risk",90 chars
