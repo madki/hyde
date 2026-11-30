@@ -76,6 +76,8 @@ const BAND := Rect2(7.0, 122.0, 82.0, 11.0)
 const FACTOR_TAG_TOP := 110.0
 ## How far the band's fill goes from the other man's stock towards his deep light.
 const BAND_LIGHT := 0.45
+## Half the height of a capital, as a part of the font's size: the band's name is centred by it.
+const BAND_NAME_CAP := 0.36
 ## The widest a Factor's drawn picture gets: it stays clear of the chips' disc.
 const FACTOR_DRAWING_WIDTH := 42.0
 ## How dark a card that cannot be played now is printed.
@@ -113,10 +115,6 @@ const DRAWING_LIGHT_MATERIAL: ShaderMaterial = preload("res://shaders/card_drawi
 ## A drawing's halo: how much of it is the lines themselves and how much their blur, and how
 ## strong it is.
 const DRAWING_GLOW := Vector3(0.3, 1.1, 0.45)
-
-## The engine's font drawn from distance fields, for `sharp`. Made once, for every card.
-static var _sharp_face: Font
-
 
 ## The card's id in the run, or -1 for a card that is in no deck.
 var card_id := -1
@@ -171,15 +169,6 @@ var foot_strip := 0.0:
 		if not is_equal_approx(value, foot_strip):
 			foot_strip = value
 			_refresh_tag()
-## The card is shown larger than its size (the hand's card under the pointer): its words are
-## drawn from distance fields, sharp at any size, instead of being the small card's words
-## blown up. Off, the usual face is kept, whose small sizes are the crisper.
-var sharp := false:
-	set(value):
-		if value != sharp:
-			sharp = value
-			_set_faces()
-			_refresh()
 ## How far the ink stain of a Root that is Hyde's has come in, 0 to 1. It is
 ## settled (1) at rest, and creeps from 0 when the card becomes Hyde's where it lies.
 var stain := 1.0:
@@ -248,7 +237,9 @@ func _init() -> void:
 
 	# The engine's own plain sans, until the game has its own faces: upright for paper, and
 	# slanted for ink. The narrow and tight faces are for titles squeezed into a strip.
-	_set_faces()
+	for face: FontVariation in [_upright, _slanted, _upright_narrow, _slanted_narrow, _upright_tight,
+			_slanted_tight, _plain, _number]:
+		face.base_font = ThemeDB.fallback_font
 	_upright.variation_embolden = 0.3
 	_slanted.variation_embolden = 0.3
 	_slanted.variation_transform = Transform2D(Vector2(1.0, 0.2), Vector2(0.0, 1.0), Vector2.ZERO)
@@ -342,26 +333,6 @@ func _init() -> void:
 			add_child(_split)
 	_built = true
 	_refresh()
-
-
-## Gives every face of the card the base font `sharp` asks for.
-func _set_faces() -> void:
-	var base: Font = _sharp_base() if sharp else ThemeDB.fallback_font
-	for face: FontVariation in [_upright, _slanted, _upright_narrow, _slanted_narrow, _upright_tight,
-			_slanted_tight, _plain, _number]:
-		face.base_font = base
-
-
-## The engine's font, drawn from distance fields (made the first time it is asked for).
-static func _sharp_base() -> Font:
-	if _sharp_face == null:
-		var face := ThemeDB.fallback_font
-		if face is FontFile:
-			var copy := (face as FontFile).duplicate() as FontFile
-			copy.multichannel_signed_distance_field = true
-			face = copy
-		_sharp_face = face
-	return _sharp_face
 
 
 ## Shows one card of RulesView.table().hand: {id, t, key, ink, name, chips, base, gauge, text,
@@ -605,6 +576,12 @@ func _refresh_band() -> void:
 	if tucked:
 		_band_name.size.x = maxf(16.0, foot_strip - _band_name.position.x)
 	var fits := _fit(_band_name, font, 9, 1.0, 6)
+	# The name's line is taller than the band: it is placed by its baseline, with the middle of
+	# its capitals on the band's middle, so that it does not hang below the band onto the frame.
+	# Written from the label's top, as the label may be taller than its line.
+	var font_size := _band_name.get_theme_font_size("font_size")
+	_band_name.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_band_name.position.y = BAND.get_center().y + font_size * BAND_NAME_CAP - font.get_ascent(font_size)
 	_band_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if tucked or not fits \
 			else HORIZONTAL_ALIGNMENT_CENTER
 

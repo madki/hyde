@@ -252,8 +252,6 @@ static func _reward(t: ArenaTable) -> void:
 			var entry := RulesView.offer_entry(t.run, key, "jekyll")
 			entries.append(entry)
 			var card := ArenaTravel.make_card(entry)
-			# Laid larger than its own size: its words are drawn sharp.
-			card.sharp = true
 			t.travel.place(card, from, 0.0, 0.5)
 			card.modulate.a = 0.0
 			nodes.append(card)
