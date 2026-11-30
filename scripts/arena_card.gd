@@ -155,6 +155,16 @@ var chosen := false:
 		if value != chosen:
 			chosen = value
 			_light_rim()
+## The chosen card's rim light: its line's width in pixels, and how bright the glow beyond it
+## is (1 as on the table). The shop asks for less.
+var rim_width := 1.5:
+	set(value):
+		rim_width = value
+		_set_body("rim_width", value)
+var rim_glow := 1.0:
+	set(value):
+		rim_glow = value
+		_set_body("rim_glow", value)
 ## How much of the card's width shows, from its left edge, while another card lies over the
 ## rest: the title is then written in that much. 0 for a card that shows whole.
 var strip := 0.0:
@@ -437,6 +447,8 @@ func _refresh() -> void:
 	body.set_shader_parameter("seed", float(rng_seed))
 	body.set_shader_parameter("rim_colour", Palette.HYDE if ink else Palette.JEKYLL)
 	body.set_shader_parameter("rim_strength", _rim)
+	body.set_shader_parameter("rim_width", rim_width)
+	body.set_shader_parameter("rim_glow", rim_glow)
 	body.set_shader_parameter("stain", stain if _stained() else 0.0)
 	body.set_shader_parameter("stain_shown", _stain_shown)
 	body.set_shader_parameter("flow", 1.0 if _flows() else 0.0)
