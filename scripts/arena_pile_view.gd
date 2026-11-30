@@ -23,7 +23,7 @@ extends Control
 signal closed
 
 ## The size of a card in the view, of its full size.
-const CARD_SCALE := 1.0
+const CARD_SCALE := 0.85
 ## The room between two cards, across and down.
 const GAP := Vector2(9.0, 12.0)
 ## The time the shade takes to fall, and to lift again.
