@@ -24,8 +24,9 @@ extends Control
 ## beside it, towards the page's middle, and before use marks what will change: hovering salt that can be taken outlines
 ## the paper as spent. What lies outside this element (the restraint as stored drops, the
 ## stored drops struck through) is for the arena to mark: `preview_changed` says which to
-## show. Hovering an instrument shows its name, what it does and whose it is in a note left of
-## the grid, level with the emblem's top. Nothing asks "are you sure".
+## show. Hovering an instrument shows its name, what it does and whose it is in a note just left
+## of the emblem, level with its top. Every note lies over the emblems and the page's other
+## elements. Nothing asks "are you sure".
 ##
 ## Pressing the flask or the salt only sends `drink_pressed` or `salt_pressed`, and only when
 ## it can be used. What a drink and a dose do is the arena's.
@@ -199,6 +200,8 @@ var _fills := Control.new()
 var _drawings := Control.new()
 var _lines := Control.new()
 var _text := Control.new()
+## The hover's note, over everything else on the page: the emblems and the other elements.
+var _note := Control.new()
 var _heavy := FontVariation.new()
 var _slanted := FontVariation.new()
 
@@ -218,13 +221,16 @@ func _init() -> void:
 	_drawings.draw.connect(_draw_drawings)
 	_lines.draw.connect(_draw_lines)
 	_text.draw.connect(_draw_text)
-	for child: Control in [_back, _fills, _drawings, _lines, _text]:
+	_note.draw.connect(_draw_note)
+	_note.z_index = 1
+	for child: Control in [_back, _fills, _drawings, _lines, _text, _note]:
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(child)
 
 
 func _ready() -> void:
 	resized.connect(_lay_out)
+	set_process(false)
 	_lay_out()
 
 
@@ -452,6 +458,7 @@ func _part_exists(part: String) -> bool:
 func _hovered(part: String) -> void:
 	var kind := _preview_kind()
 	_hover = part
+	set_process(part != "")
 	var now := _preview_kind()
 	var usable: bool = (part == "flask" and _draught.ok) or (part == "salt" and _salt.ok)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if usable else Control.CURSOR_ARROW
@@ -459,6 +466,14 @@ func _hovered(part: String) -> void:
 	if now != kind:
 		preview_changed.emit(now)
 
+
+## A notice laid over the page takes the pointer without moving it, so no exit comes: while a
+## note is open, it is closed when one shows, since the note lies over the notice's shade.
+func _process(_delta: float) -> void:
+	for node in get_parent().get_children():
+		if node is ArenaNotice and node.showing:
+			_hovered("")
+			return
 
 func _preview_kind() -> String:
 	if _hover == "flask" and _draught.ok:
@@ -652,12 +667,12 @@ func _tween(seconds: float, apply: Callable) -> void:
 
 
 func _redraw() -> void:
-	for child: Control in [_back, _fills, _drawings, _lines, _text]:
+	for child: Control in [_back, _fills, _drawings, _lines, _text, _note]:
 		child.queue_redraw()
 
 
 func _lay_out() -> void:
-	for child: Control in [_back, _fills, _drawings, _lines, _text]:
+	for child: Control in [_back, _fills, _drawings, _lines, _text, _note]:
 		child.size = size
 	_redraw()
 
@@ -665,7 +680,7 @@ func _lay_out() -> void:
 # --- Drawing --------------------------------------------------------------------------------
 
 
-## The emblems' stock and wax with their shadows, the seals' rims, and the note's card.
+## The emblems' stock and wax with their shadows, and the seals' rims.
 func _draw_back() -> void:
 	_slot_frame(_flask_slot(), DRAUGHT_LIGHT, _flask_ready(), _flask_spent())
 	_slot_frame(_salt_slot(), SALT_LIGHT, _salt_ready(), _salt_spent())
@@ -685,11 +700,6 @@ func _draw_back() -> void:
 		else:
 			_card(_back, _blob(rng, ROUND_R, 0.5, 3), Color(CREAM, laid), Color(SHADOW, SHADOW.a * laid))
 		_back.draw_set_transform_matrix(Transform2D.IDENTITY)
-	var lines := _note_lines()
-	if not lines.is_empty():
-		var box := _note_rect(lines)
-		_back.draw_rect(Rect2(box.position + Vector2(3.0, 4.0), box.size), SHADOW)
-		_back.draw_rect(box, NOTE_CREAM)
 
 
 ## The place of the flask or the paper, in one of three states that differ twice over: at rest
@@ -722,9 +732,9 @@ func _card(item: CanvasItem, edge: PackedVector2Array, colour: Color, shadow: Co
 
 
 ## Where the note of what the pointer is over lies: right of the draught's zone, left of the
-## salt's, and left of the instruments' grid, level with the hovered emblem's top, even over
-## the readout; raised if need be so that its foot stays on the stage. With no emblem hovered,
-## at the grid's top and under the readout's top.
+## salt's, and just left of the hovered emblem, level with its top, over the readout and the
+## row's other emblems if it must; raised if need be so that its foot stays on the stage. With
+## no emblem hovered, left of the grid at its top and under the readout's top.
 func _note_rect(lines: Array) -> Rect2:
 	var height := 14.0
 	for line: Array in lines:
@@ -735,10 +745,12 @@ func _note_rect(lines: Array) -> Rect2:
 	elif _hover == "salt":
 		at = Vector2(_salt_zone().position.x - NOTE_GAP - NOTE_W, _salt_zone().position.y)
 	else:
-		var zone := ArenaLayout.instruments(size)
-		at = Vector2(zone.position.x - NOTE_GAP - NOTE_W, maxf(zone.position.y, ArenaLayout.readout(size).position.y))
 		if _hover.begins_with("inst") and _part_exists(_hover):
-			at.y = _place_of(int(_hover.substr(4))).position.y
+			var place := _place_of(int(_hover.substr(4)))
+			at = Vector2(place.position.x - NOTE_GAP - NOTE_W, place.position.y)
+		else:
+			var zone := ArenaLayout.instruments(size)
+			at = Vector2(zone.position.x - NOTE_GAP - NOTE_W, maxf(zone.position.y, ArenaLayout.readout(size).position.y))
 		at.y = minf(at.y, ArenaLayout.stage(size).end.y - height)
 	at = at.clamp(Vector2.ZERO, (size - Vector2(NOTE_W, height)).max(Vector2.ZERO))
 	return Rect2(at, Vector2(NOTE_W, height))
@@ -952,7 +964,7 @@ func _words_width() -> float:
 					HORIZONTAL_ALIGNMENT_LEFT, -1.0, 14).x)
 
 
-## The draught's words and the doses held, and the hover's note.
+## The draught's words and the doses held.
 func _draw_text() -> void:
 	# The draught: its name, "corked" when it is, and what the next drink costs.
 	var zone := _flask_zone()
@@ -974,15 +986,22 @@ func _draw_text() -> void:
 			CHALK if _salt.ok else CHALK_DIM)
 	if why != "":
 		_write(_slanted, Vector2(left, zone.position.y + 36.0), why, 12, Palette.TWIST if _last else CHALK_DIM)
+
+
+## The hover's note: its card with its shadow, its rule and its lines, on its own layer over
+## the emblems and the page's other elements.
+func _draw_note() -> void:
 	var note := _note_lines()
 	if note.is_empty():
 		return
 	var box := _note_rect(note)
-	_text.draw_rect(box, PENCIL, false, 1.0)
+	_note.draw_rect(Rect2(box.position + Vector2(3.0, 4.0), box.size), SHADOW)
+	_note.draw_rect(box, NOTE_CREAM)
+	_note.draw_rect(box, PENCIL, false, 1.0)
 	var y := box.position.y + 7.0
 	for line: Array in note:
 		var font: Font = _heavy if line[2] else _slanted
-		_text.draw_multiline_string(font, Vector2(box.position.x + 10.0, y + font.get_ascent(NOTE_SIZE)), line[0],
+		_note.draw_multiline_string(font, Vector2(box.position.x + 10.0, y + font.get_ascent(NOTE_SIZE)), line[0],
 				HORIZONTAL_ALIGNMENT_LEFT, NOTE_W - 20.0, NOTE_SIZE, -1, line[1])
 		y += _note_line_height(line)
 

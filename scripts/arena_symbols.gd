@@ -197,12 +197,15 @@ func _init() -> void:
 	_rest.wait_time = REST
 	_rest.timeout.connect(_rested)
 	add_child(_rest)
+	# Over the page's other elements, the flask's and salt's words among them.
+	_note_box.z_index = 1
 	add_child(_note_box)
 	_measure()
 
 
 func _ready() -> void:
 	resized.connect(_lay_out)
+	set_process(false)
 	_lay_out()
 
 
@@ -276,7 +279,17 @@ func show_numbers(on: bool) -> void:
 ## "habit", "craving" (the meter) or "temper"; `sym` "" closes it. For screenshots too.
 func hover_part(sym: String, part: String = "craving") -> void:
 	_hover = "" if sym == "" else sym + "/" + part
+	set_process(_hover != "")
 	_sync_note()
+
+
+## A notice laid over the page takes the pointer without moving it, so no exit comes: while a
+## note is open, it is closed when one shows, since the note lies over the notice's shade.
+func _process(_delta: float) -> void:
+	for node in get_parent().get_children():
+		if node is ArenaNotice and node.showing:
+			hover_part("")
+			return
 
 
 ## Fills the open note again if what it shows has changed, and puts it in its place: just right
