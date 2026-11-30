@@ -762,9 +762,26 @@ func _tally_at(sym: String, row: String, n: int) -> Vector2:
 	return _tally_top(sym, row, mini(n, TALLY_MAX - 1)) + Vector2(0.0, _tally_h(sym, row) * 0.5)
 
 
-## Half the bar between the two counts.
-static func _bar_half() -> float:
-	return LINE_HALF - LINE_COUNT
+## Half the bar between the two counts. A count wider than LINE_COUNT leaves room for, at
+## its largest, takes that room from the bar, at both ends alike so the middle stays put.
+func _bar_half() -> float:
+	var widest := maxf(_count_width(_paper_words()), _count_width(_ink_words()))
+	return LINE_HALF - maxf(LINE_COUNT, LINE_NOTCH + 5.0 + widest + 6.0)
+
+
+## A count's width in the line's own coordinates, as large as it grows when it changes.
+func _count_width(words: String) -> float:
+	return _heavy.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 15).x
+
+
+## The line's counts, as written at the banner's two ends.
+func _paper_words() -> String:
+	return Text.say("hover.line.paper_count.one" if int(_paper) == 1 else "hover.line.paper_count",
+			{"n": int(_paper)})
+
+
+func _ink_words() -> String:
+	return Text.say("hover.line.ink_count.one" if int(_ink) == 1 else "hover.line.ink_count", {"n": int(_ink)})
 
 
 ## One Root's slot on the bar, as wide as the bar shared between all the Roots shown.
@@ -1133,9 +1150,8 @@ func _draw_text() -> void:
 	var xf := _line_xform()
 	var scale := xf.get_scale().x
 	var drop := _heavy.get_ascent(int(round(13.0 * scale))) * 0.36
-	var paper_text := Text.say("hover.line.paper_count.one" if int(_paper) == 1 else "hover.line.paper_count",
-			{"n": int(_paper)})
-	var ink_text := Text.say("hover.line.ink_count.one" if int(_ink) == 1 else "hover.line.ink_count", {"n": int(_ink)})
+	var paper_text := _paper_words()
+	var ink_text := _ink_words()
 	var paper_px := int(round((13.0 + 2.0 * _line_note.paper) * scale))
 	var ink_px := int(round((13.0 + 2.0 * _line_note.ink) * scale))
 	var ink_w := _heavy.get_string_size(ink_text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, ink_px).x
