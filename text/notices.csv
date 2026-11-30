@@ -7,11 +7,10 @@ notices.heading.scene_twist,Scene: {twist},Under the heading of a night's scene:
 notices.controls.play,PLAY,The button that plays the cards chosen,14 chars
 notices.controls.discard,DISCARD,The button that discards the cards chosen,14 chars
 notices.controls.pass,PASS,"The play button, when nothing can be played and no discard is left",14 chars
-notices.controls.pass_tip,Nothing can be played and no discard is left: the play is passed.,The pointer rests on PASS,90 chars
 notices.controls.breaks,he breaks out,"Beside PLAY, when the chosen play would make Hyde break out",24 chars
-notices.not_now,Not now.,The pointer rests on PLAY or DISCARD while a move is played out,60 chars
-notices.controls.no_plays,No plays left.,The pointer rests on PLAY when the round has no plays left,60 chars
-notices.controls.choose_hand,Choose cards for a hand.,The pointer rests on PLAY with no cards chosen,60 chars
+notices.not_now,Not now.,"The pointer rests on DISCARD, or PLAY is clicked, while a move is played out",60 chars
+notices.controls.no_plays,No plays left.,"Left of PLAY, when it is clicked and the round has no plays left",60 chars
+notices.controls.choose_hand,Choose cards for a hand.,"Left of PLAY, when it is clicked with no cards chosen",60 chars
 notices.controls.no_discards,No discards left.,The pointer rests on DISCARD when the round has no discards left,60 chars
 notices.controls.choose_discard,Choose cards to discard.,The pointer rests on DISCARD with no cards chosen,60 chars
 notices.pop.mult,+{mult} mult,A play is scored: the mult a step adds rises over the card,24 chars

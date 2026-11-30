@@ -93,9 +93,6 @@ hover.pile_view.draw.empty,The draw pile is empty.,"The piles' view, under the d
 hover.pile_view.discards.one,"Discards, {n} card","The piles' view, the discards' heading, one card in them",30 chars
 hover.pile_view.discards.many,"Discards, {n} cards","The piles' view, the discards' heading",30 chars
 hover.pile_view.discards.empty,Nothing has been discarded yet.,"The piles' view, under the discards' heading, when there are none",90 chars
-hover.plays.left.one,{n} play left this round.,"The pointer rests on PLAY's tally, one play left",90 chars
-hover.plays.left.many,{n} plays left this round.,The pointer rests on PLAY's tally,90 chars
-hover.plays.pay,A round won pays {pay} sovereign more for each play left.,"PLAY's tally's note, its second line",90 chars
 hover.discards.none,No discards left this round.,"The pointer rests on DISCARD's tally, none left",90 chars
 hover.discards.left.one,{n} discard left: a discard draws new cards and scores nothing.,"The pointer rests on DISCARD's tally, one left",90 chars
 hover.discards.left.many,{n} discards left: a discard draws new cards and scores nothing.,The pointer rests on DISCARD's tally,90 chars
