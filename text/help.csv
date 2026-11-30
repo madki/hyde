@@ -20,7 +20,7 @@ help.picture.men.salt,salt,Page 2's picture: under the arrow from Hyde to Jekyll
 help.3.title,Traits and hands,"Page 3: the symbols, the hands and the Common Traits; the page's heading",60 words (page)
 help.3.1,"Each Virtue and Vice shows a symbol: {symbols}. Their symbols make a play's hand, and each man has his own hands.","Page 3, paragraph 1",
 help.3.2,Jekyll's best need different symbols; Hyde's need Vices alike.,"Page 3, paragraph 2",
-help.3.3,"Common Traits belong to neither man and count for neither side of the line. Both men play them, and each adds what its card says.","Page 3, paragraph 3",
+help.3.3,Common Traits belong to neither man and count for neither side of the line. Both men play them; each one does what its card says.,"Page 3, paragraph 3",
 help.symbols,"{first}, {second} or {third}","Page 3, first paragraph: the three symbols' names in the place of {symbols}",80 chars
 help.picture.hands.roots,Virtues or Vices in the play,Page 3's table of hands: the heading of the column of Virtues and Vices,30 chars
 help.picture.hands.jekyll,Jekyll,Page 3's table of hands: the heading of Jekyll's column,30 chars

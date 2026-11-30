@@ -34,8 +34,8 @@ rules.factor.pen.ink_text,Adds {pen_mult} mult for each Vice in the largest matc
 rules.factor.cane.label,Key,The name of the cane Common Trait's symbol,24 chars
 rules.factor.cane.paper,Resolve,The cane Common Trait's name while Jekyll has the table,24 chars
 rules.factor.cane.ink,Surrender,The cane Common Trait's name while Hyde has the table,24 chars
-rules.factor.cane.paper_text,Scores the play's best Virtue or Vice a second time and adds {cane_mult} mult.,"What the cane Common Trait does for Jekyll, on its card's note and in the shop",90 chars
-rules.factor.cane.ink_text,"Scores the play's best Vice a second time, adds {cane_mult} mult and 1 Craving.","What the cane Common Trait does for Hyde, on its card's note and in the shop",90 chars
+rules.factor.cane.paper_text,Scores the play's best Virtue a second time and adds {cane_mult} mult.,"What the cane Common Trait does for Jekyll, on its card's note and in the shop",90 chars
+rules.factor.cane.ink_text,"Scores the play's best Vice again, adds {cane_mult} mult and 1 Craving to its symbol.","What the cane Common Trait does for Hyde, on its card's note and in the shop",90 chars
 rules.hand.spark.name,Kindle Virtue,Jekyll's hand of one Virtue: its name when played and on the help page,24 chars
 rules.hand.rumination.name,Strengthen Conviction,Jekyll's hand of two alike: its name when played and on the help page,24 chars
 rules.hand.goodwork.name,Weave Harmony,Jekyll's hand of two different: its name when played and on the help page,24 chars
@@ -74,7 +74,7 @@ rules.instrument.notebook.text,Shows the next three cards of the draw pile.,"Wha
 rules.instrument.balance.name,Iron Window,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
 rules.instrument.balance.text,Restraint holds {balance_bonus} more.,"What the instrument Iron Window does, on the shelf and on hover",90 chars
 rules.instrument.saucers.name,Mirror,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
-rules.instrument.saucers.text,Tame the Other may turn two of his Vices.,"What the instrument Mirror does, on the shelf and on hover",90 chars
+rules.instrument.saucers.text,Tame the Other may turn two Vices.,"What the instrument Mirror does, on the shelf and on hover",90 chars
 rules.instrument.hcane.name,Heavy Boot,"The name of an instrument, his, bought in the back alley, on the shelf and on hover",24 chars
 rules.instrument.hcane.text,Spread Ruin gains {hcane_mult} mult when he plays it.,"What the instrument Heavy Boot does, on the shelf and on hover",90 chars
 rules.instrument.cheque.name,Cheque book,"The name of an instrument, his, bought in the back alley, on the shelf and on hover",24 chars
@@ -93,11 +93,11 @@ rules.why.not_now,Not now.,A move asked for at a time it cannot be made,60 chars
 rules.why.play.choose,Choose cards for a hand.,Play pressed with no card chosen,60 chars
 rules.why.play.too_many,A hand is up to {max} cards.,Play pressed with more cards chosen than a hand may hold,60 chars
 rules.why.play.paper_as_hyde,Hyde cannot play Jekyll's Virtues.,A Virtue chosen while Hyde has the table,60 chars
-rules.why.tame.one,{hand} turns one of his Vices.,"Tame the Other with more than one Vice, without the Mirror",60 chars
-rules.why.tame.two,{hand} turns two of his Vices at most.,"Tame the Other with more than two Vices, with the Mirror",60 chars
+rules.why.tame.one,{hand} turns one Vice.,"Tame the Other with more than one Vice, without the Mirror",60 chars
+rules.why.tame.two,{hand} turns two Vices at most.,"Tame the Other with more than two Vices, with the Mirror",60 chars
 rules.why.tame.beside,Jekyll can play {ink} only beside {paper}.,Tame the Other with a Vice whose Virtue is not in the play,60 chars
 rules.why.tame.spare.one,"{hand}: one Virtue, its Vice, one Common Trait at most.","Tame the Other with a Virtue to spare, without the Mirror",60 chars
-rules.why.tame.spare.two,"{hand}: Vices by their Virtues, one Common Trait at most.","Tame the Other with a Virtue to spare, with the Mirror",60 chars
+rules.why.tame.spare.two,"{hand}: Vices beside Virtues, one Common Trait at most.","Tame the Other with a Virtue to spare, with the Mirror",60 chars
 rules.why.tame.factors,{hand} holds one Common Trait at most.,Tame the Other with more than one Common Trait,60 chars
 rules.why.discard.none,No discards left.,Discard pressed with no discards left this round,60 chars
 rules.why.discard.choose,Choose cards to discard.,Discard pressed with no card chosen,60 chars
