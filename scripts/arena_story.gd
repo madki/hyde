@@ -19,10 +19,12 @@ class_name ArenaStory
 ## before them, and the presses that move it on are its own. While it is up the table's
 ## `story_up` is true.
 ##
-## Driven from the command line (SceneFlow.CUT_ARGS: the bench, the self-test, a still) the
-## table tells no entry, since no player is there to move one on; `--story` tells them there,
-## and the bench then presses each page on (ArenaBench), but for the one a still with `--at`
-## is taken of:
+## With the player's Story switch off (Settings.story) the table tells no entry; an entry
+## already up is finished, and none is told after, not even one queued before the switch. Driven from the command line
+## (SceneFlow.CUT_ARGS: the bench, the self-test, a still) it tells none either, since no
+## player is there to move one on; `--story` tells them there, whatever the switch, and the
+## bench then presses each page on (ArenaBench), but for the one a still with `--at` is
+## taken of:
 ##
 ##   tools/shot.sh /abs/out.png res://scenes/arena.tscn --story --at=4
 
@@ -51,7 +53,7 @@ static func on() -> bool:
 	for name: String in SceneFlow.CUT_ARGS:
 		if Shot.has_arg(name):
 			return false
-	return true
+	return Settings.story
 
 
 ## Night `no` begins: before the heading of its first round, its line, after the opening's
@@ -83,6 +85,9 @@ static func add(t: ArenaTable, keys: Array[String]) -> void:
 		if is_same(_queued, entry):
 			_queued = []
 			_queued_in = null
+		# The Story switch may have been turned off while the entry waited in the queue.
+		if not on():
+			return
 		t.freshen()
 		await _tell_over(t, entry))
 

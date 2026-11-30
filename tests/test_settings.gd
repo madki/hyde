@@ -35,6 +35,8 @@ func test_the_settings_are_kept_and_read_back() -> void:
 		s.set_music(30)
 		s.set_effects(70)
 		s.set_reduce_flashes(true)
+		s.set_story(false)
+		s.set_hover_notes(false)
 		s.full_screen = true
 		s.write_file()
 		ok(FileAccess.file_exists(SETTINGS.path), "the settings are written down")
@@ -44,6 +46,12 @@ func test_the_settings_are_kept_and_read_back() -> void:
 		eq(again.effects, 70, "effects read back")
 		eq(again.full_screen, true, "full screen read back")
 		eq(again.reduce_flashes, true, "reduce flashes read back")
+		eq(again.story, false, "story read back")
+		eq(again.hover_notes, false, "hover notes read back")
+		var file := ConfigFile.new()
+		file.load(SETTINGS.path)
+		eq([file.get_value("play", "story"), file.get_value("play", "hover_notes")], [false, false],
+				"story and hover notes kept under [play]")
 		again.free()
 	)
 
@@ -51,13 +59,15 @@ func test_the_settings_are_kept_and_read_back() -> void:
 func test_a_missing_or_bad_file_means_the_defaults() -> void:
 	_with_file(func(s: Node) -> void:
 		s.read_file()
-		eq([s.music, s.effects, s.reduce_flashes], [100, 100, false], "no file: the defaults")
+		eq([s.music, s.effects, s.reduce_flashes, s.story, s.hover_notes], [100, 100, false, true, true],
+				"no file: the defaults, Story and Hover notes on")
 		var f := FileAccess.open(SETTINGS.path, FileAccess.WRITE)
 		f.store_string("this is [not a settings file = \n")
 		f.close()
 		var bad: Node = SETTINGS.new()
 		bad.read_file()
-		eq([bad.music, bad.effects, bad.full_screen, bad.reduce_flashes], [100, 100, false, false], "a bad file: the defaults")
+		eq([bad.music, bad.effects, bad.full_screen, bad.reduce_flashes, bad.story, bad.hover_notes],
+				[100, 100, false, false, true, true], "a bad file: the defaults")
 		bad.free()
 	)
 
@@ -80,6 +90,51 @@ func test_reduce_flashes_sets_the_pace() -> void:
 		s.set_reduce_flashes(false)
 		ok(not ArenaPace.reduce_flashes, "off")
 	)
+
+
+func test_story_off_tells_no_entry_but_the_command_line_story_still_does() -> void:
+	var settings: Node = Engine.get_main_loop().root.get_node_or_null("Settings")
+	ok(settings != null, "the Settings autoload is there")
+	if settings == null:
+		return
+	var kept: bool = settings.story
+	settings.story = true
+	eq(ArenaStory.on(), not _driven_by_cut_args(), "Story on: as the command line has it")
+	settings.story = false
+	eq(ArenaStory.on(), Shot.has_arg("story"), "Story off: no entry, unless --story is given")
+	settings.story = kept
+
+
+func test_an_entry_queued_before_story_is_turned_off_is_not_told() -> void:
+	var settings: Node = Engine.get_main_loop().root.get_node_or_null("Settings")
+	if settings == null or _driven_by_cut_args() or Shot.has_arg("story"):
+		ok(false, "needs the Settings autoload and a command line that leaves the story to it")
+		return
+	var kept: bool = settings.story
+	settings.story = true
+	var t := ArenaTable.new()
+	t.run = Rules.new_run({}, 1)
+	t.beats = ArenaBeats.new()
+	ArenaStory.add(t, ["night.1"])
+	eq(t.beats._queue.size(), 1, "Story on: the night's line is queued")
+	settings.story = false
+	if t.beats._queue.size() == 1:
+		# Told, it would lay a page over the table (and fail here, with no arena).
+		await t.beats._queue[0].call.call()
+	ok(not t.story_up, "Story turned off meanwhile: the queued entry tells nothing")
+	ok(ArenaStory._queued.is_empty() and ArenaStory._queued_in == null, "and the queue is let go")
+	t.beats.free()
+	settings.story = kept
+
+
+# True when the command line cuts the story (SceneFlow.CUT_ARGS) and does not give --story.
+func _driven_by_cut_args() -> bool:
+	if Shot.has_arg("story"):
+		return false
+	for name: String in SceneFlow.CUT_ARGS:
+		if Shot.has_arg(name):
+			return true
+	return false
 
 
 func test_music_and_effects_are_two_buses_and_0_mutes() -> void:

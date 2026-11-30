@@ -6,14 +6,15 @@ extends CanvasLayer
 ##   var sheet := SettingsSheet.open(self)
 ##   sheet.closed.connect(_on_settings_closed)
 ##
-## Rows: Music and Effects (sliders, 0 to 100 by 10), Full screen and Reduce flashes
-## (switches), Quit game, Close. Up and Down choose a row, Left and Right move a slider or flip
-## a switch, Enter (or Space) flips a switch, quits on Quit game or closes on Close, Escape
-## closes. On the Web there is no Quit game row (a page is not quit), and Close is the fifth. The mouse works on every
-## row: a click flips a switch, a click or a drag on a slider sets it. A click outside the panel
-## closes the sheet. The sheet takes the pointer in its own `_input`, before any screen's, so
-## no click goes through it. Every change is applied and kept at once (Settings.set_*). Letting go of
-## the Effects slider, or a step of it by key, plays one short sound at the new level.
+## Rows: Music and Effects (sliders, 0 to 100 by 10), Full screen, Reduce flashes, Story and
+## Hover notes (switches), Quit game, Close. Up and Down choose a row, Left and Right move a
+## slider or flip a switch, Enter (or Space) flips a switch, quits on Quit game or closes on
+## Close, Escape closes. On the Web there is no Quit game row (a page is not quit), and Close
+## is the seventh. The mouse works on every row: a click flips a switch, a click or a drag on a
+## slider sets it. A click outside the panel closes the sheet. The sheet takes the pointer in
+## its own `_input`, before any screen's, so no click goes through it. Every change is applied
+## and kept at once (Settings.set_*). Letting go of the Effects slider, or a step of it by key,
+## plays one short sound at the new level.
 ##
 ## While it is open the screen under it takes no key and no click: a key pressed goes to the
 ## sheet alone (a key let go is let through, so nothing under it is left held). A screen that
@@ -24,15 +25,15 @@ signal closed
 ## Quit game was chosen: the game quits once its sound has been heard.
 signal quitting
 
-## The rows, in their places on a desktop: on the Web, QUIT is left out and CLOSE is fourth.
-enum Row { MUSIC, EFFECTS, FULL_SCREEN, REDUCE_FLASHES, QUIT, CLOSE }
+## The rows, in their places on a desktop: on the Web, QUIT is left out and CLOSE is seventh.
+enum Row { MUSIC, EFFECTS, FULL_SCREEN, REDUCE_FLASHES, STORY, HOVER_NOTES, QUIT, CLOSE }
 
 ## Above every layer a screen has of its own.
 const LAYER := 100
 const HEADING := "screens.settings.heading"
 const ROWS: Array[String] = ["screens.settings.music", "screens.settings.effects",
-		"screens.settings.full_screen", "screens.settings.reduce_flashes", "screens.settings.quit",
-		"screens.settings.close"]
+		"screens.settings.full_screen", "screens.settings.reduce_flashes", "screens.settings.story",
+		"screens.settings.hover_notes", "screens.settings.quit", "screens.settings.close"]
 const NOTE := "screens.settings.note"
 ## The panel's width; it widens itself if its writing needs more.
 const WIDTH := 460.0
@@ -242,6 +243,10 @@ func level(row: int) -> int:
 			return 1 if settings.full_screen else 0
 		Row.REDUCE_FLASHES:
 			return 1 if settings.reduce_flashes else 0
+		Row.STORY:
+			return 1 if settings.story else 0
+		Row.HOVER_NOTES:
+			return 1 if settings.hover_notes else 0
 	return -1
 
 
@@ -250,7 +255,7 @@ static func is_slider(row: int) -> bool:
 
 
 static func is_switch(row: int) -> bool:
-	return row == Row.FULL_SCREEN or row == Row.REDUCE_FLASHES
+	return row in [Row.FULL_SCREEN, Row.REDUCE_FLASHES, Row.STORY, Row.HOVER_NOTES]
 
 
 ## Left or Right on a row: a slider by a step, a switch flipped.
@@ -326,6 +331,10 @@ func _flip(row: int) -> void:
 		settings.set_full_screen(not settings.full_screen)
 	elif row == Row.REDUCE_FLASHES:
 		settings.set_reduce_flashes(not settings.reduce_flashes)
+	elif row == Row.STORY:
+		settings.set_story(not settings.story)
+	elif row == Row.HOVER_NOTES:
+		settings.set_hover_notes(not settings.hover_notes)
 	_play("button")
 	_panel.queue_redraw_rows()
 
