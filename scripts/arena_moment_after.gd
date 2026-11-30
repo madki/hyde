@@ -12,8 +12,9 @@ class_name ArenaMomentAfter
 ##   where it lies in the centre, and the line moves a mark across.
 ## - `cheque`: the Cheque book glints and a sovereign flies from it into the purse.
 ##
-## After a symbol's gauges change, the chips on every card of that symbol on the table count
-## to their new value (`recount`). The locks of Truth and Deceit, which landed while the
+## The Craving pips on every face-up Ink Root of the symbol in the hand and in travel follow the
+## gauge's in the same beat (`follow_craving`). After a symbol's gauges change, the chips on
+## every card of that symbol on the table count to their new value (`recount`). The locks of Truth and Deceit, which landed while the
 ## play scored, open and fall away (`unlock`).
 
 
@@ -100,6 +101,16 @@ static func recount(t: ArenaTable, sym: String) -> void:
 			await t.beats.wait(ArenaPace.MARK))
 
 
+## The Craving pips on every face-up Ink Root of `sym` in the hand and in travel show `n`, at once.
+static func follow_craving(t: ArenaTable, sym: String, n: int) -> void:
+	var cards: Array = t.travel.get_children()
+	for id: int in t.hand.ids():
+		cards.append(t.hand.card_of(id))
+	for card: Variant in cards:
+		if card is ArenaCard and card.key == sym and not card.face_down and card.craving >= 0:
+			card.set_craving(n)
+
+
 # A Craving pip fills. After a rollover the pips already stand as they should.
 static func _craving(t: ArenaTable, e: Dictionary) -> void:
 	var key := "symbols/%s/craving" % e.sym
@@ -107,6 +118,7 @@ static func _craving(t: ArenaTable, e: Dictionary) -> void:
 		if int(t.shown.value(key, 0)) == int(e.n):
 			return
 		t.shown.set_value(key, e.n)
+		follow_craving(t, e.sym, int(e.n))
 		t.beats.sound("ink_drop", Sfx.semitones(-4.0 + 2.0 * int(e.n)), 0.6)
 		await t.play(t.symbols.set_craving.bind(e.sym, e.n)))
 
@@ -117,6 +129,7 @@ static func _breed(t: ArenaTable, e: Dictionary) -> void:
 	t.beats.add(func() -> void:
 		t.shown.set_value("symbols/%s/craving" % sym, 0)
 		t.shown.set_value("symbols/%s/habit" % sym, e.habit)
+		follow_craving(t, sym, 0)
 		t.beats.sound("rollover")
 		await t.play(t.symbols.rollover.bind(sym, e.habit)))
 	grown(t, sym, "habit", ArenaCaptions.grows("rollover", RulesConfig.root_label(sym)))
@@ -136,6 +149,7 @@ static func _turn(t: ArenaTable, e: Dictionary, order: Array) -> void:
 	t.beats.add(func() -> void:
 		t.shown.set_value("symbols/%s/craving" % sym, 0)
 		t.shown.set_value("symbols/%s/temper" % sym, e.temper)
+		follow_craving(t, sym, 0)
 		t.beats.sound("temper")
 		await t.play(t.symbols.turn.bind(sym, e.temper)))
 	grown(t, sym, "temper", ArenaCaptions.grows("turn", RulesConfig.root_label(sym)))
@@ -148,6 +162,8 @@ static func _turn(t: ArenaTable, e: Dictionary, order: Array) -> void:
 		before.chips = card.chips
 	# The Ink Root it was shows its Habit.
 	before.gauge = card.gauge if card else int(t.after.symbols[sym].habit)
+	# and its Craving pips empty, gone into Temper.
+	before.craving = 0
 	var slot := t.stage.slot(maxi(order.find(e.id), 0), maxi(order.size(), 1))
 	var said := func() -> Dictionary:
 		return ArenaCaptions.changes_notice("turn", before.name, after.name,

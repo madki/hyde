@@ -25,7 +25,8 @@ extends Control
 ## and the tag in the part that shows. The chips are on a disc under the title, at the left,
 ## where the next card does not cover them. A Root's disc shows its base chips, and a small
 ## solid disc on its lower right the gauge its worth grows with: a Paper Root's Temper, an Ink
-## Root's Habit.
+## Root's Habit. Under the discs an Ink Root has a column of pips, its symbol's Craving: as
+## many filled as the gauge has.
 
 const SIZE := Vector2(96.0, 140.0)
 ## The card's lines are printed in square texels this many pixels wide: 0 prints them smooth.
@@ -49,6 +50,11 @@ const DISC := 10.0
 ## Radius of a Root's gauge disc, and where its centre lies from the chips' disc's centre.
 const GAUGE_DISC := 6.0
 const GAUGE_AT := Vector2(8.5, 8.5)
+## An Ink Root's Craving pips: their radius, the distance from one pip's centre to the next,
+## and how far the first one's centre lies under the lowest point of the gauge disc.
+const PIP := 2.5
+const PIP_PITCH := 7.0
+const PIP_BELOW := 6.0
 ## Half the width of the ribbons the picture's glow is drawn on, in pixels: room for its light.
 const GLOW_RIBBON := 4.0
 ## The rings of copies the glow is drawn in around the picture: each ring's distance from it in
@@ -128,6 +134,10 @@ var chips := 0
 var base := -1
 ## A Root's gauge, on the small disc: its Temper (Paper) or Habit (Ink); -1 for none.
 var gauge := -1
+## An Ink Root's symbol's Craving, as filled pips under the discs; -1 for none.
+var craving := -1
+## How many Craving pips are drawn.
+var craving_pips := 2
 ## What a Factor does. "" for a Root.
 var text := ""
 var rng_seed := 1
@@ -207,6 +217,7 @@ var _title := Label.new()
 var _chips := Label.new()
 var _gauge := Label.new()
 var _disc := Control.new()
+var _pips := Control.new()
 var _text := Label.new()
 var _tag := Label.new()
 var _tag_warns := false
@@ -320,6 +331,10 @@ func _init() -> void:
 	_disc.position = Vector2(inner + 0.5, TITLE_BOTTOM + 2.0)
 	_disc.size = Vector2(DISC, DISC) * 2.0
 	_disc.draw.connect(_draw_disc)
+	# A column at the left, centred under the chips' disc, where the next card does not cover it.
+	_pips.size = Vector2(PIP + 1.0, 0.0) * 2.0 + Vector2(0.0, SIZE.y)
+	_pips.position = Vector2(_disc.position.x + DISC - PIP - 1.0, 0.0)
+	_pips.draw.connect(_draw_pips)
 	_text.position = Vector2(inner + 2.0, TITLE_BOTTOM + FACTOR_PICTURE + 6.0)
 	_text.size = Vector2(SIZE.x - (inner + 2.0) * 2.0, FACTOR_TAG_TOP - _text.position.y)
 	_band.position = BAND.position
@@ -334,8 +349,8 @@ func _init() -> void:
 		label.clip_text = true
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	for child: Control in [_body, _glow, _picture, _lines, _band, _disc, _title, _chips, _gauge, _tag, _text,
-			_band_name]:
+	for child: Control in [_body, _glow, _picture, _lines, _band, _disc, _pips, _title, _chips, _gauge, _tag,
+			_text, _band_name]:
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(child)
 		if child == _lines:
@@ -345,20 +360,23 @@ func _init() -> void:
 	_refresh()
 
 
-## Shows one card of RulesView.table().hand: {id, t, key, ink, name, chips, base, gauge, text,
-## ...}. `hyde_has_table` gives a Factor Hyde's look; its name and text already follow the stance.
+## Shows one card of RulesView.table().hand: {id, t, key, ink, name, chips, base, gauge, craving,
+## craving_pips, text, ...}. `hyde_has_table` gives a Factor Hyde's look; its name and text
+## already follow the stance.
 func show_entry(entry: Dictionary, hyde_has_table: bool) -> void:
 	_other_mans = entry.ink != hyde_has_table
 	card_id = entry.id
 	rng_seed = int(entry.id) * 7 + 3
+	craving_pips = entry.get("craving_pips", craving_pips)
 	show_face(entry.key, entry.ink or (entry.t == "factor" and hyde_has_table), entry.name,
-			entry.chips, entry.text, entry.get("base", -1), entry.get("gauge", -1))
+			entry.chips, entry.text, entry.get("base", -1), entry.get("gauge", -1), entry.get("craving", -1))
 
 
 ## Sets everything the face shows. `on_ink` is true for a card that looks like Hyde's. The
-## disc shows `new_base`, or `new_chips` without one; `new_gauge` is a Root's gauge, -1 for none.
+## disc shows `new_base`, or `new_chips` without one; `new_gauge` is a Root's gauge, and
+## `new_craving` an Ink Root's Craving, -1 for none.
 func show_face(new_key: String, on_ink: bool, new_title: String, new_chips: int,
-		new_text: String = "", new_base: int = -1, new_gauge: int = -1) -> void:
+		new_text: String = "", new_base: int = -1, new_gauge: int = -1, new_craving: int = -1) -> void:
 	var turned := _shown and on_ink and not ink
 	key = new_key
 	ink = on_ink
@@ -366,6 +384,7 @@ func show_face(new_key: String, on_ink: bool, new_title: String, new_chips: int,
 	chips = new_chips
 	base = new_base
 	gauge = new_gauge
+	craving = new_craving
 	text = new_text
 	_shown = true
 	_refresh()
@@ -374,11 +393,14 @@ func show_face(new_key: String, on_ink: bool, new_title: String, new_chips: int,
 
 
 ## Shows a card from data shaped like one of RulesView.table().hand, {key, ink, name, chips,
-## base, gauge, text}, with any of them left out. A card without a key has no picture.
+## base, gauge, craving, craving_pips, text}, with any of them left out. A card without a key
+## has no picture.
 func show_data(data: Dictionary, new_seed: int = rng_seed) -> void:
 	rng_seed = new_seed
+	craving_pips = data.get("craving_pips", craving_pips)
 	show_face(data.get("key", ""), data.get("ink", false), data.get("name", ""),
-			data.get("chips", 0), data.get("text", ""), data.get("base", -1), data.get("gauge", -1))
+			data.get("chips", 0), data.get("text", ""), data.get("base", -1), data.get("gauge", -1),
+			data.get("craving", -1))
 
 
 ## Writes the card's chips anew without redrawing the rest of it. The disc only shows them on
@@ -395,6 +417,14 @@ func set_gauge(new_gauge: int) -> void:
 	_gauge.text = str(maxi(gauge, 0))
 	_gauge.visible = not face_down and gauge >= 0
 	_disc.queue_redraw()
+
+
+## Writes an Ink Root's Craving anew without redrawing the rest of it: as a pip fills on the
+## gauge.
+func set_craving(new_craving: int) -> void:
+	craving = new_craving
+	_pips.visible = not face_down and craving >= 0
+	_pips.queue_redraw()
 
 
 ## Writes a short note in the card's foot, "" for none. One that `warns` is written in red.
@@ -465,6 +495,8 @@ func _refresh() -> void:
 	_glow_lines.set_shader_parameter("glow_colour", _light())
 	_disc.visible = not face_down
 	_disc.queue_redraw()
+	_pips.visible = not face_down and craving >= 0
+	_pips.queue_redraw()
 	_text.visible = not face_down and text != ""
 	_band.visible = _text.visible
 	_band.queue_redraw()
@@ -729,6 +761,20 @@ func _draw_disc() -> void:
 		var at := centre + GAUGE_AT
 		_disc.draw_circle(at, GAUGE_DISC + 1.0, Palette.OUTLINE, true, -1.0, true)
 		_disc.draw_circle(at, GAUGE_DISC, _light(), true, -1.0, true)
+
+
+## An Ink Root's Craving: a column of pips under the discs, each a rim in the owner's light set
+## off by a dark ring, filled in that light while full and showing the stock while empty.
+func _draw_pips() -> void:
+	var top := _disc.position.y + DISC + GAUGE_AT.y + GAUGE_DISC + PIP_BELOW
+	for i in craving_pips:
+		var at := Vector2(_pips.size.x * 0.5, top + i * PIP_PITCH)
+		if i < craving:
+			_pips.draw_circle(at, PIP + 1.0, Palette.OUTLINE, true, -1.0, true)
+			_pips.draw_circle(at, PIP, _light(), true, -1.0, true)
+		else:
+			_pips.draw_circle(at, PIP + 0.5, Palette.OUTLINE, false, 1.0, true)
+			_pips.draw_circle(at, PIP - 0.5, _light(), false, 1.0, true)
 
 
 func _draw_body() -> void:
