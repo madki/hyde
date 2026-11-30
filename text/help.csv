@@ -30,7 +30,7 @@ help.picture.hands.numbers,{chips} × {mult},Page 3's table of hands: under each
 help.picture.hands.foot,Each hand gives chips × mult.,"Page 3's table of hands, under it",80 chars
 help.4.title,The gauges,Page 4; the book opens here when a gauge was the last thing looked at; the page's heading,60 words (page)
 help.4.1,"Hyde's hands from {rise} up raise Craving, which makes each Vice stronger: +{craving_chips} chips.","Page 4, paragraph 1",
-help.4.2,"At {cap} Craving forms a Habit, which breeds one more Vice. Each Vice: +{habit_chips} chips, +{habit_mult} mult for each played.","Page 4, paragraph 2",
+help.4.2,"At {cap}, Craving forms a Habit, which breeds one more Vice. Each Vice: +{habit_chips} chips, +{habit_mult} mult for each played.","Page 4, paragraph 2",
 help.4.3,"{turn} turns a Vice beside its Virtue to that Virtue, and Craving to Temper. Each Virtue: +{temper_chips} chips, +{temper_mult} mult once a play.","Page 4, paragraph 3",
 help.picture.gauges.habit,Habit,Page 4's picture: over the first gauge's Habit,30 chars
 help.picture.gauges.craving,Craving,Page 4's picture: over the first gauge's Craving pips,30 chars
