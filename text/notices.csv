@@ -7,7 +7,6 @@ notices.heading.scene_twist,Scene: {twist},Under the heading of a night's scene:
 notices.controls.play,PLAY,The button that plays the cards chosen,14 chars
 notices.controls.discard,DISCARD,The button that discards the cards chosen,14 chars
 notices.controls.pass,PASS,"The play button, when nothing can be played and no discard is left",14 chars
-notices.controls.pass_tip,Nothing can be played and no discard is left: the play is passed.,The pointer rests on PASS,90 chars
 notices.controls.breaks,he breaks out,"Beside PLAY, when the chosen play would make Hyde break out",24 chars
 notices.not_now,Not now.,The pointer rests on PLAY or DISCARD while a move is played out,60 chars
 notices.controls.no_plays,No plays left.,The pointer rests on PLAY when the round has no plays left,60 chars

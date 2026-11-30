@@ -5,7 +5,7 @@ extends Control
 ## left and its tally at the right. The tallies are ArenaNumbers's, drawn on a layer of their
 ## own that the controls lay over their buttons (`hold_tallies`); the controls tell it how
 ## each tally is drawn. PASS takes PLAY's place when the play can be passed. Each is on when
-## the rules allow it, and says why not when the pointer rests on it. They work out no rule:
+## the rules allow it; DISCARD says why not when the pointer rests on it. They work out no rule:
 ## `show_table` takes RulesView.table() with the chosen cards.
 ##
 ## The one control to press first is filled with the light of whoever has the table (Jekyll's
@@ -121,9 +121,7 @@ func show_table(table: Dictionary, chosen: int) -> void:
 	_passing = playing and table.can_pass.ok
 	_play.text = Text.say("notices.controls.pass" if _passing else "notices.controls.play")
 	_play_why = ""
-	if _passing:
-		_play.tooltip_text = Text.say("notices.controls.pass_tip")
-	else:
+	if not _passing:
 		if not playing:
 			_play_why = Text.say("notices.not_now")
 		elif table.plays <= 0:
@@ -132,7 +130,6 @@ func show_table(table: Dictionary, chosen: int) -> void:
 			_play_why = Text.say("notices.controls.choose_hand")
 		elif not play.ok:
 			_play_why = play.reason
-		_play.tooltip_text = _play_why
 	_discard_why = ""
 	if not playing:
 		_discard_why = Text.say("notices.not_now")
