@@ -701,9 +701,14 @@ func _follow_note(under: ArenaCard, delta: float) -> void:
 	_note_point = point
 
 
-# True while a note may open: on the arena's page, in play, with no move played back, no
-# notice, piles' view or help book up.
+# True while a note may open: the player's Hover notes switch on, and the table quiet.
 func _note_ok() -> bool:
+	return Settings.hover_notes and _quiet()
+
+
+# True while the table is quiet: on the arena's page, in play, with no move played back, no
+# notice, piles' view or help book up.
+func _quiet() -> bool:
 	var arena := get_parent()
 	if covered or not enabled or arena == null or not arena.has_method("run") or not bool(arena.call("is_idle")):
 		return false
@@ -714,7 +719,7 @@ func _note_ok() -> bool:
 
 
 func _open_note(card: ArenaCard) -> void:
-	if not _fill_note(card):
+	if not Settings.hover_notes or not _fill_note(card):
 		_close_note()
 		return
 	_noted = card
@@ -741,7 +746,7 @@ func _renew_note() -> void:
 # For a still: the card at `--card_note`'s place rises as under the pointer, and its note
 # opens, once the table is quiet.
 func _force_note() -> void:
-	if _forced_note >= _cards.size() or not _note_ok():
+	if _forced_note >= _cards.size() or not _quiet():
 		return
 	get_tree().process_frame.disconnect(_force_note)
 	var card := _cards[_forced_note]

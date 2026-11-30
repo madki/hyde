@@ -32,6 +32,9 @@ extends Control
 ## Over all of these, the slot is lit while the pointer is on it or it has the keys' focus:
 ## the ware is lifted and ringed, in `accent` if it can be taken and in plain chalk if not. A
 ## lit slot shows a note beside it: what the ware does and, when it cannot be taken, `why`.
+## With the player's Hover notes switch off (Settings.hover_notes) the pointer alone opens no
+## note: the slot shows it while it has the focus from the keys, and once a ware that cannot
+## be taken is pressed, by either, so that its reason is read.
 ##
 ## The pointer gives the slot the focus, so that one slot is lit at a time whichever of the
 ## two the player uses, and the arrows go from slot to slot as they do between any controls
@@ -99,6 +102,14 @@ var _uses := -1
 var _hover := false
 var _forced := false
 var _lit := false
+## The slot has the focus; and that focus came from the pointer, not the keys.
+var _focused := false
+var _pointer_focus := false
+## The focus is being given by the pointer.
+var _pointing := false
+## A ware that cannot be taken was pressed: its note shows whatever the switch says, until the
+## pointer comes or goes or the focus leaves.
+var _told := false
 var _lift := 0.0
 var _lift_tween: Tween
 var _card: ArenaCard
@@ -136,9 +147,11 @@ func _init() -> void:
 	_note.visible = false
 	mouse_entered.connect(_on_pointer.bind(true))
 	mouse_exited.connect(_on_pointer.bind(false))
-	focus_entered.connect(_relight)
-	focus_exited.connect(_relight)
+	focus_entered.connect(_on_focus.bind(true))
+	focus_exited.connect(_on_focus.bind(false))
 	item_rect_changed.connect(_place_note)
+	# The player's Hover notes switch, turned off while a note is open, closes it.
+	Settings.changed.connect(_on_settings)
 
 
 func _notification(what: int) -> void:
@@ -267,6 +280,8 @@ func take() -> void:
 	if _state == State.AVAILABLE:
 		chosen.emit()
 	elif _state != State.BOUGHT:
+		_told = true
+		_relight()
 		refused.emit(_why)
 
 
@@ -285,13 +300,24 @@ func _gui_input(event: InputEvent) -> void:
 
 func _on_pointer(inside: bool) -> void:
 	_hover = inside
+	_told = false
 	if inside and focus_mode != Control.FOCUS_NONE and not has_focus():
+		_pointing = true
 		grab_focus()
+		_pointing = false
+	_relight()
+
+
+func _on_focus(entered: bool) -> void:
+	_focused = entered
+	_pointer_focus = entered and _pointing
+	if not entered:
+		_told = false
 	_relight()
 
 
 func _relight() -> void:
-	var lit := _state != State.BOUGHT and (_hover or _forced or has_focus())
+	var lit := _state != State.BOUGHT and (_hover or _forced or _focused)
 	if _card != null:
 		_card.chosen = lit and _state == State.AVAILABLE
 	_show_note(lit)
@@ -602,8 +628,15 @@ func _line_height(line: Array) -> float:
 			NOTE_SIZE).y
 
 
+func _on_settings() -> void:
+	_show_note(_lit)
+
+
+# The note of a lit slot. With the Hover notes switch off, only for the keys' focus or a
+# refused press.
 func _show_note(lit: bool) -> void:
-	_note.visible = lit and not _note_lines().is_empty()
+	var asked := Settings.hover_notes or _told or (_focused and not _pointer_focus)
+	_note.visible = lit and asked and not _note_lines().is_empty()
 	_place_note()
 
 

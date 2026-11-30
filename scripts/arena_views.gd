@@ -127,6 +127,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	get_window().window_input.connect(_on_window_input)
+	# The player's Hover notes switch, turned off while a note is open, closes it.
+	Settings.changed.connect(_show_note)
 
 
 func _on_window_input(event: InputEvent) -> void:
@@ -258,10 +260,11 @@ func _light_pile(which: String, moved_on: bool = false) -> void:
 	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if which != "" else Input.CURSOR_ARROW)
 
 
-# Shows the note `_hover` names, or nothing.
+# Shows the note `_hover` names, or nothing; nothing while the player's Hover notes switch is
+# off.
 func _show_note() -> void:
 	var hover := _hover
-	if hover == "":
+	if hover == "" or not Settings.hover_notes:
 		_note.visible = false
 	elif hover == "restraint":
 		_say(_restraint_words(), ArenaLayout.stage(size).position + Vector2(0.0, 6.0))

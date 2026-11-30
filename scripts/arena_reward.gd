@@ -186,10 +186,11 @@ func _under() -> int:
 
 
 # Each frame: the note of the card under the pointer opens once the pointer has rested on it,
-# and closes when the pointer leaves it or the page is covered.
+# and closes when the pointer leaves it or the page is covered. None opens while the player's
+# Hover notes switch is off.
 func _follow_note(under: int, delta: float) -> void:
 	var point := get_global_mouse_position()
-	if under < 0 or covered:
+	if under < 0 or covered or not Settings.hover_notes:
 		_note_wait = -1
 		_close_note()
 	elif under != _noted:
@@ -206,7 +207,7 @@ func _follow_note(under: int, delta: float) -> void:
 func _open_note(index: int) -> void:
 	if index == _noted:
 		return
-	if index >= _entries.size() or _dials == null:
+	if index >= _entries.size() or _dials == null or not Settings.hover_notes:
 		_close_note()
 		return
 	_noted = index
