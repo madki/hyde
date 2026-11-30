@@ -10,6 +10,8 @@ screens.settings.music,Music,"The settings sheet, the music volume row",14 chars
 screens.settings.effects,Effects,"The settings sheet, the sound effects volume row",14 chars
 screens.settings.full_screen,Full screen,"The settings sheet, the full screen switch",14 chars
 screens.settings.reduce_flashes,Reduce flashes,"The settings sheet, the switch that softens flashes",14 chars
+screens.settings.story,Story,"The settings sheet, the switch that has the journal's entries told",14 chars
+screens.settings.hover_notes,Hover notes,"The settings sheet, the switch that opens notes under the pointer",14 chars
 screens.settings.quit,Quit game,"The settings sheet on a desktop, quits the game",14 chars
 screens.settings.close,Close,"The settings sheet, closes it",14 chars
 screens.settings.on,On,"The settings sheet, beside a switch that is on",14 chars

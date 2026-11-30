@@ -6,11 +6,14 @@ extends Node
 ##   Settings.set_effects(0)           # the Effects bus (Sfx's voices) silent
 ##   Settings.set_full_screen(true)    # on the Web, only from a click
 ##   Settings.set_reduce_flashes(true) # ArenaPace.reduce_flashes
+##   Settings.set_story(false)         # the table tells no journal entry (ArenaStory.on)
+##   Settings.set_hover_notes(false)   # no drawn note opens under the pointer
 ##
 ## Each set_* applies at once, writes `path` and emits `changed`. The file is read once, when
 ## the game starts; a missing or unreadable one means the defaults. When the bench drives the
 ## game from the command line (shot, keys, quit, selftest), nothing is read or written: the
-## defaults hold, as with ArenaFirsts.
+## defaults hold, as with ArenaFirsts; there `--no-story` and `--no-hover-notes` turn those two
+## off, for a still.
 
 ## A setting has changed.
 signal changed
@@ -29,6 +32,10 @@ var effects := 100
 var full_screen := false
 ## Flares become plain changes, and nothing shakes.
 var reduce_flashes := false
+## The table tells the journal's entries.
+var story := true
+## A drawn note opens when the pointer rests on a card, a gauge, an instrument, a pile or a ware.
+var hover_notes := true
 
 
 func _ready() -> void:
@@ -36,6 +43,9 @@ func _ready() -> void:
 	full_screen = _window_full()
 	if not _driven():
 		read_file()
+	else:
+		story = not Shot.has_arg("no-story")
+		hover_notes = not Shot.has_arg("no-hover-notes")
 	ArenaPace.reduce_flashes = reduce_flashes
 	# On the Web a window is let fill the screen only from a click: there it is read, not set.
 	if not OS.has_feature("web") and full_screen != _window_full():
@@ -68,6 +78,16 @@ func set_reduce_flashes(on: bool) -> void:
 	_kept()
 
 
+func set_story(on: bool) -> void:
+	story = on
+	_kept()
+
+
+func set_hover_notes(on: bool) -> void:
+	hover_notes = on
+	_kept()
+
+
 ## Reads `path` into the settings. What is missing from it, or a file that cannot be read,
 ## leaves the setting as it is.
 func read_file() -> void:
@@ -78,6 +98,8 @@ func read_file() -> void:
 	effects = clampi(int(file.get_value("sound", "effects", effects)), 0, 100)
 	full_screen = bool(file.get_value("picture", "full_screen", full_screen))
 	reduce_flashes = bool(file.get_value("picture", "reduce_flashes", reduce_flashes))
+	story = bool(file.get_value("play", "story", story))
+	hover_notes = bool(file.get_value("play", "hover_notes", hover_notes))
 
 
 ## Writes the settings to `path`. Not when the bench drives the game.
@@ -89,6 +111,8 @@ func write_file() -> void:
 	file.set_value("sound", "effects", effects)
 	file.set_value("picture", "full_screen", full_screen)
 	file.set_value("picture", "reduce_flashes", reduce_flashes)
+	file.set_value("play", "story", story)
+	file.set_value("play", "hover_notes", hover_notes)
 	file.save(path)
 
 
