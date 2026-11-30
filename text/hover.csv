@@ -75,7 +75,7 @@ hover.card.factor.hyde,"Factor, Hyde's face: {face}. Jekyll reads it as {other_f
 hover.score.craving,+{chips} Craving,"A Root's note, its first line, for an Ink Root: the chips its Craving adds",24 chars
 hover.score.mult.temper,once a play,"A Root's note, its second line, after the mult a Temper pays (+6 mult)",40 chars
 hover.score.mult.habit,for every {root} in play,"A Root's note, its second line, after the mult a Habit pays (+1 mult)",40 chars
-hover.score.total,{chips} chips now,"A Root's note, its third line: what the Root's chips come to",24 chars
+hover.score.total,Total Chips: {chips},"A Root's note, its third line: what the Root's chips come to",24 chars
 hover.tag.turning,turning +{n},At a card's foot: a Root the chosen play turns to Ink,24 chars
 hover.tag.best,best,At a card's foot: the Root that scores best in the chosen play,24 chars
 hover.tag.turns,turns +{n},"At a card's foot: a Root that could turn, with the Craving it would add",24 chars
