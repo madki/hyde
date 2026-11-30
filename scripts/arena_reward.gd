@@ -223,12 +223,31 @@ func _close_note() -> void:
 
 
 # Under "Take none", at the page's middle wherever the card is, clear of the caption and of
-# every card's title; kept on the page.
+# every card's title. A note too tall for the room under it lies beside the row instead, on
+# the side with the room (beside the card shown, over its neighbours, only if neither side has
+# it), level with the card shown: it never covers "Take none". Kept on the page.
 func _place_note() -> void:
 	if _noted < 0:
 		return
 	var none := ArenaLayout.reward_none(size)
 	var extent := _note.size
 	var x := clampf(none.get_center().x - extent.x * 0.5, NOTE_GAP, maxf(NOTE_GAP, size.x - extent.x - NOTE_GAP))
-	var y := minf(none.end.y + NOTE_GAP, size.y - NOTE_GAP - extent.y)
+	var y := none.end.y + NOTE_GAP
+	if y + extent.y > size.y - NOTE_GAP and _noted < _cards.size():
+		var to_here := get_global_transform().affine_inverse()
+		var card := to_here * (_cards[_noted] as ArenaCard).get_global_rect()
+		var row := card
+		for other: ArenaCard in _cards:
+			row = row.merge(to_here * other.get_global_rect())
+		if row.end.x + NOTE_GAP + extent.x <= size.x - NOTE_GAP:
+			x = row.end.x + NOTE_GAP
+		elif row.position.x - NOTE_GAP - extent.x >= NOTE_GAP:
+			x = row.position.x - NOTE_GAP - extent.x
+		elif size.x - card.end.x >= card.position.x:
+			x = card.end.x + NOTE_GAP
+		else:
+			x = card.position.x - NOTE_GAP - extent.x
+		x = clampf(x, NOTE_GAP, maxf(NOTE_GAP, size.x - extent.x - NOTE_GAP))
+		y = card.get_center().y - extent.y * 0.5
+	y = clampf(y, NOTE_GAP, maxf(NOTE_GAP, size.y - NOTE_GAP - extent.y))
 	_note.position = Vector2(x, y)

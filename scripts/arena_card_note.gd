@@ -35,6 +35,8 @@ func _init() -> void:
 	_rows.add_theme_constant_override("separation", 8)
 	_picture.visible = false
 	_faces.visible = false
+	# Centred over a reason wider than the faces.
+	_faces.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_rows.add_child(_picture)
 	_rows.add_child(_faces)
 	_rows.add_child(_words)
