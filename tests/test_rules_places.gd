@@ -199,7 +199,7 @@ func test_back_alley_refusals() -> void:
 			c.ink = false
 	p = _agrees(run, "no Brutality")
 	eq(p.habit.map(func(o: Dictionary) -> String: return o.sym), ["lamp", "heart"], "no Habit is offered on a symbol with no Ink Root in the deck")
-	eq(Rules.alley_habit(run.copy(), "mirror"), {"ok": false, "reason": "No Root of his with that symbol."}, "and the rules refuse it")
+	eq(Rules.alley_habit(run.copy(), "mirror"), {"ok": false, "reason": "No Vice of his with that symbol."}, "and the rules refuse it")
 	# An instrument of his already held is not on offer.
 	run = at(fresh({}, 23), 0, 2)
 	run.instruments = ["hcane"]
