@@ -8,11 +8,12 @@ extends Control
 ## the ghost marks (a pip, a rollover, Temper, none) and L sets the lock. F flashes the
 ## sketch. On the line: A moves a paper mark across to ink, S an ink mark back to paper,
 ## Z and X add a paper or an ink mark, C runs the check at the end of a round (V resets a
-## flooded line). Hold Tab for the page as a held key leaves it: no ledger, no change's number.
+## flooded line). Hold Tab for the page as a held key leaves it: no gauge's note, no change's number.
 ##
 ## For a screenshot: `tools/shot.sh /abs/out.png res://scenes/arena_symbols_bench.tscn`, with
 ## `--state=rich` for gauges with marks on them, `--state=wide` for the widest a gauge gets (more
-## marks on both sides than are drawn), `--hover=<lamp|heart|mirror>`, `--numbers`,
+## marks on both sides than are drawn), `--hover=<lamp|heart|mirror>[/<habit|craving|temper>]` (a part's
+## note open; the meter's if no part is named), `--numbers`,
 ## `--ghost=<pip|roll|temper>`, `--lock`, `--hyde`, and `--line=<paper>:<ink>`.
 
 ## Sent when the keys of `--keys` have all been pressed.
@@ -52,7 +53,8 @@ func _ready() -> void:
 		_table.line.ink = int(parts[1])
 	_symbols.show_table(_table)
 	if Shot.has_arg("hover"):
-		_symbols.hover_symbol(Shot.arg("hover"))
+		var hover := Shot.arg("hover")
+		_symbols.hover_part(hover.get_slice("/", 0), hover.get_slice("/", 1) if "/" in hover else "craving")
 	if Shot.has_arg("numbers"):
 		_symbols.show_numbers(true)
 	if Shot.has_arg("ghost"):

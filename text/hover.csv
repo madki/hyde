@@ -60,15 +60,11 @@ hover.gauge.craving,Craving {n},Beside a gauge: its Craving,24 chars
 hover.gauge.habit,Habit {n},"Beside a gauge: its Habit, when it pays or changes",24 chars
 hover.gauge.temper,Temper {n},"Beside a gauge: its Temper, when it pays or changes",24 chars
 hover.gauge.roll,Habit {n}  +1 {ink},"On a slip at a gauge's end, when a play would turn Craving into Habit",30 chars
-hover.ledger.head,"{root}: {paper} (Paper), {ink} (Ink)",The pointer rests on a gauge: the ledger's heading,90 chars
-hover.ledger.habit,"Habit {habit}, Hyde's. Each {ink}: +{chips} chips. +{mult} mult for each {ink} played.","The gauge's ledger, when it has a Habit",90 chars
-hover.ledger.habit_none,Habit 0: pays nothing yet.,"The gauge's ledger, with no Habit",90 chars
-hover.ledger.craving,"Craving {craving} of {cap}. Each {ink}: +{chips} chips. At {cap} it becomes a Habit, and a new {ink} joins the deck.","The gauge's ledger, when it has a Craving",90 chars
-hover.ledger.craving_none,"Craving {craving} of {cap}. Pays nothing yet. At {cap} it becomes a Habit, and a new {ink} joins the deck.","The gauge's ledger, with no Craving",90 chars
-hover.ledger.temper,"Temper {temper}, Jekyll's. Each {paper}: +{chips} chips. +{mult} mult once a play.","The gauge's ledger, when it has a Temper",90 chars
-hover.ledger.temper_none,Temper 0: pays nothing yet.,"The gauge's ledger, with no Temper",90 chars
-hover.ledger.rise,Craving rises as Hyde plays {ink} in any hand from {rise} up. {turn} ({paper} with {ink}) turns it into Temper.,"The gauge's ledger, always",90 chars
-hover.ledger.in_deck,"{n} {card} in the deck, {chips} chips each","The gauge's ledger, its last two lines: the Paper Roots, then the Ink Roots",90 chars
+hover.gauge_note.temper,"{turn} ({paper} with {ink}) turns Craving into Temper.","A gauge's Temper note, under what the Paper Root scores: how Temper is earned",90 chars
+hover.gauge_note.habit,"At {cap} Craving becomes a Habit, and a new {ink} joins the deck.","A gauge's Habit note, under what the Ink Root scores: how Habit is earned",90 chars
+hover.gauge_note.per_pip,+{chips} per pip on each {ink},"A gauge's meter note, under its pips: the chips each pip of Craving adds",40 chars
+hover.gauge_note.at_cap,at {cap},"A gauge's meter note, over the arrow from the pips to a Habit tally",12 chars
+hover.gauge_note.rise,Craving rises as Hyde plays {ink} in any hand from {rise} up.,"A gauge's meter note, its last line: how Craving rises",90 chars
 hover.readout.hunted,hunted: mult halved,"After the hand's name in the readout, when the hunted twist halves its mult",30 chars
 hover.card.face.jekyll,Jekyll,"A Factor's note: over the face on the left, the card as it is on Jekyll's table",12 chars
 hover.card.face.hyde,Hyde,"A Factor's note: over the face on the right, the card as it is on Hyde's table",12 chars
