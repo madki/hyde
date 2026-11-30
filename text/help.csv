@@ -8,40 +8,40 @@ help.picture.round.sum,{sum} = {chips} chips,Under the best hand laid out on pag
 help.picture.round.score,{chips} chips × {mult} mult = {score},Under the sum on page 1: what the hand scores,80 chars
 help.picture.round.target,The first round's target is {target}.,At the foot of page 1's picture,80 chars
 help.2.title,"Two men, one deck","Page 2, the two men; the book opens here while a drink is on offer; the page's heading",60 words (page)
-help.2.1,"Jekyll plays Paper Roots; Hyde only Ink Roots, and scores more.","Page 2, paragraph 1",
-help.2.2,Drink the draught and Hyde has the table; each drink leaves more Ink Roots in your deck. A dose of salt brings Jekyll back.,"Page 2, paragraph 2",
-help.2.3,"Every play of Jekyll's fills one step of restraint. Fill all {limit} and Hyde breaks out: he takes the table, with {breakout} more Ink Roots.","Page 2, paragraph 3",
-help.picture.men.jekyll,Jekyll,Page 2's picture: under the Paper Root on the left,30 chars
-help.picture.men.jekyll_roots,Paper Roots,Page 2's picture: under Jekyll's name,30 chars
-help.picture.men.hyde,Hyde,Page 2's picture: under the Ink Root on the right,30 chars
-help.picture.men.hyde_roots,Ink Roots,Page 2's picture: under Hyde's name,30 chars
+help.2.1,"Jekyll plays Virtues; Hyde only Vices, and scores more.","Page 2, paragraph 1",
+help.2.2,Drink the draught and Hyde has the table; each drink leaves more Vices in your deck. A dose of salt brings Jekyll back.,"Page 2, paragraph 2",
+help.2.3,"Every play of Jekyll's fills one step of restraint. Fill all {limit} and Hyde breaks out: he takes the table, with {breakout} more Vices.","Page 2, paragraph 3",
+help.picture.men.jekyll,Jekyll,Page 2's picture: under the Virtue on the left,30 chars
+help.picture.men.jekyll_roots,Virtues,Page 2's picture: under Jekyll's name,30 chars
+help.picture.men.hyde,Hyde,Page 2's picture: under the Vice on the right,30 chars
+help.picture.men.hyde_roots,Vices,Page 2's picture: under Hyde's name,30 chars
 help.picture.men.draught,the draught,Page 2's picture: over the arrow from Jekyll to Hyde,30 chars
 help.picture.men.salt,salt,Page 2's picture: under the arrow from Hyde to Jekyll,30 chars
-help.3.title,"Roots, Factors and hands","Page 3: the symbols, the hands and the Factors; the page's heading",60 words (page)
-help.3.1,"Every Root shows a symbol: {symbols}. The Roots in a play make its hand, and each man has his own hands.","Page 3, paragraph 1",
-help.3.2,Jekyll's best need different symbols; Hyde's need Roots alike.,"Page 3, paragraph 2",
-help.3.3,"Factors belong to neither man. Both play them beside their Roots, and each adds something of its own, written on the card.","Page 3, paragraph 3",
+help.3.title,Traits and hands,"Page 3: the symbols, the hands and the Common Traits; the page's heading",60 words (page)
+help.3.1,"Each Virtue and Vice shows a symbol: {symbols}. Their symbols make a play's hand, and each man has his own hands.","Page 3, paragraph 1",
+help.3.2,Jekyll's best need different symbols; Hyde's need Vices alike.,"Page 3, paragraph 2",
+help.3.3,Common Traits belong to neither man and count for neither side of the line. Both men play them; each one does what its card says.,"Page 3, paragraph 3",
 help.symbols,"{first}, {second} or {third}","Page 3, first paragraph: the three symbols' names in the place of {symbols}",80 chars
-help.picture.hands.roots,Roots in the play,Page 3's table of hands: the heading of the column of Roots,30 chars
+help.picture.hands.roots,Virtues or Vices in the play,Page 3's table of hands: the heading of the column of Virtues and Vices,30 chars
 help.picture.hands.jekyll,Jekyll,Page 3's table of hands: the heading of Jekyll's column,30 chars
 help.picture.hands.hyde,Hyde,Page 3's table of hands: the heading of Hyde's column,30 chars
 help.picture.hands.none,none,Page 3's table of hands: where a man has no hand for a row,30 chars
 help.picture.hands.numbers,{chips} × {mult},Page 3's table of hands: under each hand's name,30 chars
 help.picture.hands.foot,Each hand gives chips × mult.,"Page 3's table of hands, under it",80 chars
 help.4.title,The gauges,Page 4; the book opens here when a gauge was the last thing looked at; the page's heading,60 words (page)
-help.4.1,Craving rises as Hyde plays Ink Roots in any hand from {rise} up. Each Ink Root: +{craving_chips} chips.,"Page 4, paragraph 1",
-help.4.2,"At {cap} it becomes a Habit, Hyde's, and a new Ink Root joins the deck. Each Ink Root: +{habit_chips} chips, +{habit_mult} mult for each played.","Page 4, paragraph 2",
-help.4.3,"{turn} turns Craving into Temper, Jekyll's. Each Paper Root: +{temper_chips} chips, +{temper_mult} mult once a play.","Page 4, paragraph 3",
+help.4.1,"Hyde's hands from {rise} up raise Craving, which makes each Vice stronger: +{craving_chips} chips.","Page 4, paragraph 1",
+help.4.2,"At {cap}, Craving forms a Habit, which breeds one more Vice. Each Vice: +{habit_chips} chips, +{habit_mult} mult for each played.","Page 4, paragraph 2",
+help.4.3,"{turn} turns a Vice beside its Virtue to that Virtue, and Craving to Temper. Each Virtue: +{temper_chips} chips, +{temper_mult} mult once a play.","Page 4, paragraph 3",
 help.picture.gauges.habit,Habit,Page 4's picture: over the first gauge's Habit,30 chars
 help.picture.gauges.craving,Craving,Page 4's picture: over the first gauge's Craving pips,30 chars
 help.picture.gauges.temper,Temper,Page 4's picture: over the first gauge's Temper,30 chars
-help.picture.gauges.foot,"One gauge for each symbol, for the Roots of that symbol. What a count pays, it pays for each of its marks.","Page 4's picture, under the gauges",80 chars
+help.picture.gauges.foot,"One gauge for each symbol. What a count pays, it pays for each of its marks.","Page 4's picture, under the gauges",80 chars
 help.5.title,The line and the night,"Page 5: the line, a rescue and dawn; the page's heading",60 words (page)
-help.5.1,"The line weighs Paper Roots against Ink Roots in your deck. If Ink is ahead when a round ends, the run is lost.","Page 5, paragraph 1",
-help.5.2,"When the last play falls short, Hyde rescues the round and turns Paper Roots you hold to Ink.","Page 5, paragraph 2",
+help.5.1,"The line weighs your deck's Virtues against its Vices. If Vices lead when a round ends, the run is lost.","Page 5, paragraph 1",
+help.5.2,"If the last play falls short, Hyde rescues the round, turning Virtues you hold to Vices.","Page 5, paragraph 2",
 help.5.3,"After a night's {rounds} rounds comes dawn: the laboratory if Jekyll has the table, the back alley if Hyde.","Page 5, paragraph 3",
-help.picture.line.holds,Paper ahead: the line holds.,Page 5's picture: over the line with Paper ahead,80 chars
-help.picture.line.lost,Ink ahead when a round ends: the run is lost.,Page 5's picture: over the line with Ink ahead,80 chars
-help.picture.line.night,"A night: rounds 1 and 2, the scene, and dawn in the place of the man at the table.",Page 5's picture: over the night's road,80 chars
+help.picture.line.holds,Virtues ahead: the line holds.,Page 5's picture: over the line with Virtues ahead,80 chars
+help.picture.line.lost,Vices ahead when a round ends: the run is lost.,Page 5's picture: over the line with Vices ahead,80 chars
+help.picture.line.night,"A night: rounds 1 and 2, the scene, then dawn where the man at the table is.",Page 5's picture: over the night's road,80 chars
 help.foot.page,Page {page} of {pages},"At the foot of every page, on the left",80 chars
 help.foot.keys,The arrow keys turn the page. Esc closes.,"At the foot of every page, on the right",80 chars

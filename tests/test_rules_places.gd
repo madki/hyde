@@ -95,7 +95,7 @@ func test_laboratory() -> void:
 	eq(p.cards.map(func(o: Dictionary) -> Array: return [o.index, o.key, o.price, o.sold]),
 			run.shop.cards.map(func(o: Dictionary) -> Array: return [run.shop.cards.find(o), o.key, o.price, false]), "the shelf's cards, in order")
 	var pen: Dictionary = p.cards[2]
-	eq([pen.key, pen.t, pen.name, pen.text, pen.ok], ["pen", "factor", "Balance", "Adds 2 mult for each different Paper Root in the play.", true], "Balance, and what it does")
+	eq([pen.key, pen.t, pen.name, pen.text, pen.ok], ["pen", "factor", "Balance", "Adds 2 mult for each different Virtue in the play.", true], "Balance, and what it does")
 	var root: Dictionary = p.cards[0]
 	eq([root.t, root.name, root.text], ["root", RulesConfig.root_paper(root.key), ""], "a Paper Root has a name and no text")
 	eq(p.instruments.map(func(o: Dictionary) -> Array: return [o.index, o.key, o.name, o.price, o.sold, o.ok]),
@@ -199,7 +199,7 @@ func test_back_alley_refusals() -> void:
 			c.ink = false
 	p = _agrees(run, "no Brutality")
 	eq(p.habit.map(func(o: Dictionary) -> String: return o.sym), ["lamp", "heart"], "no Habit is offered on a symbol with no Ink Root in the deck")
-	eq(Rules.alley_habit(run.copy(), "mirror"), {"ok": false, "reason": "No Root of his with that symbol."}, "and the rules refuse it")
+	eq(Rules.alley_habit(run.copy(), "mirror"), {"ok": false, "reason": "No Vice of his with that symbol."}, "and the rules refuse it")
 	# An instrument of his already held is not on offer.
 	run = at(fresh({}, 23), 0, 2)
 	run.instruments = ["hcane"]
