@@ -13,13 +13,21 @@ const GOOD := "{\"ok\": true, \"n\": %d}"
 class Wire:
 	var calls: Array = []
 	var answered := 0
+	# The test's time, and how often a log was sent while the one before was neither answered
+	# nor out for longer than its timeout and 5 seconds.
+	var now := 0.0
+	var overlaps := 0
 
 	func send(method: String, url: String, body: String, timeout: float, done: Callable) -> void:
-		calls.append({"method": method, "url": url, "body": body, "timeout": timeout, "done": done})
+		for c: Dictionary in calls:
+			if c.method == method and not c.answered and now - c.at <= c.timeout + 5.0:
+				overlaps += 1
+		calls.append({"method": method, "url": url, "body": body, "timeout": timeout, "done": done, "at": now, "answered": false})
 
 	# Answers a call: the last one when none is named.
 	func answer(status: Variant, text: Variant = "", index: int = -1) -> void:
 		answered += 1
+		calls[index].answered = true
 		calls[index].done.call(status, text)
 
 	func count(method: String = "") -> int:
@@ -100,13 +108,13 @@ func test_config_is_asked_once_a_minute_and_never_twice_at_once() -> void:
 	eq(wire.calls.size(), 1, "one call")
 	var call: Dictionary = wire.calls[0]
 	eq([call.method, call.url, call.body, call.timeout], ["GET", SERVER + "/config?v=1.0.0%2Btest", "", 4.0], "a GET of the config with the version, 4 seconds")
-	ok(not s.ask_config(30.0), "not again while one is out")
+	ok(not s.ask_config(5.0), "not again while one is out")
 	wire.answer(200, _config("a1", {"target_scale": 0.9, "salt_start": 3}))
 	eq(s.config_id(), "a1", "the id of the answer")
 	eq(s.changes(), {"target_scale": 0.9, "salt_start": 3}, "the changes of the answer")
 	ok(not s.ask_config(59.99), "not within 60 seconds of the last question")
 	ok(s.ask_config(60.0), "again at 60 seconds")
-	ok(not s.ask_config(5000.0), "and not while that one is out, however long")
+	ok(not s.ask_config(69.0), "and not while that one is out")
 	eq(wire.calls.size(), 2, "two calls in all")
 	wire.answer(200, _config("", {}))
 	eq([s.config_id(), s.changes()], ["", {}], "an answer of no changes is a good answer")
@@ -168,9 +176,31 @@ func test_config_a_late_answer_after_a_newer_one_is_dropped() -> void:
 	s.ask_config(120.0)
 	wire.answer(200, _config("old", {}), 0)
 	eq(s.config_id(), "new", "an old answer does not stand in for the one that is out")
-	ok(not s.ask_config(500.0), "and the one that is out is still out")
+	ok(not s.ask_config(125.0), "and the one that is out is still out")
 	wire.answer(200, _config("third", {}), 2)
 	eq(s.config_id(), "third", "its own answer is taken")
+
+
+func test_a_question_never_answered_is_given_up_and_its_late_answer_dropped() -> void:
+	var wire := Wire.new()
+	var s := _sender(wire)
+	s.ask_config(0.0)
+	for t in 60:
+		s.step(float(t))
+	ok(s.ask_config(60.0), "asked again at 60 seconds though the first was never answered")
+	wire.answer(200, _config("late", {"salt_rise": 1}, false), 0)
+	eq([s.config_id(), s.stopped()], ["", false], "the first one's answer, when it comes, is dropped")
+	wire.answer(200, _config("new", {}), 1)
+	eq(s.config_id(), "new", "the second one's is taken")
+	# Given up after its timeout and 5 seconds, not before.
+	s.ask_config(120.0)
+	s.step(129.0)
+	wire.answer(200, _config("in time", {}), 2)
+	eq(s.config_id(), "in time", "an answer at 9 seconds is taken")
+	s.ask_config(180.0)
+	s.step(189.5)
+	wire.answer(200, _config("too late", {}), 3)
+	eq(s.config_id(), "in time", "one after 9 seconds is not")
 
 
 func test_send_false_stops_sends_and_not_asks() -> void:
@@ -274,20 +304,80 @@ func test_never_two_requests_out() -> void:
 		_log(8, 1)
 		_log(9, 2)
 		s.current = _log(10, 1)
-		var most := 0
 		var now := 0.0
 		var statuses := [200, 500, 0, 200, 429, 200, 200, 503, 200, 200]
 		for round_no in statuses.size():
+			# Answered quickly, then left without an answer for a long while.
 			for i in 700:
 				now += 1.0
+				wire.now = now
 				if i % 7 == 0:
 					s.note(now, i % 2 == 0)
 				s.step(now)
-				most = maxi(most, wire.count("PUT") - wire.answered)
-			if wire.count("PUT") > wire.answered:
-				wire.answer(statuses[round_no], GOOD % 1)
-		eq(most, 1, "one send out at the most")
-		ok(wire.count("PUT") >= 5, "and sends were made (%d)" % wire.count("PUT")))
+				if i < 350 and i % 5 == 0 and wire.count("PUT") > 0 and not wire.calls[-1].answered:
+					wire.answer(statuses[(round_no + i) % statuses.size()], GOOD % 1)
+		eq(wire.overlaps, 0, "no send is made while the sender still waits for another")
+		ok(wire.count("PUT") >= 20, "and sends were made (%d)" % wire.count("PUT")))
+
+
+func test_a_send_never_answered_goes_on_by_the_waits() -> void:
+	_with_test_dir(func() -> void:
+		var wire := Wire.new()
+		var s := _sender(wire)
+		var record := _log(30, 2)
+		s.current = record
+		s.note(0.0, true)
+		s.step(0.0)
+		eq(wire.calls.size(), 1, "sent")
+		# Given up at 13 seconds; then the waits, each from when the one before was given up.
+		var gone_at := 0.0
+		var sent_at := 0.0
+		for wait: float in [30.0, 60.0, 120.0, 300.0, 300.0]:
+			var sent := wire.calls.size()
+			s.step(sent_at + 13.0)
+			gone_at = sent_at + 13.5
+			s.step(gone_at)
+			s.step(gone_at + wait - 0.5)
+			eq(wire.calls.size(), sent, "not before %d seconds after it was given up" % wait)
+			sent_at = gone_at + wait
+			s.step(sent_at)
+			eq(wire.calls.size(), sent + 1, "again at %d seconds" % wait)
+			eq(wire.calls[-1].url, SERVER + "/runs/" + record.id, "the same log")
+		# A late answer for a send that was given up changes nothing.
+		var before := FileAccess.get_file_as_string(_path(record))
+		wire.answer(200, GOOD % 2, 0)
+		eq(record.acked, -1, "a late good answer confirms nothing")
+		wire.answer(400, "", 1)
+		ok(_has_file(record) and not record.dead, "a late refusal removes nothing")
+		eq(FileAccess.get_file_as_string(_path(record)), before, "and the file is as it was")
+		wire.answer(500, "", 2)
+		s.step(sent_at + 1.0)
+		eq(wire.calls.size(), 6, "nor does a late failure set a wait or a send")
+		wire.answer(200, GOOD % 2)
+		eq(record.acked, 2, "the answer of the send that is out is taken")
+		# An answer just inside the 13 seconds is taken.
+		s.note(sent_at + 2.0, true)
+		s.step(sent_at + 2.0)
+		s.step(sent_at + 15.0)
+		wire.answer(200, GOOD % 5)
+		eq(record.acked, 5, "an answer at 13 seconds is in time")
+		# A kept log never answered is given up and sent again the same way.
+		RunLog.remove(record.id)
+		var kept := _log(31, 1)
+		s.current = null
+		var t0 := sent_at + 100.0
+		s.step(t0)
+		s.step(t0 + 1.0)
+		eq(wire.calls[-1].url, SERVER + "/runs/" + kept.id, "a kept log is sent")
+		var sent := wire.calls.size()
+		s.step(t0 + 14.5)
+		for t in 30:
+			s.step(t0 + 14.5 + t)
+		eq(wire.calls.size(), sent, "given up, it waits 30 seconds")
+		for t in 5:
+			s.step(t0 + 44.5 + t)
+		eq(wire.calls.size(), sent + 1, "and is sent again")
+		eq(wire.calls[-1].url, SERVER + "/runs/" + kept.id, "the same kept log"))
 
 
 func test_a_good_answer_is_written_for_an_ended_log_and_a_kept_one() -> void:
@@ -327,6 +417,19 @@ func test_a_refused_log_loses_its_file_and_is_not_sent_again() -> void:
 			for t in 1000:
 				s.step(1.0 + t)
 			eq(wire.calls.size(), 1, "%d is not tried again" % status)
+			ok(record.dead, "%d: the log is dead" % status)
+			var moves := record.moves.size()
+			record.hear(["drink"])
+			record.mark(Rules.new_run({}, 12), 99)
+			record.keep()
+			ok(not _has_file(record), "%d: kept again, it has no file" % status)
+			eq([record.moves.size(), record.secs], [moves, 60], "%d: and it hears and marks nothing" % status)
+			# The next sitting: a new sender over the same folder.
+			var next_wire := Wire.new()
+			var next := _sender(next_wire)
+			for t in 50:
+				next.step(float(t))
+			eq(next_wire.calls.size(), 0, "%d: the next sitting sends nothing for it" % status)
 		# A kept log that is refused goes the same way, and the next one follows at once.
 		var wire := Wire.new()
 		var s := _sender(wire)
@@ -448,31 +551,33 @@ func test_kept_logs_not_confirmed_are_sent_oldest_first_one_at_a_time() -> void:
 		s.note(0.0, true)
 		s.step(0.0)
 		eq(wire.calls[0].url, SERVER + "/runs/" + current.id, "the current log goes before the kept ones")
-		for t in 30:
+		for t in 10:
 			s.step(float(t))
 		eq(wire.calls.size(), 1, "and no kept log goes while it is out")
 		wire.answer(200, GOOD % 1)
-		for t in 30:
+		for t in 10:
 			s.step(30.0 + t)
 		eq(wire.calls.size(), 2, "then one kept log")
 		eq(wire.calls[1].url, SERVER + "/runs/" + oldest.id, "the oldest not confirmed")
 		eq(JSON.parse_string(wire.calls[1].body), JSON.parse_string(oldest.body()), "its body is the log's")
 		eq(wire.calls[1].body, oldest.body(), "to the letter")
 		wire.answer(200, GOOD % 2)
-		eq([_file_of(oldest).acked, _file_of(oldest).acked_ended], [2.0, false], "its file is confirmed at the server's count")
-		for t in 30:
+		ok(not _has_file(oldest), "confirmed whole, its file is removed")
+		for t in 10:
 			s.step(60.0 + t)
 		eq(wire.calls.size(), 3, "then the next")
 		eq(wire.calls[2].url, SERVER + "/runs/" + newer.id, "the newer one")
 		wire.answer(200, GOOD % 1)
-		eq([_file_of(newer).acked, _file_of(newer).acked_ended], [1.0, true], "confirmed as ended")
+		ok(not _has_file(newer), "and so is this one's")
+		ok(_has_file(whole) and _has_file(current), "the others' files are not touched")
 		for t in 1000:
 			s.step(90.0 + t)
 		eq(wire.calls.size(), 3, "the confirmed log, the current one's file and the files that are not logs are never sent")
 		# A log the server holds at another count is sent once a sitting, not over and over.
 		var odd := _log(22, 5)
 		s.current = _log(23, 1)
-		for t in 30:
+		var odd_text := FileAccess.get_file_as_string(_path(odd))
+		for t in 10:
 			s.step(2000.0 + t)
 		var urls: Array = []
 		for i in range(3, wire.calls.size()):
@@ -481,10 +586,10 @@ func test_kept_logs_not_confirmed_are_sent_oldest_first_one_at_a_time() -> void:
 		for i in 6:
 			if wire.count("PUT") > wire.answered:
 				wire.answer(200, GOOD % 9)
-			for t in 30:
-				s.step(2100.0 + i * 30 + t)
+			for t in 10:
+				s.step(2010.0 + i * 10 + t)
 		eq(wire.calls.size(), 5, "each of the two is sent once, though the server's count is not the log's")
-		eq(_file_of(odd).acked, 9.0, "and its file has the server's count"))
+		eq(FileAccess.get_file_as_string(_path(odd)), odd_text, "and its file is left as it was"))
 
 
 func test_a_failed_kept_log_waits_and_is_sent_again() -> void:
@@ -505,7 +610,7 @@ func test_a_failed_kept_log_waits_and_is_sent_again() -> void:
 		eq(wire.calls.size(), 2, "again after 30 seconds")
 		eq(wire.calls[1].url, SERVER + "/runs/" + record.id, "the same log")
 		wire.answer(200, GOOD % 2)
-		eq(_file_of(record).acked, 2.0, "and confirmed"))
+		ok(not _has_file(record), "and, confirmed whole, removed"))
 
 
 func test_the_folder_is_not_gone_through_on_every_step() -> void:
