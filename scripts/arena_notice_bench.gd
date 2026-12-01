@@ -6,12 +6,14 @@ extends Control
 ## Keys: 1 Hyde's, with four cards. 2 Jekyll's, with one card. 3 Hyde's, with a before and an
 ## after side by side. 4 a plain note that rings the draught. 5 a plain note with no ring.
 ## 6 Jekyll's, with five cards over five (the most the sheet takes). 7 a plain note that rings
-## the salt, at the page's other side. W switches whether a notice waits for the player
+## the salt, at the page's other side. 8 the card reward, a choice (ArenaReward): 1 to 3 or a
+## click on a card take it, Take none, 0 or Esc take none. W switches whether a notice waits for the player
 ## (ArenaPace.wait_for_me), B whose page it is.
 ##
 ## For a screenshot: `tools/shot.sh /abs/out.png res://scenes/arena_notice_bench.tscn`, with
-## `--show=<hyde|jekyll|change|ring|plain|most|salt>` for the notice (hyde by default),
+## `--show=<hyde|jekyll|change|ring|plain|most|salt|choice>` for the notice (hyde by default),
 ## `--hyde` for his page under it, `--ink=<percent>` for how much of the page his ink takes,
+## `--plate=<chosen|held>` for the look of a plain note's plate (at rest by default),
 ## and `--wait=<seconds>` for when the still is taken after the notice is asked for (0.5 by
 ## default: it has come in).
 ##
@@ -22,7 +24,7 @@ extends Control
 
 const SHOWS := {
 	KEY_1: "hyde", KEY_2: "jekyll", KEY_3: "change", KEY_4: "ring", KEY_5: "plain", KEY_6: "most",
-	KEY_7: "salt",
+	KEY_7: "salt", KEY_8: "choice",
 }
 
 @onready var _ink: ArenaInk = $Ink
@@ -31,6 +33,8 @@ const SHOWS := {
 @onready var _keys: Label = $Keys
 
 var _run: RulesRun
+## The card reward's choice, over the notice (its keys are taken before the notice's).
+var _reward := ArenaReward.new()
 var _jekyll := true
 var _said := "-"
 
@@ -41,6 +45,11 @@ func _ready() -> void:
 	_ink.snap_to_stance()
 	_notice.lean(not _jekyll)
 	_run = Rules.new_run()
+	_reward.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_reward)
+	_reward.chosen.connect(func(index: int) -> void:
+		_said = "the choice took %s" % ("none" if index < 0 else "card %d" % (index + 1))
+		_show_keys())
 	_means.show_table(RulesView.table(_run), _run.dials)
 	_show_keys()
 	if Shot.has_arg("check"):
@@ -48,6 +57,9 @@ func _ready() -> void:
 		return
 	if Shot.has_arg("shot"):
 		_show(Shot.arg("show") if Shot.has_arg("show") else "hyde")
+		var looks := {"chosen": MenuPlate.State.CHOSEN, "held": MenuPlate.State.HELD}
+		if looks.has(Shot.arg("plate")):
+			_notice.plate().pin_state(looks[Shot.arg("plate")])
 		await get_tree().create_timer(float(Shot.arg("wait")) if Shot.has_arg("wait") else 0.5).timeout
 	Shot.run_if_requested(self)
 
@@ -68,6 +80,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _show(which: String) -> void:
+	if which == "choice":
+		_offer()
+		return
 	var began := Time.get_ticks_msec()
 	await _notice.show_notice(_what(which))
 	_said = "'%s' was up for %.2f s" % [which, (Time.get_ticks_msec() - began) / 1000.0]
@@ -80,7 +95,7 @@ func _what(which: String) -> Dictionary:
 		"hyde":
 			return {
 				"title": "Hyde arrives",
-				"lines": ["His four Roots join your deck.", "An Ink Root scores only while he has the table."],
+				"lines": ["His four Vices join your deck.", "A Vice scores only while he has the table."],
 				"cards": [_root("lamp", true), _root("heart", true), _root("mirror", true), _root("lamp", true)],
 				"tone": "hyde",
 			}
@@ -93,7 +108,7 @@ func _what(which: String) -> Dictionary:
 			}
 		"change":
 			return {
-				"title": "He stains a Root",
+				"title": "He stains a Virtue",
 				"lines": ["Reason becomes Madness: his to play, and no longer yours."],
 				"cards": [_root("heart", false)],
 				"after": [_root("heart", true)],
@@ -102,7 +117,7 @@ func _what(which: String) -> Dictionary:
 		"ring":
 			return {
 				"title": "The draught",
-				"lines": ["Drink it and Hyde takes the table.", "The first drink brings his four Roots into your deck."],
+				"lines": ["Drink it and Hyde takes the table.", "The first drink brings his four Vices into your deck."],
 				"tone": "plain",
 				"at": _means.get_global_transform() * ArenaLayout.draught(_means.size),
 			}
@@ -115,7 +130,7 @@ func _what(which: String) -> Dictionary:
 			}
 		"most":
 			return {
-				"title": "Five Roots turn back at dawn",
+				"title": "Five Vices turn back at dawn",
 				"lines": ["A first line.", "A second line, which is long enough to say what a third would otherwise have to.", "A third line."],
 				"cards": [_root("lamp", true), _root("heart", true), _root("mirror", true), _root("lamp", true), _root("heart", true)],
 				"after": [_root("lamp", false), _root("heart", false), _root("mirror", false), _root("lamp", false), _root("heart", false)],
@@ -125,6 +140,12 @@ func _what(which: String) -> Dictionary:
 		"title": "A note in the margin",
 		"lines": ["A plain note has no cards and points at nothing."],
 	}
+
+
+# The card reward's choice, offering the first three cards of the run's hand.
+func _offer() -> void:
+	var table := RulesView.table(_run)
+	_reward.offer(_notice, table.hand.slice(0, 3), table.symbols, _run.dials)
 
 
 func _root(key: String, ink: bool) -> Dictionary:
@@ -137,7 +158,7 @@ func _factor(kind: String) -> Dictionary:
 
 
 func _show_keys() -> void:
-	_keys.text = "1 Hyde's   2 Jekyll's   3 before and after   4 rings the draught   5 plain   6 the most cards   7 rings the salt" \
+	_keys.text = "1 Hyde's   2 Jekyll's   3 before and after   4 rings the draught   5 plain   6 the most cards   7 rings the salt   8 a choice" \
 			+ "\nW waits for me: %s   B page   last: %s" % ["yes" if ArenaPace.wait_for_me else "no", _said]
 
 
@@ -160,6 +181,21 @@ func _send(code: Key) -> void:
 	Input.parse_input_event(event)
 	# The event is handed out on the next frame; the notice then takes OUT to leave.
 	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+# Sends a left click at `at`, a point of the page: its press, and its release with `release`.
+# The event is the window's, which may be another size than the page.
+func _click(at: Vector2, release := false) -> void:
+	var in_window := get_viewport().get_final_transform() * at
+	for down: bool in ([true, false] if release else [true]):
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = down
+		click.position = in_window
+		click.global_position = in_window
+		Input.parse_input_event(click)
+		await get_tree().process_frame
 	await get_tree().process_frame
 
 
@@ -222,6 +258,33 @@ func _check() -> void:
 		await _wait(ArenaNotice.OUT + 0.15)
 		say.call(not _notice.showing, "%s dismisses it" % ("a click" if code == KEY_NONE else "Enter"))
 
+	# A plain note answers as a dialog does, though its button is the plate.
+	for code: Key in [KEY_NONE, KEY_SPACE, KEY_ENTER]:
+		var name: String = {KEY_NONE: "a click", KEY_SPACE: "Space", KEY_ENTER: "Enter"}[code]
+		_show("ring")
+		await _wait(0.1)
+		say.call(_notice.plate().visible and not _notice.plate().banded,
+				"a plain note shows the plate, with no band")
+		await _send(code)
+		await _wait(0.05)
+		say.call(_notice.showing and _notice.modulate.a > 0.0,
+				"%s in a note's first %.2f s does not dismiss it" % [name, ArenaNotice.DEAF])
+		await _wait(ArenaNotice.DEAF)
+		await _send(code)
+		say.call(_notice.plate().state() == MenuPlate.State.HELD, "%s shows the plate held" % name)
+		_notice.lean(true)
+		_notice.lean(false)
+		say.call(_notice.plate().state() == MenuPlate.State.HELD,
+				"a change of who has the table while it leaves keeps the plate held")
+		await _wait(ArenaNotice.OUT + 0.15)
+		say.call(not _notice.showing, "%s dismisses a note" % name)
+	_show("jekyll")
+	await _wait(0.1)
+	say.call(not _notice.plate().visible, "a dialog has no plate")
+	await _wait(ArenaNotice.DEAF)
+	await _send(KEY_SPACE)
+	await _wait(ArenaNotice.OUT + 0.15)
+
 	ArenaPace.wait_for_me = false
 	var began := Time.get_ticks_msec()
 	_show("hyde")
@@ -239,5 +302,88 @@ func _check() -> void:
 	say.call(not _notice.showing and Time.get_ticks_msec() - began < 20, "with pass_at_once on it returns at once")
 	ArenaNotice.pass_at_once = false
 
+	await _check_choice(say)
+
 	print("NOTICE CHECK %s" % ("PASS" if failed[0] == 0 else "FAIL (%d)" % failed[0]))
 	get_tree().quit(0 if failed[0] == 0 else 1)
+
+
+# The card reward's choice: what takes a card, what takes none, and what does nothing.
+func _check_choice(say: Callable) -> void:
+	var got := [null]
+	# Where the cards lie on the sheet when the choice is made: the leaving sheet still holds them.
+	var at_pick := []
+	var take := func(index: int) -> void:
+		got[0] = index
+		at_pick.assign(_notice.shown_cards().map(func(card: ArenaCard) -> Rect2: return card.get_global_rect()))
+	_reward.chosen.connect(take)
+	var answers := [
+		[KEY_2, 1, "2 takes the second card"], [KEY_3, 2, "3 takes the third"],
+		[KEY_0, -1, "0 takes none"], [KEY_ESCAPE, -1, "Esc takes none"],
+		[KEY_NONE, 0, "a click on the first card takes it"],
+		[KEY_F1, -1, "a click on Take none takes none"],
+	]
+	for i in answers.size():
+		var answer: Array = answers[i]
+		got[0] = null
+		_offer()
+		await get_tree().process_frame
+		var cards := _notice.shown_cards()
+		say.call(_notice.is_choice() and _reward.waiting and cards.size() == 3, "the choice is shown, with three cards")
+		var card_at: Vector2 = cards[0].get_global_rect().get_center()
+		if i == 0:
+			say.call(_notice._button.visible and not _notice.plate().visible
+					and _notice._button.text == Text.say("notices.reward.none")
+					and _notice._hint.text == Text.say("notices.reward.hint"),
+					"its button is Take none, with its own hint")
+			await _send(KEY_1)
+			await _click(card_at, true)
+			await _click(_notice.button_rect().get_center(), true)
+			await _wait(0.05)
+			say.call(_reward.waiting and got[0] == null, "no press takes a card in its first %.2f s" % ArenaNotice.DEAF)
+		await _wait(ArenaNotice.DEAF + 0.05)
+		if i == 0:
+			await _click(Vector2(20.0, 20.0), true)
+			await _click(_notice.sheet_rect().position + Vector2(40.0, 40.0), true)
+			await _send(KEY_SPACE)
+			await _send(KEY_ENTER)
+			await _send(KEY_P)
+			await _wait(ArenaNotice.OUT + 0.1)
+			say.call(_reward.waiting and _notice.showing and got[0] == null,
+					"a click elsewhere, Space, Enter and other keys do nothing")
+			_reward._process(0.0)
+			var under := _notice.card_at(card_at)
+			_notice.lift(0)
+			var lifted := cards[0].get_global_rect()
+			_notice.lift(-1)
+			say.call(under == 0 and is_equal_approx(cards[0].get_global_rect().position.y - lifted.position.y, ArenaNotice.LIFT),
+					"the card under the pointer is found, and lifts %d px" % int(ArenaNotice.LIFT))
+		match int(answer[0]):
+			KEY_NONE:
+				await _click(card_at)
+			KEY_F1:
+				await _click(_notice.button_rect().get_center(), true)
+			_:
+				await _send(answer[0])
+		say.call(got[0] == answer[1] and not _reward.waiting, answer[2])
+		say.call(_reward.laid.size() == 3 and _reward.laid == at_pick, "it gives where each card lay on the sheet, to travel from")
+		await _wait(ArenaNotice.OUT + 0.15)
+		say.call(not _notice.showing, "and the sheet leaves")
+
+	ArenaPace.wait_for_me = false
+	got[0] = null
+	_offer()
+	await _wait(ArenaNotice.HOLD + ArenaNotice.OUT + 0.4)
+	say.call(_notice.showing and _reward.waiting and got[0] == null, "with wait_for_me off a choice still waits")
+	ArenaNotice.pass_at_once = true
+	await _send(KEY_1)
+	say.call(got[0] == 0, "and 1 takes the first card")
+	await _wait(ArenaNotice.OUT + 0.15)
+	_offer()
+	await get_tree().process_frame
+	say.call(_notice.is_choice(), "with pass_at_once on a choice is still shown")
+	_reward.pick(-1)
+	await _wait(ArenaNotice.OUT + 0.15)
+	ArenaNotice.pass_at_once = false
+	ArenaPace.wait_for_me = true
+	_reward.chosen.disconnect(take)

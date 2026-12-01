@@ -8,9 +8,10 @@ class_name ArenaMomentEnd
 ##    one, then each unused play mark turns into a sovereign and follows.
 ## 3. The line: its tally grows to the centre. It holds, with a line of words, and shrinks
 ##    back; or his side floods Jekyll's, and the run ends.
-## 4. The reward, after an ordinary round won as Jekyll: three cards lie face up in the
-##    centre and the player takes one or none. The choice is left in `t.picked`, and the card
-##    nodes in `t.offered`: the next round's moment sends the taken card into the deck.
+## 4. The reward, after an ordinary round won as Jekyll: three cards are offered on Jekyll's
+##    sheet (ArenaReward) and the player takes one or none. The choice is left in `t.picked`,
+##    and the card nodes in `t.offered`: the next round's moment sends the taken card into the
+##    deck.
 ##    Otherwise one line, "He takes no card.", and after a scene nothing.
 ##
 ## The next round's heading follows as its own move (ArenaMomentRound).
@@ -240,32 +241,30 @@ static func _pay(t: ArenaTable, e: Dictionary) -> void:
 	t.beats.add(func() -> void: await t.stage.clear_caption())
 
 
-# Three cards to choose from, or none.
+# Three cards to choose from, or none, on Jekyll's sheet (ArenaReward). The card taken is laid
+# on the table where it lay on the sheet, as the sheet leaves, to travel to the deck from there.
 static func _reward(t: ArenaTable) -> void:
 	var keys: Array = t.run.offer
-	var nodes: Array = []
-	# Each card's face, as the hand would show it now: a reward follows a round won as Jekyll.
-	var entries: Array = []
-	t.beats.add(func() -> void:
-		var from := t.stage.slot(0, 1) + Vector2(0.0, -90.0)
-		for key: String in keys:
-			var entry := RulesView.offer_entry(t.run, key, "jekyll")
-			entries.append(entry)
-			var card := ArenaTravel.make_card(entry)
-			t.travel.place(card, from, 0.0, 0.5)
-			card.modulate.a = 0.0
-			nodes.append(card)
-			t.beats.tween().tween_property(card, "modulate:a", 1.0, ArenaPace.TRAVEL * 0.5)
-		t.stage.show_caption(Text.say("notices.reward"))
-		var lays := t.beats.tween()
-		for i in nodes.size():
-			lays.tween_callback(t.beats.sound.bind("lay", Sfx.vary() * 1.1, 0.7))
-			lays.tween_interval(0.09)
-		await t.stage.lay(t.travel, nodes, ArenaStage.REWARD_SCALE, ArenaStage.REWARD_GAP))
 	t.beats.add_choice(func() -> void:
 		t.freshen()
-		# Each card's note, as the hand's, from the faces the cards were made with.
-		t.reward.offer(nodes, entries, RulesView.table(t.run).symbols, t.run.dials)
-		t.picked = await t.reward.chosen
-		t.offered = nodes)
-	t.beats.add(func() -> void: await t.stage.clear_caption())
+		# Each card's face, as the hand would show it now: a reward follows a round won as Jekyll.
+		var entries: Array = []
+		for key: String in keys:
+			entries.append(RulesView.offer_entry(t.run, key, "jekyll"))
+		# Each card's note, as the hand's, from the faces the cards are made with.
+		t.reward.offer(t.moments.notice, entries, RulesView.table(t.run).symbols, t.run.dials)
+		var index: int = await t.reward.chosen
+		var nodes: Array = []
+		for i in entries.size():
+			var card := ArenaTravel.make_card(entries[i])
+			var at: Rect2 = t.reward.laid[i] if i < t.reward.laid.size() \
+					else Rect2(t.stage.slot(0, 1) - ArenaCard.SIZE * ArenaNotice.CARD_SCALE * 0.5,
+							ArenaCard.SIZE * ArenaNotice.CARD_SCALE)
+			t.travel.place(card, at.get_center(), 0.0, at.size.x / ArenaCard.SIZE.x)
+			# Only the card taken stays on the table; the others go with the sheet.
+			card.modulate.a = 1.0 if i == index else 0.0
+			nodes.append(card)
+		t.picked = index
+		t.offered = nodes
+		if t.moments.notice.showing:
+			await t.moments.notice.dismissed)

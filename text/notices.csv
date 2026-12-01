@@ -22,8 +22,10 @@ notices.line.over,His Vices outnumber your Virtues.,A round ends and Vices outnu
 notices.line.holds,Virtues keep Dominance: {paper} against {ink}.,A round ends and Virtues outnumber Vices,90 chars
 notices.line.holds_even,"Virtues keep Dominance, but only level: {paper} against {ink}.",A round ends with as many Virtues as Vices,90 chars
 notices.won,Round won.,"A round is won, before the pay; written larger than other captions",90 chars
-notices.reward,"Take a card for the deck, or none.","After a round won as Jekyll, three cards are offered",90 chars
+notices.reward.title,A card for the deck,"After a round won as Jekyll, three cards are offered on his sheet: its title",24 chars
+notices.reward.line,"Take one, or none.",The line under the reward's title,90 chars
 notices.reward.none,Take none,The button under the three cards offered after a round won,14 chars
+notices.reward.hint,1 to 3 take a card · 0 or Esc takes none,Under the reward's Take none: the keys that answer it,48 chars
 notices.no_card,He takes no card.,"A round won as Hyde, or after a breakout, offers no card",90 chars
 notices.notice.hint,click or press Space,Under every notice's title: how to put it away,24 chars
 notices.notice.continue,Continue,The button at the foot of every notice,14 chars

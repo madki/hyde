@@ -1,44 +1,45 @@
 class_name ArenaReward
 extends Control
-## The reward after a round won as Jekyll: three cards lie face up on the stage, laid larger
-## than their own size so that each is read where it lies, and the player takes one, or none.
-## A click takes the card under the pointer; "Take none" is a button under the lower rule
-## (ArenaLayout.reward_none). The keys 1 to 3 take a card too, and 0 or Esc takes none.
+## The reward after a round won as Jekyll: a choice on Jekyll's sheet (ArenaNotice, shown as
+## a `choice`), with its title, its line, the three cards, "Take none" and the keys' hint.
+## The table under the sheet is shaded and takes nothing.
 ##
-## A card the pointer rests on (ArenaViews.REST seconds, still) has its note, the hand's
-## (ArenaCardNote): what it is and what it is worth now. The caption lies on the row's top,
-## so the note opens under "Take none", in the hand's zone, which is empty then, at the page's
-## middle whichever card it is of. With `--shot`, `--reward_note=<place>` (from 0) holds the
-## note of that card open, for the still.
+## The card under the pointer lifts (ArenaNotice.lift) and comes to the front; once the
+## pointer has rested on it (ArenaViews.REST seconds, still) it has its note, the hand's
+## (ArenaCardNote): what it is and what it is worth now. The note lies beside the card, over
+## its neighbours if it must, never over the card itself or "Take none". With `--shot`,
+## `--reward_note=<place>` (from 0) lifts that card and holds its note open, for the still.
 ##
-## It only asks: `offer` the card nodes (they stay where they lie, on the layer cards travel
-## on) with their faces and the gauges for their notes, and await `chosen`, which gives the place of the card taken,
-## or -1 for none.
+## A left click on a card, or 1 to 3, takes it; "Take none", 0 or Esc takes none. A click
+## elsewhere, Space, Enter and every other key do nothing, and nothing counts until the sheet
+## takes presses (ArenaNotice.can_press). It waits however the player's pace is set.
+##
+## It only asks: `offer` the faces of the cards (RulesView.offer_entry) with the gauges and
+## dials for their notes, and await `chosen`, which gives the place of the card taken, or -1
+## for none. When it is sent the sheet is leaving, and `laid` holds where each card lay on it
+## (its rect, in the page's coordinates), for the card taken to travel from there.
 
 signal chosen(index: int)
 
-## How large the card under the pointer is shown: as large as a reward's cards are laid, so
-## that none grows.
-const READ_SCALE := ArenaStage.REWARD_SCALE
-## The gap between the note and "Take none" above it, and the page's edges.
+## The gap between the note and the card it is of, "Take none" and the page's edges.
 const NOTE_GAP := 8.0
 
 ## True while the player is choosing.
 var waiting := false
 ## True while a notice, the help book or the piles' view lies over the page (ArenaViews):
-## no note opens, and one that is open closes. The pointer must rest anew once it lifts.
+## no note opens, and one that is open closes. The choice's own sheet does not count.
 var covered := false:
 	set(value):
 		covered = value
-		if covered:
+		if _covered():
 			_note_wait = -1
 			_close_note()
+## Where each card lay on the sheet when the choice was made, in the page's coordinates.
+var laid: Array[Rect2] = []
 
-var _cards: Array = []
-## Where each card lies at rest: its position and its scale.
-var _rest: Array[Vector3] = []
+var _notice: ArenaNotice
+var _count := 0
 var _shown := -1
-var _none := Button.new()
 ## For the notes: each card's face (RulesView.entry) in the cards' order, the gauges of
 ## RulesView.table().symbols, and the run's dials.
 var _entries: Array = []
@@ -57,109 +58,109 @@ var _forced_note := int(Shot.arg("reward_note")) if Shot.has_arg("shot") and Sho
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var font := FontVariation.new()
-	font.base_font = ThemeDB.fallback_font
-	font.variation_embolden = 0.9
-	_none.text = Text.say("notices.reward.none")
-	_none.focus_mode = Control.FOCUS_NONE
-	_none.visible = false
-	_none.add_theme_font_override("font", font)
-	_none.add_theme_font_size_override("font_size", 17)
-	ArenaControls.dress_dark(_none)
-	_none.pressed.connect(_pick_by_player.bind(-1))
-	add_child(_none)
+	_note.visible = false
 	add_child(_note)
 	set_process(false)
 
 
-func _ready() -> void:
-	resized.connect(_lay_out)
-	_lay_out()
-
-
-## Offers these card nodes, which already lie face up in a row. For their notes: `entries`,
-## each card's face (RulesView.entry), `symbols` (RulesView.table().symbols) and the run's dials.
-func offer(cards: Array, entries: Array = [], symbols: Dictionary = {}, dials: RulesDials = null) -> void:
-	_cards = cards
+## Offers the cards whose faces are `entries` (RulesView.offer_entry) on `notice`'s sheet. For
+## their notes: `symbols` (RulesView.table().symbols) and the run's dials. If another notice
+## is up the choice comes after it.
+func offer(notice: ArenaNotice, entries: Array, symbols: Dictionary = {}, dials: RulesDials = null) -> void:
+	_notice = notice
+	if not _notice.button_pressed.is_connected(_on_none_pressed):
+		_notice.button_pressed.connect(_on_none_pressed)
 	_entries = entries
 	_symbols = symbols
 	_dials = dials
-	_rest.clear()
+	_count = entries.size()
 	_shown = -1
+	laid.clear()
 	_close_note()
-	for card: ArenaCard in cards:
-		_rest.append(Vector3(card.position.x, card.position.y, card.scale.y))
-	_lay_out()
-	_none.visible = true
+	_note_wait = -1
+	while _notice.showing:
+		await _notice.dismissed
 	waiting = true
 	set_process(true)
+	_notice.show_notice({
+		"title": Text.say("notices.reward.title"),
+		"lines": [Text.say("notices.reward.line")],
+		"cards": entries,
+		"tone": "jekyll",
+		"choice": true,
+		"button": Text.say("notices.reward.none"),
+		"hint": Text.say("notices.reward.hint"),
+	})
 
 
 ## Takes the card at `index`, or none with -1. False if it cannot be taken.
 func pick(index: int) -> bool:
-	if not waiting or index >= _cards.size():
+	if not waiting or index >= _count:
 		return false
 	waiting = false
 	set_process(false)
-	_none.visible = false
-	_show(-1)
 	_close_note()
 	_note_wait = -1
-	_cards = []
+	laid.clear()
+	if _notice.showing:
+		for card: ArenaCard in _notice.shown_cards():
+			laid.append(card.get_global_rect())
+		_notice.dismiss()
 	chosen.emit(index)
 	return true
 
 
 func _process(delta: float) -> void:
-	if _forced_note >= 0 and _forced_note < _cards.size():
+	if _notice == null or not _notice.is_choice():
+		return
+	if _forced_note >= 0 and _forced_note < _count:
 		_show(_forced_note)
 		_open_note(_forced_note)
+		_place_note()
 		return
-	var under := _under()
+	var under := _notice.card_at(get_global_mouse_position())
 	_show(under)
 	_follow_note(under, delta)
-
-
-func _lay_out() -> void:
-	var zone := ArenaLayout.reward_none(size)
-	_none.position = zone.position
-	_none.size = zone.size
 	_place_note()
 
 
-# Shows the card at `index` at READ_SCALE, its foot where it was, and the others as they lie.
+# Lifts the card at `index` (-1: none), with a sound when one is newly lifted.
 func _show(index: int) -> void:
 	if index == _shown:
 		return
 	if index >= 0:
 		Sfx.play("hover_j", Sfx.vary(), 0.35)
 	_shown = index
-	for i in _cards.size():
-		var card: ArenaCard = _cards[i]
-		var size_now := maxf(READ_SCALE, _rest[i].z) if i == index else _rest[i].z
-		card.scale = Vector2(size_now, size_now)
-		card.position = Vector2(_rest[i].x, _rest[i].y - (size_now - _rest[i].z) * ArenaCard.SIZE.y * 0.5)
-		if i == index:
-			card.get_parent().move_child(card, -1)
+	_notice.lift(index)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not waiting:
+# Runs before the notice's own: the keys and the clicks that answer the choice are taken here;
+# the notice takes the rest, so that nothing reaches the table.
+func _input(event: InputEvent) -> void:
+	if not waiting or _notice == null or not _notice.is_choice():
 		return
 	var button := event as InputEventMouseButton
 	var key := event as InputEventKey
+	var index := -2
 	if button and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
-		var under := _under()
+		var under := _notice.card_at(button.position)
 		if under >= 0:
-			get_viewport().set_input_as_handled()
-			_pick_by_player(under)
+			index = under
 	elif key and key.pressed and not key.echo:
 		if key.keycode >= KEY_1 and key.keycode <= KEY_3:
-			get_viewport().set_input_as_handled()
-			_pick_by_player(key.keycode - KEY_1)
+			index = key.keycode - KEY_1
 		elif key.keycode in [KEY_0, KEY_ESCAPE]:
-			get_viewport().set_input_as_handled()
-			_pick_by_player(-1)
+			index = -1
+	if index == -2:
+		return
+	get_viewport().set_input_as_handled()
+	if _notice.can_press():
+		_pick_by_player(index)
+
+
+func _on_none_pressed() -> void:
+	if waiting:
+		_pick_by_player(-1)
 
 
 # The player picks: `pick`, with the button's sound, or refused when there is no such card.
@@ -167,22 +168,9 @@ func _pick_by_player(index: int) -> void:
 	Sfx.play("button" if pick(index) else "refuse")
 
 
-# The place of the card under the pointer, or -1.
-func _under() -> int:
-	var point := get_global_mouse_position()
-	# The card shown large keeps the pointer over all it covers; else the card whose place
-	# at rest holds the point.
-	for i in [_shown] + range(_cards.size()):
-		if i < 0:
-			continue
-		var card: ArenaCard = _cards[i]
-		var extent := ArenaCard.SIZE * (card.scale.y if i == _shown else _rest[i].z)
-		var middle: Vector2 = card.get_parent().get_global_transform() * (card.position + card.pivot_offset)
-		if i != _shown:
-			middle = card.get_parent().get_global_transform() * (Vector2(_rest[i].x, _rest[i].y) + card.pivot_offset)
-		if Rect2(middle - extent * 0.5, extent).has_point(point):
-			return i
-	return -1
+# True while something other than the choice's own sheet lies over the page.
+func _covered() -> bool:
+	return covered and not (waiting and _notice != null and _notice.is_choice())
 
 
 # Each frame: the note of the card under the pointer opens once the pointer has rested on it,
@@ -190,7 +178,7 @@ func _under() -> int:
 # Hover notes switch is off.
 func _follow_note(under: int, delta: float) -> void:
 	var point := get_global_mouse_position()
-	if under < 0 or covered or not Settings.hover_notes:
+	if under < 0 or _covered() or not Settings.hover_notes:
 		_note_wait = -1
 		_close_note()
 	elif under != _noted:
@@ -215,7 +203,6 @@ func _open_note(index: int) -> void:
 	_note.show_card(_entries[index], _symbols, _dials, "jekyll")
 	move_child(_note, -1)
 	_note.visible = true
-	_place_note()
 
 
 func _close_note() -> void:
@@ -223,32 +210,42 @@ func _close_note() -> void:
 	_note.visible = false
 
 
-# Under "Take none", at the page's middle wherever the card is, clear of the caption and of
-# every card's title. A note too tall for the room under it lies beside the row instead, on
-# the side with the room (beside the card shown, over its neighbours, only if neither side has
-# it), level with the card shown: it never covers "Take none". Kept on the page.
+# Beside the card it is of, its top level with the card's, raised clear of "Take none" if it
+# would cover it, and kept on the page. A side where it covers no other card is taken first;
+# else the side with more room, over the card's neighbours. Never over the card itself.
 func _place_note() -> void:
-	if _noted < 0:
+	if _noted < 0 or _notice == null or _noted >= _notice.shown_cards().size():
 		return
-	var none := ArenaLayout.reward_none(size)
+	var to_here := get_global_transform().affine_inverse()
+	var cards := _notice.shown_cards()
+	var card := to_here * cards[_noted].get_global_rect()
+	var row := card
+	for other: ArenaCard in cards:
+		row = row.merge(to_here * other.get_global_rect())
+	var none := (to_here * _notice.button_rect()).grow(NOTE_GAP)
 	var extent := _note.size
-	var x := clampf(none.get_center().x - extent.x * 0.5, NOTE_GAP, maxf(NOTE_GAP, size.x - extent.x - NOTE_GAP))
-	var y := none.end.y + NOTE_GAP
-	if y + extent.y > size.y - NOTE_GAP and _noted < _cards.size():
-		var to_here := get_global_transform().affine_inverse()
-		var card := to_here * (_cards[_noted] as ArenaCard).get_global_rect()
-		var row := card
-		for other: ArenaCard in _cards:
-			row = row.merge(to_here * other.get_global_rect())
-		if row.end.x + NOTE_GAP + extent.x <= size.x - NOTE_GAP:
-			x = row.end.x + NOTE_GAP
-		elif row.position.x - NOTE_GAP - extent.x >= NOTE_GAP:
-			x = row.position.x - NOTE_GAP - extent.x
-		elif size.x - card.end.x >= card.position.x:
-			x = card.end.x + NOTE_GAP
-		else:
-			x = card.position.x - NOTE_GAP - extent.x
-		x = clampf(x, NOTE_GAP, maxf(NOTE_GAP, size.x - extent.x - NOTE_GAP))
-		y = card.get_center().y - extent.y * 0.5
-	y = clampf(y, NOTE_GAP, maxf(NOTE_GAP, size.y - NOTE_GAP - extent.y))
-	_note.position = Vector2(x, y)
+	var sides: Array[Vector2] = [
+		Vector2(card.end.x + NOTE_GAP, card.position.y),
+		Vector2(card.position.x - NOTE_GAP - extent.x, card.position.y),
+	]
+	if size.x - card.end.x < card.position.x:
+		sides.reverse()
+	var fits: Array[Vector2] = []
+	for at in sides:
+		var spot := Rect2(_on_page(at, extent), extent)
+		if spot.intersects(none):
+			spot.position.y = none.position.y - extent.y
+		if spot.position.y >= NOTE_GAP and not spot.intersects(card.grow(-1.0)):
+			fits.append(spot.position)
+	var best := fits[0] if not fits.is_empty() else _on_page(sides[0], extent)
+	for at in fits:
+		if not Rect2(at, extent).intersects(row.grow(-1.0)):
+			best = at
+			break
+	_note.position = best
+
+
+# `at` moved as little as it must for a note of `extent` to lie inside the page's edges.
+func _on_page(at: Vector2, extent: Vector2) -> Vector2:
+	return Vector2(clampf(at.x, NOTE_GAP, maxf(NOTE_GAP, size.x - extent.x - NOTE_GAP)),
+			clampf(at.y, NOTE_GAP, maxf(NOTE_GAP, size.y - NOTE_GAP - extent.y)))
