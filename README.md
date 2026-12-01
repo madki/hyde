@@ -1,8 +1,51 @@
-# hyde
+# Dvandva
 
-A game for [GitHub Game Off 2026](https://itch.io/jam/game-off-2026). Theme: **SHIFT**.
+**Case I: Jekyll and Hyde.** A deck-building card game for
+[GitHub Game Off 2026](https://itch.io/jam/game-off-2026). Theme: **SHIFT**.
 
-Work in progress. The game description, controls and play instructions will be added here.
+Play it in a browser: <https://littleinfinity.itch.io/dvandva>
+
+You play as Dr Jekyll, and at times as Mr Hyde, and you shift between the two. Jekyll plays
+Virtues and favours variety; Hyde plays Vices, favours repetition and scores more, but every
+shift to Hyde puts more Vices in your deck. Survive five nights without the Vices coming to
+outnumber the Virtues.
+
+## How to play
+
+The game's own book says all of this with pictures: **How to play** on the title, or F1 at any time.
+
+- A night is three rounds, then dawn: the laboratory if you end it as Jekyll, the back alley
+  if as Hyde, each with wares to buy for the nights to come.
+- A round is won by reaching its target score in the plays it gives you.
+- Choose cards from your hand and press PLAY. A play scores Impact × Scale: Impact is what the
+  hand and its cards are worth, and Scale multiplies it. The symbols on the cards you play
+  make the hand.
+- DISCARD swaps the chosen cards for new ones from your deck, a few times a round.
+- The draught makes you Hyde; salt brings Jekyll back. Restraint fills with every play of
+  Jekyll's, and when it is full Hyde takes over unasked.
+- If the last play of a round falls short, Hyde rescues it, and turns Virtues you hold to Vices.
+- The run is lost if Vices outnumber Virtues in your deck when a round ends.
+
+## Controls
+
+The whole game can be played with the mouse: click a card to choose it or put it back, and
+click the buttons. Hold the pointer over anything on the table for a note on what it is.
+
+| Key | What it does |
+|---|---|
+| Shift | On the title: begin |
+| 1 to 9, 0 | Choose the card at that place in the hand, or put it back |
+| Enter | Play the chosen cards |
+| D | Discard the chosen cards |
+| Q | Drink the draught (become Hyde) |
+| S | Take salt (return to Jekyll) |
+| Esc | Put every chosen card back; close a sheet or the book |
+| 1 to 3 | Take one of the cards offered as a reward (0 or Esc takes none) |
+| Any key or a click | Go on from a notice |
+| F1 | How to play (arrow keys turn its pages) |
+| F2 | Settings: volume, full screen, reduced flashes, story and hover notes |
+
+A run is kept after every move: close the game and **Resume** on the title takes it up again.
 
 ## Getting the source
 
