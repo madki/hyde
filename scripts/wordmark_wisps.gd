@@ -7,7 +7,8 @@ extends Control
 ##
 ## A child of the name (Wordmark), drawn behind it, in the lanterns' light as it falls on the
 ## name: Hyde's end of it. Dark when the street is.
-## `--wisps=<seconds>` starts their clock that far on, for a still of another moment.
+## `--wisps=<seconds>` stops their clock at that moment, so a still of it comes out the same
+## every time.
 
 ## The points: where each is on the name's sheet (x, y in 0..1 across and down it) and which
 ## way it looks (z, w; y down). Found from the letters' outline, studio/wordmark/name_cover.png:
@@ -18,7 +19,9 @@ const TIPS: Array[Vector4] = [
 
 # Lengths are in pixels of the sheet, so the curls keep their size next to the letters.
 const OFTEN := 0.5 # how many of a point's turns bring a curl
-const TURN_TIME := 3.4 # seconds to a point's turn, about: a curl lives for one
+# Seconds to a turn; a curl lives for one. Each point keeps its own time, from 0.8 to 1.3 of
+# this, and the second d's comes out at the short end: 2.7 seconds.
+const TURN_TIME := 3.4
 const LENGTH := 58.0 # how long a curl's line is, at its longest
 const WIND := 1.9 # how far round a curl winds, in half turns, at its most
 const DRIFT := 12.0 # how far it climbs once it has let go
@@ -28,7 +31,7 @@ const STRENGTH := 0.9 # how bright it is at its brightest
 const SEGMENTS := 18
 
 var _wordmark: Wordmark
-var _clock_from := 0.0 # seconds the clock is set on by
+var _stopped_at := -1.0 # the moment the clock is held at, in seconds; running when below 0
 
 
 func _init(wordmark: Wordmark) -> void:
@@ -40,7 +43,7 @@ func _init(wordmark: Wordmark) -> void:
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	material = add
 	if Shot.has_arg("wisps"):
-		_clock_from = float(Shot.arg("wisps"))
+		_stopped_at = maxf(float(Shot.arg("wisps")), 0.0)
 
 
 func _process(_delta: float) -> void:
@@ -52,7 +55,7 @@ func _draw() -> void:
 	if colour.get_luminance() < 0.005:
 		return
 	var unit := _wordmark.sheet_pixel()
-	var t := Time.get_ticks_msec() / 1000.0 + _clock_from
+	var t := _stopped_at if _stopped_at >= 0.0 else Time.get_ticks_msec() / 1000.0
 	for i in TIPS.size():
 		# Each point keeps its own time, cut into turns; what a turn brings is a matter of
 		# chance, the same chance every time that turn is drawn.
