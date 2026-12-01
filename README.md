@@ -1,3 +1,11 @@
+<p align="center">
+  <a href="https://littleinfinity.itch.io/dvandva">
+    <img src="https://github.com/user-attachments/assets/ad6c06ed-829c-4633-aa7d-e5547eaad14e"
+         alt="The title street of Dvandva: a lamp flickers, and at a press of Shift Hyde stands where Jekyll stood"
+         width="630">
+  </a>
+</p>
+
 # Dvandva
 
 **Case I: Jekyll and Hyde.** A deck-building card game for
