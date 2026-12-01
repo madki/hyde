@@ -29,6 +29,7 @@ general/default_playback_type.web=0
 
 SceneFlow="*res://scripts/scene_flow.gd"
 Settings="*res://scripts/settings.gd"
+PlayData="*res://scripts/play_data.gd"
 Sfx="*res://scripts/sfx.gd"
 Perf="*res://scripts/perf.gd"
 Music="*res://scripts/music.gd"

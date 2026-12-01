@@ -60,6 +60,7 @@ func resume() -> bool:
 	if kept.is_empty():
 		return false
 	_hand_over(kept)
+	PlayData.took_up(run)
 	if run.phase == "play":
 		_change_to(TABLE_SCENE)
 	else:
@@ -108,6 +109,7 @@ var ended: RulesRun
 func show_ending(ending_key: String) -> bool:
 	ending = ending_key
 	RunSave.clear()
+	PlayData.ended(run)
 	if not ResourceLoader.exists(ENDING_SCENE) or _cuts():
 		return false
 	ended = run
