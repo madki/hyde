@@ -86,10 +86,11 @@ func state() -> State:
 
 
 ## Shows one state whatever the pointer and keys do, at once; `-1` lets them choose again.
-## For benches and stills; a screen does not need it.
-func pin_state(shown: int) -> void:
+## For benches and stills, and for a list that draws a plate among its rows and tells it its
+## look (PlacePanel), which passes `now` false to have it move as it would by itself.
+func pin_state(shown: int, now := true) -> void:
 	_pinned = shown
-	_update_state(true)
+	_update_state(now)
 
 
 ## Presses the plate as a click would, unless it cannot be pressed.
