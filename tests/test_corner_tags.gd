@@ -229,6 +229,25 @@ func test_on_the_arena_the_pair_is_two_chalk_buttons_that_lean_with_the_table() 
 	_pair.lean(false)
 	ok(not help.leaning and not settings.leaning, "upright again")
 	eq(_pair.offset_right, -CornerTags.EDGE, "and laid as before")
+	# The table changes hands under the pointer: the rest box shown after leans as the word.
+	_pair._tags[0].lit = true
+	_pair.lean(true)
+	_pair._tags[0].lit = false
+	eq((help.get_theme_stylebox("normal") as StyleBoxFlat).skew, help.skew(), "leant while lit, the rest box leans")
+	ok(help.skew().x > 0.0, "and it is a lean")
+	_pair._tags[0].held = true
+	_pair.lean(false)
+	_pair._tags[0].held = false
+	eq((help.get_theme_stylebox("normal") as StyleBoxFlat).skew, Vector2.ZERO, "stood up while held, the rest box stands")
+	# Leaning, a click finds the box as drawn: past the tag's rect at the top right, not at the
+	# bottom right.
+	_pair.lean(true)
+	var box := _pair._tags[1].get_global_rect()
+	var top_right := Vector2(box.end.x + 1.0, box.position.y + 1.0)
+	var foot_right := Vector2(box.end.x - 1.0, box.end.y - 1.0)
+	ok(_pair._tag_at(top_right) == _pair._tags[1], "the leaning top corner is Settings'")
+	ok(_pair._tag_at(foot_right) == null, "the cut-away foot is not")
+	_pair.lean(false)
 	# The same keys and clicks as the tags.
 	_pair.opened.connect(func(sheet: SettingsSheet) -> void: _sheet = sheet)
 	ok(_click(1), "a click on Settings is the pair's")
