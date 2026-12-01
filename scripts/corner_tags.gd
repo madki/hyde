@@ -122,7 +122,16 @@ class Tag:
 	func lean(on: bool) -> void:
 		if _chalk != null:
 			_chalk.lean(on)
+			# Every box the tag holds, not only the one showing, so a box shown later leans too.
+			for box: StyleBoxFlat in _boxes.values():
+				box.skew = _chalk.skew()
 			_fit()
+
+	## True if `point` (in the tag's own space) is on it: a leaning button's box as drawn.
+	func _has_point(point: Vector2) -> bool:
+		if _chalk != null:
+			return _chalk._has_point(point)
+		return Rect2(Vector2.ZERO, size).has_point(point)
 
 	## How far the drawn box reaches past the tag's right edge: a leaning top corner's shift.
 	func reach() -> float:
@@ -318,7 +327,7 @@ func _open_sheet_for_still() -> void:
 
 func _tag_at(point: Vector2) -> Tag:
 	for tag: Tag in _tags:
-		if tag.get_global_rect().has_point(point):
+		if tag._has_point(tag.get_global_transform().affine_inverse() * point):
 			return tag
 	return null
 
