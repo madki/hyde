@@ -16,7 +16,7 @@ extends Control
 ##   (ArenaPile.lit) and the pointer is a hand. Esc, a click, or any key that does not
 ##   scroll it closes it.
 ## - With the Hand Lens held, the next three cards of the draw pile lie face up over it.
-## - F1, or a click on the "?" at the right edge: the help book (HelpBook), at the
+## - F1, or Help in the corner (CornerTags): the help book (HelpBook), at the
 ##   page that fits the moment. Only while the player may act and nothing else lies over the table.
 ## - Shift and Tab do nothing here (ArenaBeats.INERT_KEYS): they are no press where the table
 ##   waits for one.
@@ -39,7 +39,7 @@ const _THINGS: Array[String] = ["line", "goal", "purse", "discards"]
 ## The Hand Lens's first card, from the middle of the draw pile's zone.
 const NOTEBOOK_FROM_PILE := Vector2(-20.0, -104.0)
 ## How long after the pointer has left a gauge the help book still opens at the gauges' page,
-## in milliseconds: long enough to cross the page to the "?".
+## in milliseconds: long enough to cross the page to the corner's Help.
 const GAUGE_FRESH := 8000
 
 var t: ArenaTable
@@ -50,7 +50,6 @@ var _words := Label.new()
 var _deck := ArenaPileView.new()
 var _notebook := Control.new()
 var _hint := Button.new()
-var _tabs := ArenaTabs.new()
 var _book := HelpBook.new()
 ## When the pointer was last on a gauge, in ticks: the book then opens at the gauges' page.
 ## Below 0 when it has since rested on something else that has a note.
@@ -121,7 +120,7 @@ func _init() -> void:
 	_book.closed.connect(func() -> void:
 		# The pointer is followed again; what it lies on must be rested on before its note opens.
 		_resting = "")
-	for child: Control in [_tabs, _notebook, _hint, _note, _deck, _book]:
+	for child: Control in [_notebook, _hint, _note, _deck, _book]:
 		add_child(child)
 
 
@@ -189,10 +188,6 @@ func _process(delta: float) -> void:
 	# Nothing here follows the pointer while the book is open.
 	if _table.is_empty() or _book.is_open():
 		return
-	# Under a notice nothing answers the pointer.
-	var covered := _notice_up()
-	var tab := "" if _deck.visible or covered or not _pointer_here else _tabs.tab_at(_tabs.get_global_transform().affine_inverse() * point)
-	_tabs.lit = tab
 	var thing := {}
 	if _quiet_ok() and _pointer_here:
 		thing = _thing_at(point)
@@ -364,12 +359,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Shift and Tab are no press: they must not reach the table, which may wait for one.
 	if key and key.keycode in ArenaBeats.INERT_KEYS:
 		get_viewport().set_input_as_handled()
-	var on_help := button and button.pressed and button.button_index == MOUSE_BUTTON_LEFT \
-			and _tabs.tab_at((_tabs.make_input_local(button) as InputEventMouseButton).position) == "help"
-	if on_help or (key and key.pressed and not key.echo and key.keycode == KEY_F1):
-		get_viewport().set_input_as_handled()
-		_open_help()
-		return
 	if _pile_clickable() and button and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
 		var which := _pile_at(get_global_mouse_position())
 		if which != "":
@@ -387,20 +376,24 @@ func _input(event: InputEvent) -> void:
 			_gauge_at = -1
 
 
-# Opens the help book at the page that fits the moment (HelpPages.page_for), in the colours
-# of the man at the table. Not while a move is played back, or a notice or the piles' view is
-# up. Nothing here follows the pointer while the book is open: no
-# note opens under it, and when it closes a note waits for the pointer's rest anew.
-func _open_help() -> void:
+## Opens the help book at the page that fits the moment (HelpPages.page_for), in the colours
+## of the man at the table, or closes it when it is open. Not while a move is played back, or
+## a notice or the piles' view is up. True if it opened or closed. Nothing here follows the
+## pointer while the book is open: no note opens under it, and when it closes a note waits
+## for the pointer's rest anew.
+func open_help() -> bool:
+	if _book.is_open():
+		_book.close()
+		return true
 	if not _open or not _quiet_ok() or t.beats.is_running():
-		return
+		return false
 	_note.visible = false
 	_hover = ""
 	_resting = ""
-	_tabs.lit = ""
 	var gauge_last := _gauge_at >= 0 and Time.get_ticks_msec() - _gauge_at < GAUGE_FRESH
 	_book.open(HelpPages.page_for(_table, gauge_last), _table.stance == "hyde", t.run.dials)
 	_cover(true)
+	return true
 
 
 # Shows the note with these words, its top left corner at `at`.
