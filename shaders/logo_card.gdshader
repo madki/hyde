@@ -7,12 +7,12 @@ shader_type canvas_item;
 // Coloured from a sheet baked from the drawing (studio/logo_bake.gd):
 //
 //   R = the drawing's lines, the star among them
-//   G = the card: everything inside its outline
+//   G = the card: everything inside its outline, and the outline but for its outer edge
 //   B = the body of the letter
 //
 // Mipmaps of the sheet double as a free blur, for the shadow and the glows. Round the card is
-// the night the streets have (shaders/background.gdshader): a lamp out of sight beyond each
-// corner, halos painted in rings, drifting mist, pen hatching, an uneven wash and grain.
+// the night the streets have (shaders/background.gdshader): a lamp's glow in each of two
+// corners, halos painted in rings, drifting mist, pen hatching, an uneven wash and grain.
 //
 // Drawn by scripts/logo_card.gd, which sets the colours and everything under `set_by_script`:
 // the lamps and the letter are in the colours of the title street's lamps, the card's stock
@@ -129,7 +129,8 @@ void fragment() {
 	float side = smoothstep(-0.003, 0.003, across);
 	vec3 lamp = mix(jekyll, hyde, side);
 
-	// A lamp out of sight beyond the top left corner, and one beyond the bottom right.
+	// A lamp just inside the top left corner, and one just inside the bottom right: only
+	// their glow is drawn.
 	vec2 power = lamp_power * (1.0 + (waver - 0.5) * flicker);
 	vec2 light = power * vec2(exp(-length(p + reach * 0.47) / lamp_reach * 2.4),
 			exp(-length(p - reach * 0.47) / lamp_reach * 2.4));
@@ -187,10 +188,9 @@ void fragment() {
 
 	// Pen hatching: slanted strokes that thicken as the picture darkens, crossed in the
 	// deepest shadow. Each stroke breaks up along its length so it reads as drawn.
-	vec2 q = p;
 	float lum = dot(col, vec3(0.35, 0.45, 0.2));
-	vec2 r1 = vec2(q.x * 0.64 + q.y * 0.77, q.x * 0.77 - q.y * 0.64);
-	vec2 r2 = vec2(q.x * 0.94 - q.y * 0.34, q.x * 0.34 + q.y * 0.94);
+	vec2 r1 = vec2(p.x * 0.64 + p.y * 0.77, p.x * 0.77 - p.y * 0.64);
+	vec2 r2 = vec2(p.x * 0.94 - p.y * 0.34, p.x * 0.34 + p.y * 0.94);
 	float b1 = texture(noise_tex, r1 * vec2(1.3, 37.0)).g;
 	float b2 = texture(noise_tex, r2 * vec2(1.7, 29.0) + 0.5).r;
 	float l1 = abs(fract(r1.y * hatch_density + b1 * 1.5) - 0.5) * 2.0;

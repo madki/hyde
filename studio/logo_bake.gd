@@ -2,14 +2,15 @@ extends SceneTree
 ## Bakes the logo's drawing into the sheet its scene colours, art/logo/logo_card.png
 ## (shaders/logo_card.gdshader): a card with the game's initial on it and a star in the
 ## letter, cut across by one stroke. The drawing is dark lines on a white sheet (CREDITS.md
-## names it; the sheet itself is not in the repository):
+## names it; the drawing itself is not in the repository):
 ##
 ##   godot --headless --path . -s studio/logo_bake.gd -- /abs/path/logo.png
 ##
 ## The sheet says what each pixel belongs to, and the scene gives it its colour:
 ##
 ##   R = the drawing's lines, the star among them
-##   G = the card: everything inside its outline, the outline too
+##   G = the card: everything inside its outline, and the outline but for its outer edge
+##       (`INSIDE`)
 ##   B = the body of the letter, between its outer line and its inner one
 ##
 ## Found by filling: what can be reached from the sheet's corner without crossing a line is
