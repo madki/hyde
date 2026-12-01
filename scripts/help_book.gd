@@ -423,30 +423,61 @@ func _symbols(gauges: Dictionary, paper: int, ink: int) -> ArenaSymbols:
 
 # ---------- the five pictures ----------
 
-# A round: the man's best hand laid out, and the sum of what it scores.
+# A play: the man's best hand laid out with each card's Impact over it, the sum of what it
+# scores and the first round's target, and under them PLAY and DISCARD as the table shows them.
 func _build_round() -> void:
 	var key := HelpPages.best_hand(_stance())
 	var hand: Dictionary = RulesConfig.HANDS[_stance()][key]
 	var cards := HelpPages.cards_of(_stance(), key, _dials)
 	var mid := PIC.position.x + PIC.size.x * 0.5
+	var top := PIC.position.y + 2.0
 	var chips := int(hand.chips)
 	var sum := str(chips)
 	for i in cards.size():
 		var place := i - (cards.size() - 1) * 0.5
-		_card(cards[i], Vector2(mid + place * 126.0, PIC.position.y + 104.0 + absf(place) * 6.0), 1.15, place * 4.0)
+		var x := mid + place * 122.0
+		_say(Text.say("help.picture.round.impact", {"chips": cards[i].chips}), Vector2(x - 61.0, top), NOTE_SIZE,
+				_light_colour(), true, HORIZONTAL_ALIGNMENT_CENTER, 122.0)
+		_card(cards[i], Vector2(x, top + 106.0 + absf(place) * 6.0), 1.1, place * 4.0)
 		chips += int(cards[i].chips)
 		sum += " + %d" % cards[i].chips
-	var y := PIC.position.y + 222.0
+	var y := top + 202.0
 	var column := Vector2(PIC.position.x, 0.0)
 	_say(RulesConfig.hand_name(key), column + Vector2(0.0, y), 24, _light_colour(), true, HORIZONTAL_ALIGNMENT_CENTER, PIC.size.x)
-	_say(Text.say("help.picture.round.sum", {"sum": sum, "chips": chips}), column + Vector2(0.0, y + 44.0), WORD_SIZE, Palette.CHALK, false,
+	_say(Text.say("help.picture.round.sum", {"sum": sum, "chips": chips}), column + Vector2(0.0, y + 38.0), WORD_SIZE, Palette.CHALK, false,
 			HORIZONTAL_ALIGNMENT_CENTER, PIC.size.x)
 	_say(Text.say("help.picture.round.score", {"chips": chips, "mult": hand.mult,
 			"score": ArenaMomentRound.thousands(chips * int(hand.mult))}),
-			column + Vector2(0.0, y + 76.0), WORD_SIZE, Palette.CHALK, true, HORIZONTAL_ALIGNMENT_CENTER, PIC.size.x)
+			column + Vector2(0.0, y + 66.0), WORD_SIZE, Palette.CHALK, true, HORIZONTAL_ALIGNMENT_CENTER, PIC.size.x)
 	_say(Text.say("help.picture.round.target",
 			{"target": ArenaMomentRound.thousands(int(RulesConfig.targets(_dials, 0)[0]))}),
-			column + Vector2(0.0, y + 124.0), NOTE_SIZE, Palette.CHALK_2, false, HORIZONTAL_ALIGNMENT_CENTER, PIC.size.x)
+			column + Vector2(0.0, y + 104.0), NOTE_SIZE, Palette.CHALK_2, false, HORIZONTAL_ALIGNMENT_CENTER, PIC.size.x)
+	_round_controls(y + 146.0, cards.size())
+
+
+# PLAY and DISCARD as the table draws them with `chosen` cards chosen, the play ready and the
+# run's plays and discards in their tallies, their top `y` on the sheet. They are drawn only:
+# nothing in them takes the pointer.
+func _round_controls(y: float, chosen: int) -> void:
+	var zone := ArenaLayout.controls_play(TABLE_PAGE).merge(ArenaLayout.controls_discard(TABLE_PAGE))
+	# Room round them for the ready one's glow.
+	var grow := Vector2(12.0, 12.0)
+	var controls := ArenaControls.new()
+	_zoomed(controls, zone, grow, 1.0, Vector2(PIC.position.x + (PIC.size.x - zone.size.x) * 0.5 - grow.x, y - grow.y))
+	# The tallies are the numbers' own, laid over the buttons; the rest of the numbers is not shown.
+	var numbers := ArenaNumbers.new()
+	numbers.visible = false
+	numbers.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	controls.get_parent().add_child(numbers)
+	numbers.size = TABLE_PAGE
+	controls.hold_tallies(numbers)
+	controls.show_table({"phase": "play", "stance": _stance(), "play": {"ok": true}, "can_pass": {"ok": false},
+			"plays": _dials.plays, "discards": _dials.discards}, chosen)
+	numbers.set_plays(_dials.plays).custom_step(1.0)
+	numbers.set_discards(_dials.discards).custom_step(1.0)
+	for part: Node in controls.get_children():
+		if part is Control:
+			(part as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 # Two men: a Paper Root and its Ink twin, what hands the table from one man to the other, and
@@ -486,65 +517,76 @@ func _build_men() -> void:
 	restraint.snap()
 
 
-# The table of hands: each pattern of Roots, and the hand each man makes of it with its
-# chips and mult. The column of the man at the table is lit.
+# The cards and the table of hands. At the table's head corner, small, the kinds of card: a
+# Virtue, its Vice and a Factor. Under them, each pattern of Virtues and Vices, and the hand
+# each man makes of it with its Impact and Scale. The column of the man at the table is lit.
 func _build_hands() -> void:
 	var x := PIC.position.x
-	# Jekyll's column begins far enough right that the widest row label keeps clear of it, lit or
-	# not; the two columns share what is left of the picture's width.
-	var label_w := _light.get_string_size(Text.say("help.picture.hands.roots"), HORIZONTAL_ALIGNMENT_LEFT, -1.0, NOTE_SIZE).x
+	var top := PIC.position.y
+	# Jekyll's column begins far enough right that the cards and the widest row label keep
+	# clear of it, lit or not; the two columns share what is left of the picture's width.
+	var label_w := _hands_kinds(top)
 	for row: Dictionary in RulesConfig.ROWS:
 		label_w = maxf(label_w, _light.get_string_size(RulesConfig.row_label(row.key), HORIZONTAL_ALIGNMENT_LEFT, -1.0, NOTE_SIZE).x)
 	var lit_pad := 8.0
-	var gap := 14.0
+	var gap := 10.0
 	var left := ceilf(label_w) + gap + lit_pad
 	var column_w := floorf((PIC.size.x - left) / 2.0)
 	var columns := {"jekyll": x + left, "hyde": x + left + column_w}
-	# A hand's name wraps in its column. In a row where a name takes two lines, a one-line name
-	# sits on the lower line, so that each name ends just above its numbers and the numbers of
-	# a row are level.
+	# A hand's name wraps in its column. Each name ends just above its numbers, and the numbers
+	# of a row are level.
 	var name_w := column_w - 10.0
-	var name_size := 15
 	var line_step := 18.0
-	var top := PIC.position.y
-	var pitch := 64.0
-	_rects.append({"rect": Rect2(columns[_stance()] - lit_pad, top - 6.0, column_w, 32.0 + pitch * RulesConfig.ROWS.size()),
+	var pitch := 62.0
+	var head := ArenaCard.SIZE.y * HANDS_CARD_ZOOM + 4.0
+	_rects.append({"rect": Rect2(columns[_stance()] - lit_pad, top - 4.0, column_w, head + 4.0 + pitch * RulesConfig.ROWS.size()),
 			"colour": Color(_light_colour(), 0.09)})
-	_say(Text.say("help.picture.hands.roots"), Vector2(x, top + 2.0), NOTE_SIZE, Palette.CHALK_2)
-	_say(Text.say("help.picture.hands.jekyll"), Vector2(columns.jekyll, top), 18, Palette.JEKYLL, true)
-	_say(Text.say("help.picture.hands.hyde"), Vector2(columns.hyde, top), 18, Palette.HYDE, true)
-	var y := top + 32.0
+	_say(Text.say("help.picture.hands.jekyll"), Vector2(columns.jekyll, top + head - 28.0), 18, Palette.JEKYLL, true)
+	_say(Text.say("help.picture.hands.hyde"), Vector2(columns.hyde, top + head - 28.0), 18, Palette.HYDE, true)
+	var y := top + head + 4.0
 	for row: Dictionary in RulesConfig.ROWS:
-		_rects.append({"rect": Rect2(x, y - 4.0, PIC.size.x, 1.0), "colour": Color(Palette.RULE, 0.8)})
+		_rects.append({"rect": Rect2(x, y - 3.0, PIC.size.x, 1.0), "colour": Color(Palette.RULE, 0.8)})
 		var marks: Array = HelpPages.PATTERNS[row.key]
 		for i in marks.size():
 			var mark: String = marks[i]
 			var ink := mark.ends_with("*")
 			_card_picture(ArenaCardPictures.picture_of(mark.trim_suffix("*"), ink),
-					Rect2(x + i * 36.0, y - 1.0, 32.0, 32.0), Palette.HYDE if ink else Palette.CHALK)
-		_say(RulesConfig.row_label(row.key), Vector2(x, y + 33.0), NOTE_SIZE, Palette.CHALK)
-		var lines := {}
-		var most := 1
-		for stance: String in columns:
-			lines[stance] = PackedStringArray()
-			if String(row[stance]) != "":
-				lines[stance] = _wrap(RulesConfig.hand_name(row[stance]), name_size, name_w)
-			most = maxi(most, lines[stance].size())
-		var name_top := y + (3.0 if most == 1 else -2.0)
-		var numbers_y := name_top + most * line_step + 3.0
+					Rect2(x + i * 28.0, y + 3.0, 25.0, 25.0), Palette.HYDE if ink else Palette.CHALK)
+		_say(RulesConfig.row_label(row.key), Vector2(x, y + 36.0), NOTE_SIZE, Palette.CHALK)
+		var numbers_y := y + 39.0
 		for stance: String in columns:
 			if String(row[stance]) == "":
-				_say(Text.say("help.picture.hands.none"), Vector2(columns[stance], name_top), NOTE_SIZE, Palette.CHALK_3)
+				_say(Text.say("help.picture.hands.none"), Vector2(columns[stance], numbers_y), NOTE_SIZE, Palette.CHALK_3)
 				continue
 			var hand: Dictionary = RulesConfig.HANDS[stance][row[stance]]
-			var shown: PackedStringArray = lines[stance]
+			var shown := _wrap(RulesConfig.hand_name(row[stance]), NOTE_SIZE, name_w)
 			for i in shown.size():
-				_say(shown[i], Vector2(columns[stance], name_top + (most - shown.size() + i) * line_step), name_size,
+				_say(shown[i], Vector2(columns[stance], numbers_y - 3.0 - (shown.size() - i) * line_step), NOTE_SIZE,
 						Palette.JEKYLL if stance == "jekyll" else Palette.HYDE, true)
 			_say(Text.say("help.picture.hands.numbers", {"chips": hand.chips, "mult": hand.mult}), Vector2(columns[stance], numbers_y), NOTE_SIZE,
 					Palette.CHALK)
 		y += pitch
-	_say(Text.say("help.picture.hands.foot"), Vector2(x, y + 2.0), NOTE_SIZE, Palette.CHALK_2)
+	_say(Text.say("help.picture.hands.foot"), Vector2(x, y), NOTE_SIZE, Palette.CHALK_2)
+
+
+## How much smaller than on the table the cards at the head of the table of hands are.
+const HANDS_CARD_ZOOM := 0.46
+
+
+# The kinds of card, small, in a row from the picture's top left at `top`: the first symbol's
+# Virtue, its Vice and the first Factor, in the colours of the man at the table. Gives how wide
+# the row is.
+func _hands_kinds(top: float) -> float:
+	var sym: String = RulesConfig.ROOTS[0]
+	var kind: String = RulesConfig.FACTORS[0]
+	var factor := {"id": 2, "t": "factor", "key": kind, "ink": _hyde, "name": RulesConfig.factor_name(kind, _stance()),
+			"chips": _dials.factor_chips, "base": _dials.factor_chips, "text": RulesConfig.factor_text(kind, _stance(), _dials)}
+	var cards := [HelpPages.root(sym, false, _dials, 0), HelpPages.root(sym, true, _dials, 1), factor]
+	var card := ArenaCard.SIZE * HANDS_CARD_ZOOM
+	var pitch := card.x + 6.0
+	for i in cards.size():
+		_card(cards[i], Vector2(PIC.position.x + card.x * 0.5 + i * pitch, top + card.y * 0.5), HANDS_CARD_ZOOM)
+	return pitch * (cards.size() - 1) + card.x
 
 
 # `text` broken into lines no wider than `width` in the heavy font at `px`, at its spaces.

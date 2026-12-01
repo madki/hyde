@@ -12,6 +12,7 @@ help.2.4,"If the last play falls short, Hyde rescues the round and turns Virtues
 help.picture.round.sum,{sum} = {chips} Impact,Under the best hand laid out on page 2: the Impact added up,80 chars
 help.picture.round.score,{chips} Impact × {mult} Scale = {score},Under the sum on page 2: what the hand scores,80 chars
 help.picture.round.target,The first round's target is {target}.,At the foot of page 2's picture,80 chars
+help.picture.round.impact,{chips} Impact,"Page 2's picture: over each card of the hand, what it adds",30 chars
 help.3.title,Cards and hands,"Page 3: the Traits, their symbols, the hands and the Factors; the page's heading",60 words (page)
 help.3.1,"Every card is a Trait. Virtues are Jekyll's, Vices are Hyde's; each shows a symbol: {symbols}.","Page 3, paragraph 1",
 help.3.2,The symbols in a play make its hand. Jekyll favours variety; Hyde favours repetition.,"Page 3, paragraph 2",
