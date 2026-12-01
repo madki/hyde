@@ -457,6 +457,7 @@ func _build_board() -> void:
 	var symbols: ArenaSymbols = load("res://scenes/arena_symbols.tscn").instantiate()
 	var hand := ArenaHand.new()
 	hand.enabled = false
+	hand.covered = true
 	var controls := ArenaControls.new()
 	for part: Node in [paper, border, ink, numbers, symbols, hand, controls]:
 		if part is Control:
@@ -639,15 +640,18 @@ func _build_men() -> void:
 
 # Page 4's Dominance bar as the table draws it, named over it, its name's top at `y`.
 func _build_men_dominance(y: float) -> void:
-	# What it shows: a deck's Virtues against its Vices.
-	const PAPER := 7
-	const INK := 4
+	# What it shows: the starting deck's Virtues against the Vices that join it first.
+	var paper := 0
+	for key: String in RulesConfig.STARTING_DECK:
+		if RulesConfig.ROOT.has(key):
+			paper += 1
+	var ink := RulesConfig.FIRST_ARRIVAL.size()
 	_say(Text.say("help.picture.men.dominance"), Vector2(PIC.position.x, y), 18, Palette.CHALK, true,
 			HORIZONTAL_ALIGNMENT_CENTER, PIC.size.x)
 	var zone := ArenaLayout.balance(TABLE_PAGE)
 	var grow := Vector2(4.0, 4.0)
 	var at := Vector2(PIC.position.x + (PIC.size.x - zone.size.x - grow.x * 2.0) * 0.5, y + 30.0)
-	_zoomed(_symbols({}, PAPER, INK), zone, grow, 1.0, at)
+	_zoomed(_symbols({}, paper, ink), zone, grow, 1.0, at)
 
 
 # The cards and the table of hands. At the table's head corner, small, the kinds of card: a
