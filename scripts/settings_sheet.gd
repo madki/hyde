@@ -7,11 +7,11 @@ extends CanvasLayer
 ##   var sheet := SettingsSheet.open(self)
 ##   sheet.closed.connect(_on_settings_closed)
 ##
-## Rows: Music and Effects (sliders, 0 to 100 by 10), Full screen, Reduce flashes, Story and
-## Hover notes (switches), Quit game, Close. Up and Down choose a row, Left and Right move a
+## Rows: Music and Effects (sliders, 0 to 100 by 10), Full screen, Reduce flashes, Story, Hover
+## notes and Send play data (switches), Quit game, Close. Up and Down choose a row, Left and Right move a
 ## slider or flip a switch, Enter (or Space) flips a switch, quits on Quit game or closes on
 ## Close, Escape closes. On the Web there is no Quit game row (a page is not quit), and Close
-## is the seventh. The mouse works on every row: a click flips a switch, a click or a drag on a
+## is the eighth. The mouse works on every row: a click flips a switch, a click or a drag on a
 ## slider sets it. A switch flips as it is pressed (on the Web, full screen is let in only
 ## from the press itself); Quit game and Close are taken when the key or the button is let
 ## go over them, as every row and plate is. A click outside the panel closes the sheet.
@@ -33,15 +33,17 @@ signal closed
 ## Quit game was chosen: the game quits once its sound has been heard.
 signal quitting
 
-## The rows, in their places on a desktop: on the Web, QUIT is left out and CLOSE is seventh.
-enum Row { MUSIC, EFFECTS, FULL_SCREEN, REDUCE_FLASHES, STORY, HOVER_NOTES, QUIT, CLOSE }
+## The rows, in their places on a desktop: on the Web, QUIT is left out and CLOSE is eighth.
+enum Row { MUSIC, EFFECTS, FULL_SCREEN, REDUCE_FLASHES, STORY, HOVER_NOTES, SEND_PLAY,
+		QUIT, CLOSE }
 
 ## Above every layer a screen has of its own.
 const LAYER := 100
 const HEADING := "screens.settings.heading"
 const ROWS: Array[String] = ["screens.settings.music", "screens.settings.effects",
 		"screens.settings.full_screen", "screens.settings.reduce_flashes", "screens.settings.story",
-		"screens.settings.hover_notes", "screens.settings.quit", "screens.settings.close"]
+		"screens.settings.hover_notes", "screens.settings.send_play", "screens.settings.quit",
+		"screens.settings.close"]
 const NOTE := "screens.settings.note"
 ## The panel's width; it widens itself if its writing needs more.
 const WIDTH := 540.0
@@ -295,6 +297,8 @@ func level(row: int) -> int:
 			return 1 if settings.story else 0
 		Row.HOVER_NOTES:
 			return 1 if settings.hover_notes else 0
+		Row.SEND_PLAY:
+			return 1 if settings.send_play else 0
 	return -1
 
 
@@ -303,7 +307,7 @@ static func is_slider(row: int) -> bool:
 
 
 static func is_switch(row: int) -> bool:
-	return row in [Row.FULL_SCREEN, Row.REDUCE_FLASHES, Row.STORY, Row.HOVER_NOTES]
+	return row in [Row.FULL_SCREEN, Row.REDUCE_FLASHES, Row.STORY, Row.HOVER_NOTES, Row.SEND_PLAY]
 
 
 ## Left or Right on a row: a slider by a step, a switch flipped.
@@ -383,6 +387,8 @@ func _flip(row: int) -> void:
 		settings.set_story(not settings.story)
 	elif row == Row.HOVER_NOTES:
 		settings.set_hover_notes(not settings.hover_notes)
+	elif row == Row.SEND_PLAY:
+		settings.set_send_play(not settings.send_play)
 	_play("button")
 	_panel.queue_redraw_rows()
 
