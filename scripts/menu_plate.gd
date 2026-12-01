@@ -15,6 +15,9 @@ extends Control
 ## room clear. A click (released over it) or Enter/Space while it has focus presses it.
 ## Hover and focus look alike (chosen). With Reduce flashes on, states change at once.
 ##
+## With `banded` off it has no band: for a plate that lies on paper which is its ground (a
+## note on the table). Held down, it then shows only by its label and its tails.
+##
 ## A `note` is read, not pressed: it is written after the label, past a point, in the value
 ## style (sentence case), between the same two diamonds. Leave uses it for the night to come.
 
@@ -51,6 +54,12 @@ const NOTE_GAP := 10.0
 	set(value):
 		note = value
 		update_minimum_size()
+		queue_redraw()
+
+## Whether the band is drawn behind the plate. Off only where the plate lies on paper.
+@export var banded := true:
+	set(value):
+		banded = value
 		queue_redraw()
 
 ## A plate that cannot be pressed: quiet diamonds, no tails, and it takes no focus.
@@ -216,12 +225,13 @@ func _draw() -> void:
 	var box := Rect2(Vector2.ZERO, size)
 	var mid := box.get_center()
 
-	# The band: veil, deeper when chosen, INK_BODY while held.
-	var band := MenuStyle.VEIL
-	if not off:
-		band = MenuStyle.VEIL.lerp(MenuStyle.VEIL_DEEP, _chosen).lerp(Palette.INK_BODY, _held)
-	MenuStyle.draw_band(self, box.grow_individual(BAND_PAST, BAND_OVER, BAND_PAST, BAND_OVER), band,
-			BAND_PAST, BAND_OVER)
+	# The band: veil, deeper when chosen, INK_BODY while held. None when `banded` is off.
+	if banded:
+		var band := MenuStyle.VEIL
+		if not off:
+			band = MenuStyle.VEIL.lerp(MenuStyle.VEIL_DEEP, _chosen).lerp(Palette.INK_BODY, _held)
+		MenuStyle.draw_band(self, box.grow_individual(BAND_PAST, BAND_OVER, BAND_PAST, BAND_OVER), band,
+				BAND_PAST, BAND_OVER)
 
 	# The diamonds, 12 px from the label.
 	var half := _line_width() * 0.5
