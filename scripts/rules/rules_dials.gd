@@ -27,9 +27,9 @@ var pen_mult: int = 2
 ## Resolve and Surrender.
 var cane_mult: int = 2
 ## A point of Habit, for every Ink Root of the symbol in the play.
-var habit_mult: int = 1
+var habit_mult: int = 3
 ## A point of Temper, once for a symbol in the play.
-var temper_mult: int = 3
+var temper_mult: int = 1
 ## The burst of Tame the Other for a turned Root, and for each point of Craving it carries.
 var burst_mult: int = 2
 var burst_craving_mult: int = 2
@@ -69,6 +69,8 @@ var reward_factor_weight: int = 2
 
 ## Applied to the targets of nights 2 and later, for tuning.
 var target_scale: float = 1.0
+## More than 0: the nights ask RulesConfig.EARLIER_TARGETS, not their own targets.
+var earlier_targets: int = 0
 ## Applied to the targets of night 1.
 var first_night_scale: float = 1.5
 

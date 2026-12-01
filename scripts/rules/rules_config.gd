@@ -91,15 +91,21 @@ const STRIKE_INK := 8
 ## A night's title and what its scene bends: night_title() and twist_text().
 const NIGHTS := [
 	{"targets": [1000, 1500, 2200], "twist": "", "brings": "heart", "unlocks": "pen"},
-	{"targets": [3000, 4200, 5500], "twist": "hunted", "brings": "mirror", "unlocks": "cane"},
-	{"targets": [6500, 9000, 13000], "twist": "tight", "brings": "habit", "unlocks": ""},
-	{"targets": [14000, 19000, 26000], "twist": "window", "brings": "", "unlocks": ""},
-	{"targets": [24000, 30000, 40000], "twist": "last", "brings": "", "unlocks": ""},
+	{"targets": [3000, 4500, 6500], "twist": "hunted", "brings": "mirror", "unlocks": "cane"},
+	{"targets": [8500, 12500, 18000], "twist": "tight", "brings": "habit", "unlocks": ""},
+	{"targets": [21000, 30000, 42000], "twist": "window", "brings": "", "unlocks": ""},
+	{"targets": [45000, 60000, 80000], "twist": "last", "brings": "", "unlocks": ""},
+]
+
+## The nights' targets before they were raised: what a run asks when its numbers say
+## `earlier_targets`, so that recorded runs and worked sums made on them still stand.
+const EARLIER_TARGETS := [
+	[1000, 1500, 2200], [3000, 4200, 5500], [6500, 9000, 13000], [14000, 19000, 26000], [24000, 30000, 40000],
 ]
 
 ## The score targets of a night's three rounds, for these numbers.
 static func targets(dials: RulesDials, night: int) -> Array:
-	var base: Array = NIGHTS[night].targets
+	var base: Array = EARLIER_TARGETS[night] if dials.earlier_targets > 0 else NIGHTS[night].targets
 	var scale := dials.first_night_scale if night == 0 else dials.target_scale
 	if scale == 1.0:
 		return base.duplicate()

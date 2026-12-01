@@ -77,9 +77,10 @@ func test_config() -> void:
 	var scenes: Array = []
 	for n in 5:
 		scenes.append(RulesConfig.targets(d, n)[2])
-	eq(scenes, [3300, 5500, 13000, 26000, 40000], "the scenes' targets")
+	eq(scenes, [3300, 6500, 18000, 42000, 80000], "the scenes' targets")
+	eq(RulesConfig.targets(RulesDials.make({"earlier_targets": 1}), 4), [24000, 30000, 40000], "the targets before they were raised")
 	eq(RulesConfig.targets(d, 0), [1500, 2250, 3300], "night 1")
-	eq([d.temper_mult, d.draught_from, d.salt_from, d.max_discard], [3, 0, 0, 5], "Temper's pay, the draught and the salt from the first round, a discard's size")
+	eq([d.temper_mult, d.habit_mult, d.draught_from, d.salt_from, d.max_discard], [1, 3, 0, 0, 5], "Temper's and Habit's pay, the draught and the salt from the first round, a discard's size")
 
 
 func test_the_games_own_opening() -> void:
@@ -113,6 +114,10 @@ func test_json_round_trip() -> void:
 	eq(back.last, null, "nothing stays nothing")
 	var half := Rules.from_json(Rules.to_json(fresh({"target_scale": 0.5})))
 	eq(half.dials.target_scale, 0.5, "a number that is not whole stays as it is")
+	var old: Dictionary = Rules.new_run({}, 3).to_dict()
+	old.dials.erase("earlier_targets")
+	eq(RulesConfig.targets(RulesRun.from_dict(old).dials, 4), RulesConfig.EARLIER_TARGETS[4], "a run saved before the targets were raised keeps the ones it began with")
+	eq(RulesConfig.targets(Rules.from_json(Rules.to_json(Rules.new_run({}, 3))).dials, 4), RulesConfig.NIGHTS[4].targets, "a run of today keeps today's")
 	eq(Rules.from_json("not a run"), null, "text that is not a run gives nothing")
 	eq(Rules.from_json("[1, 2]"), null, "nor does other JSON")
 	# The run read back plays on like the first.
