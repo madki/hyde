@@ -7,10 +7,13 @@ extends Control
 ##
 ## Add one HelpBook to a screen, above everything else; it fills the screen and is hidden
 ## until `open(page, hyde, dials)`. While it is open the screen under it is shaded and takes
-## no key, click or hover. The left and right keys, or a click on a leaf's outer edge, turn
-## the page; Esc, F1 or a click outside the book close it, and `closed` is sent.
+## no key, click or hover. Its foot holds its controls, drawn with MenuStyle: Back and Next,
+## tags at the leaves' outer ends, turn the page, as the left and right keys do; Close, a
+## plate over the fold, closes the book, as Esc, F1 or a click outside it do, and `closed` is
+## sent.
 ##
-## Run on its own (scenes/help_book.tscn) it shows one page, for a still:
+## Run on its own (scenes/help_book.tscn) it shows one page, for a still; `--chosen=close`
+## (or `back`, `next`) draws that control as under the pointer:
 ##
 ##   tools/shot.sh /abs/out.png res://scenes/help_book.tscn --page=3 --hyde
 ##
@@ -25,8 +28,10 @@ const SIDE := 40.0
 const TOP := 34.0
 ## Where the picture lies, on the right leaf.
 const PIC := Rect2(568.0, 40.0, 448.0, 452.0)
-## The strip at a leaf's outer edge that turns the page when clicked.
-const EDGE := 40.0
+## The middle of the foot's line: the controls and the page's number sit on it.
+const FOOT := SHEET.y - 38.0
+## Between a tag and the words beside it.
+const FOOT_GAP := 16.0
 const TITLE_SIZE := 28
 const WORD_SIZE := 19
 const NOTE_SIZE := 16
@@ -63,8 +68,10 @@ const SAMPLE_BEHIND := Vector2i(2, 3)
 var _page := 1
 var _hyde := false
 var _dials := RulesDials.new()
-## Which edge the pointer is on: -1 the left leaf's, 1 the right leaf's, 0 neither.
-var _lit := 0
+## The foot's controls: the way out, and the two that turn the page.
+var _close := MenuPlate.new()
+var _back := BookTag.new("help.back")
+var _next := BookTag.new("help.next")
 
 var _sheet := Control.new()
 ## The picture's parts, the pencil lines and drawings over them, and the writing over those.
@@ -107,6 +114,45 @@ func _init() -> void:
 		if layer != _sheet:
 			layer.size = SHEET
 			_sheet.add_child(layer)
+	# The keys are the book's own (see `_input`), so the plate is never given them.
+	_close.text = Text.say("help.close")
+	_close.focus_mode = Control.FOCUS_NONE
+	_close.pressed.connect(close)
+	_close.size = _close.get_combined_minimum_size()
+	_close.position = Vector2(SHEET.x * 0.5 - _close.size.x * 0.5, FOOT - MenuPlate.HEIGHT * 0.5).round()
+	var tag_top := FOOT - CornerTags.HIT * 0.5
+	# Each tag's word lines up with the leaf's words.
+	_back.position = Vector2(SIDE - CornerTags.INSIDE, tag_top)
+	_next.position = Vector2(SHEET.x - SIDE + CornerTags.INSIDE - _next.size.x, tag_top)
+	for control: Control in [_close, _back, _next]:
+		_sheet.add_child(control)
+
+
+## A tag of the book's foot: a CornerTags tag that cannot be pressed past the first or the
+## last page, its word then in CHALK_3 with no rule under it.
+class BookTag:
+	extends CornerTags.Tag
+
+	var off := false:
+		set(value):
+			if value != off:
+				off = value
+				mouse_default_cursor_shape = Control.CURSOR_ARROW if off else Control.CURSOR_POINTING_HAND
+				if off:
+					held = false
+				queue_redraw()
+
+	func _init(key: String) -> void:
+		super(key)
+
+	func _draw() -> void:
+		if not off:
+			super()
+			return
+		var top := (CornerTags.HIT - CornerTags.HEIGHT) * 0.5
+		draw_rect(Rect2(0.0, top, size.x, CornerTags.HEIGHT), MenuStyle.VEIL)
+		MenuStyle.draw_label(self, Vector2(size.x * 0.5, top + CornerTags.HEIGHT * 0.5), words,
+				MenuStyle.Style.TAG, Palette.CHALK_3)
 
 
 func _ready() -> void:
@@ -117,6 +163,13 @@ func _ready() -> void:
 		open(int(Shot.arg("page")) if Shot.has_arg("page") else 1, Shot.has_arg("hyde"))
 		if Shot.has_arg("words"):
 			print_pages()
+		match Shot.arg("chosen"):
+			"close":
+				_close.pin_state(MenuPlate.State.CHOSEN)
+			"back":
+				_back.lit = true
+			"next":
+				_next.lit = true
 		Shot.run_if_requested(self)
 
 
@@ -136,7 +189,7 @@ func open(number: int = 1, hyde: bool = false, dials: RulesDials = null) -> void
 	_hyde = hyde
 	_dials = dials if dials != null else RulesDials.new()
 	_page = clampi(number, 1, HelpPages.count())
-	_lit = 0
+	_rest_controls()
 	visible = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_lay_out()
@@ -150,6 +203,7 @@ func close() -> void:
 		return
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rest_controls()
 	_clear_picture()
 	Sfx.play("paper", 0.85, 0.45)
 	closed.emit()
@@ -161,6 +215,8 @@ func turn(step: int) -> void:
 	if to == _page:
 		return
 	_page = to
+	_back.off = _page <= 1
+	_next.off = _page >= HelpPages.count()
 	_show_page()
 	Sfx.play("paper", 1.1, 0.6)
 
@@ -179,9 +235,6 @@ func _input(event: InputEvent) -> void:
 		return
 	var key := event as InputEventKey
 	var button := event as InputEventMouseButton
-	if event is InputEventMouseMotion:
-		_light_edge(_edge_at((_sheet.make_input_local(event) as InputEventMouseMotion).position))
-		return
 	if key:
 		# A key let go is let through, so that what was held before the book is not left held.
 		if not key.pressed:
@@ -194,34 +247,49 @@ func _input(event: InputEvent) -> void:
 		elif key.keycode in CLOSE_KEYS and not key.echo:
 			close()
 	elif button:
-		if not button.pressed:
-			return
-		get_viewport().set_input_as_handled()
 		if button.button_index != MOUSE_BUTTON_LEFT:
+			if button.pressed:
+				get_viewport().set_input_as_handled()
 			return
 		var at := (_sheet.make_input_local(button) as InputEventMouseButton).position
-		if not Rect2(Vector2.ZERO, SHEET).has_point(at):
+		var tag := _tag_at(at)
+		if not button.pressed:
+			# A tag held down turns the page when it is let go over it; the plate's own release
+			# is the plate's.
+			var held := _back if _back.held else (_next if _next.held else null)
+			if held == null:
+				return
+			get_viewport().set_input_as_handled()
+			held.held = false
+			if held == tag:
+				turn(-1 if held == _back else 1)
+			return
+		# The plate takes its own press and release, as a control does.
+		if _close.get_rect().has_point(at):
+			return
+		get_viewport().set_input_as_handled()
+		if tag != null:
+			tag.held = true
+		elif not Rect2(Vector2.ZERO, SHEET).has_point(at):
 			close()
-		elif _edge_at(at) != 0:
-			turn(_edge_at(at))
 
 
-# Which leaf's outer edge holds `point` of the sheet, as the step a click there turns: -1, 1,
-# or 0 for neither, and for an edge with no page beyond it.
-func _edge_at(point: Vector2) -> int:
-	if point.y < 0.0 or point.y > SHEET.y:
-		return 0
-	if point.x >= 0.0 and point.x < EDGE and _page > 1:
-		return -1
-	if point.x > SHEET.x - EDGE and point.x <= SHEET.x and _page < HelpPages.count():
-		return 1
-	return 0
+# The tag of the foot under `point` of the sheet that can be pressed, or null.
+func _tag_at(point: Vector2) -> BookTag:
+	for tag: BookTag in [_back, _next]:
+		if not tag.off and tag.get_rect().has_point(point):
+			return tag
+	return null
 
 
-func _light_edge(edge: int) -> void:
-	if edge != _lit:
-		_lit = edge
-		_sheet.queue_redraw()
+# The foot's controls at rest, none held or lit, and the tags that turn past the first or the
+# last page off.
+func _rest_controls() -> void:
+	for tag: BookTag in [_back, _next]:
+		tag.lit = false
+		tag.held = false
+	_back.off = _page <= 1
+	_next.off = _page >= HelpPages.count()
 
 
 func _lay_out() -> void:
@@ -312,19 +380,20 @@ func _draw_sheet() -> void:
 		_sheet.draw_multiline_string(_light, Vector2(SIDE, y + _light.get_ascent(WORD_SIZE)), paragraph,
 				HORIZONTAL_ALIGNMENT_LEFT, width, WORD_SIZE, -1, Palette.CHALK)
 		y += _light.get_multiline_string_size(paragraph, HORIZONTAL_ALIGNMENT_LEFT, width, WORD_SIZE).y + PARAGRAPH_GAP
-	# The foot: which page this is, and how to go on.
-	var foot := SHEET.y - 24.0
-	_sheet.draw_string(_light, Vector2(SIDE, foot), Text.say("help.foot.page", {"page": _page, "pages": HelpPages.count()}),
-			HORIZONTAL_ALIGNMENT_LEFT, width, NOTE_SIZE, Palette.CHALK_2)
-	_sheet.draw_string(_light, Vector2(fold + SIDE, foot), Text.say("help.foot.keys"),
-			HORIZONTAL_ALIGNMENT_RIGHT, width, NOTE_SIZE, Palette.CHALK_3)
-	for side: int in [-1, 1]:
-		if (side < 0 and _page == 1) or (side > 0 and _page == HelpPages.count()):
-			continue
-		var tip := Vector2(fold + side * (fold - 14.0), SHEET.y * 0.5)
-		var back := tip - Vector2(side * 9.0, 0.0)
-		_sheet.draw_polyline(PackedVector2Array([back + Vector2(0.0, -14.0), tip, back + Vector2(0.0, 14.0)]),
-				Palette.CHALK if _lit == side else Palette.CHALK_3, 3.0, true)
+	# The foot: which page this is beside Back, and the keys beside Next.
+	var foot := FOOT + _light.get_ascent(NOTE_SIZE) * 0.36
+	var page_x := _back.position.x + _back.size.x + FOOT_GAP
+	_sheet.draw_string(_light, Vector2(page_x, foot), Text.say("help.foot.page", {"page": _page, "pages": HelpPages.count()}),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, NOTE_SIZE, Palette.CHALK_2)
+	# The keys keep clear of the plate's tails at their longest, set smaller if they must.
+	var keys_end := _next.position.x - FOOT_GAP
+	var keys_room := keys_end - (_close.position.x + _close.size.x + MenuPlate.OVERHANG.x + FOOT_GAP * 0.5)
+	var keys := Text.say("help.foot.keys")
+	var keys_px := NOTE_SIZE
+	while keys_px > NOTE_SIZE - 3 and _light.get_string_size(keys, HORIZONTAL_ALIGNMENT_LEFT, -1, keys_px).x > keys_room:
+		keys_px -= 1
+	_sheet.draw_string(_light, Vector2(keys_end - keys_room, foot), keys,
+			HORIZONTAL_ALIGNMENT_RIGHT, keys_room, keys_px, Palette.CHALK_3)
 
 
 func _draw_pencil() -> void:
