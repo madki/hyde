@@ -14,6 +14,9 @@ extends Control
 ## its label). The band and the tails reach past it by `OVERHANG` on every side; leave that
 ## room clear. A click (released over it) or Enter/Space while it has focus presses it.
 ## Hover and focus look alike (chosen). With Reduce flashes on, states change at once.
+##
+## A `note` is read, not pressed: it is written after the label, past a point, in the value
+## style (sentence case), between the same two diamonds. Leave uses it for the night to come.
 
 ## Pressed by a click released over it, or by Enter or Space while it has focus.
 signal pressed
@@ -33,11 +36,20 @@ const OVERHANG := Vector2(BAND_PAST, BAND_OVER)
 const TAIL_REST := 26.0 # how far the tails reach past the plate's ends, at rest
 const TAIL_CHOSEN := 52.0
 const TAIL_HELD := 8.0
+## Between the label and its note: a point, with this much room each side of it.
+const NOTE_GAP := 10.0
 
 ## The words on the plate, as given: it sets them in capitals.
 @export var text := "":
 	set(value):
 		text = value
+		update_minimum_size()
+		queue_redraw()
+
+## Words read after the label, in the value style, or "" for none.
+@export var note := "":
+	set(value):
+		note = value
 		update_minimum_size()
 		queue_redraw()
 
@@ -107,7 +119,15 @@ func tail_reach() -> float:
 
 func _get_minimum_size() -> Vector2:
 	var side := DIAMOND_GAP + MenuStyle.DIAMOND_SIZE + END_ROOM
-	return Vector2(maxf(MIN_WIDTH, MenuStyle.width(MenuStyle.Style.PLATE, text) + side * 2.0), HEIGHT)
+	return Vector2(maxf(MIN_WIDTH, _line_width() + side * 2.0), HEIGHT)
+
+
+# How wide the label and its note are written, with the point between them.
+func _line_width() -> float:
+	var w := MenuStyle.width(MenuStyle.Style.PLATE, text)
+	if not note.is_empty():
+		w += NOTE_GAP * 2.0 + MenuStyle.width(MenuStyle.Style.VALUE, note)
+	return w
 
 
 func _notification(what: int) -> void:
@@ -215,7 +235,7 @@ func _draw() -> void:
 		MenuStyle.draw_rule(self, bottom_l, bottom_r)
 
 	# The diamonds, 12 px from the label.
-	var half := MenuStyle.width(MenuStyle.Style.PLATE, text) * 0.5
+	var half := _line_width() * 0.5
 	var d := half + DIAMOND_GAP + MenuStyle.DIAMOND_SIZE * 0.5
 	var left_colour := Palette.RULE if off else Palette.CHALK_3.lerp(Palette.JEKYLL, _chosen)
 	var right_colour := Palette.RULE if off else Palette.CHALK_3.lerp(Palette.HYDE, _chosen)
@@ -230,14 +250,24 @@ func _draw() -> void:
 		draw_line(mid + Vector2(tail, 0.0), Vector2(size.x + reach, mid.y), Palette.HYDE, MenuStyle.RULE_WIDTH, true)
 
 	# The label: CHALK at rest, HOT with a faint JEKYLL glow when chosen, 1 px lower held.
+	# Its note follows it: CHALK_2 at rest, CHALK when chosen, CHALK_3 when it cannot be pressed.
 	var at := mid + (Vector2(0.0, 1.0) if s == State.HELD else Vector2.ZERO)
+	at.x -= half
+	var left := HORIZONTAL_ALIGNMENT_LEFT
+	var note_colour := Palette.CHALK
 	match s:
 		State.OFF:
-			MenuStyle.draw_label(self, at, text, MenuStyle.Style.PLATE, Palette.CHALK_3)
+			MenuStyle.draw_label(self, at, text, MenuStyle.Style.PLATE, Palette.CHALK_3, left)
+			note_colour = Palette.CHALK_3
 		State.REST:
-			MenuStyle.draw_label(self, at, text, MenuStyle.Style.PLATE, Palette.CHALK)
+			MenuStyle.draw_label(self, at, text, MenuStyle.Style.PLATE, Palette.CHALK, left)
+			note_colour = Palette.CHALK_2
 		_:
 			var glow := Color(Palette.JEKYLL, 0.22)
 			for o: Vector2 in [Vector2(-1.5, 0.0), Vector2(1.5, 0.0), Vector2(0.0, -1.5), Vector2(0.0, 1.0)]:
-				MenuStyle.draw_label(self, at + o, text, MenuStyle.Style.PLATE, glow)
-			MenuStyle.draw_label(self, at, text, MenuStyle.Style.PLATE, Palette.HOT)
+				MenuStyle.draw_label(self, at + o, text, MenuStyle.Style.PLATE, glow, left)
+			MenuStyle.draw_label(self, at, text, MenuStyle.Style.PLATE, Palette.HOT, left)
+	if not note.is_empty():
+		var x := at.x + MenuStyle.width(MenuStyle.Style.PLATE, text) + NOTE_GAP
+		draw_circle(Vector2(x, at.y), 1.5, note_colour, true, -1.0, true)
+		MenuStyle.draw_label(self, Vector2(x + NOTE_GAP, at.y), note, MenuStyle.Style.VALUE, note_colour, left)
