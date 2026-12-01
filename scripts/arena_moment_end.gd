@@ -258,7 +258,8 @@ static func _reward(t: ArenaTable) -> void:
 		for i in entries.size():
 			var card := ArenaTravel.make_card(entries[i])
 			var at: Rect2 = t.reward.laid[i] if i < t.reward.laid.size() \
-					else Rect2(t.stage.slot(0, 1) - ArenaCard.SIZE * 0.625, ArenaCard.SIZE * 1.25)
+					else Rect2(t.stage.slot(0, 1) - ArenaCard.SIZE * ArenaNotice.CARD_SCALE * 0.5,
+							ArenaCard.SIZE * ArenaNotice.CARD_SCALE)
 			t.travel.place(card, at.get_center(), 0.0, at.size.x / ArenaCard.SIZE.x)
 			# Only the card taken stays on the table; the others go with the sheet.
 			card.modulate.a = 1.0 if i == index else 0.0

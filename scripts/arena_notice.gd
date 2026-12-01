@@ -389,6 +389,7 @@ func _build() -> void:
 	_hint.add_theme_color_override("font_color", _tone.faint)
 	_hint.text = _what.get("hint", Text.say("notices.notice.hint"))
 	_button.text = _what.get("button", Text.say("notices.notice.continue"))
+	_plate.text = _button.text
 	_dress_hint()
 	var lines: Array = _what.get("lines", [])
 	for text: String in lines.slice(0, MOST_LINES):
@@ -558,7 +559,8 @@ func _lay_out() -> void:
 			_arrow = PackedVector2Array([middle - Vector2(0.0, 9.0), middle + Vector2(0.0, 9.0)])
 		y += box.y + 8.0
 	if plain:
-		# 16 px under the lines (or the title), past the room the last line already left.
+		# 16 px under the lines, past the room the last line already left; under the title or
+		# the cards it keeps their own room as well.
 		y += PLATE_ROOM - (LAST_LINE_GAP if not _lines.is_empty() else 0.0)
 		_plate.position = Vector2((width - PLATE_WIDTH) * 0.5, y)
 		_plate.size = Vector2(PLATE_WIDTH, MenuPlate.HEIGHT)
