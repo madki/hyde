@@ -8,12 +8,13 @@ extends Node
 ##   Settings.set_reduce_flashes(true) # ArenaPace.reduce_flashes
 ##   Settings.set_story(false)         # the table tells no journal entry (ArenaStory.on)
 ##   Settings.set_hover_notes(false)   # no drawn note opens under the pointer
+##   Settings.set_send_play(false)     # the player's choice that nothing of a run be sent
 ##
 ## Each set_* applies at once, writes `path` and emits `changed`. The file is read once, when
 ## the game starts; a missing or unreadable one means the defaults. When the bench drives the
 ## game from the command line (shot, keys, quit, selftest), nothing is read or written: the
-## defaults hold, as with ArenaFirsts; there `--no-story` and `--no-hover-notes` turn those two
-## off, for a still.
+## defaults hold, as with ArenaFirsts; there `--no-story`, `--no-hover-notes` and
+## `--no-send-play` turn those three off, for a still.
 
 ## A setting has changed.
 signal changed
@@ -36,6 +37,8 @@ var reduce_flashes := false
 var story := true
 ## A drawn note opens when the pointer rests on a card, a gauge, an instrument, a pile or a ware.
 var hover_notes := true
+## How a run went may be sent, to help balance the game.
+var send_play := true
 
 
 func _ready() -> void:
@@ -46,6 +49,7 @@ func _ready() -> void:
 	else:
 		story = not Shot.has_arg("no-story")
 		hover_notes = not Shot.has_arg("no-hover-notes")
+		send_play = not Shot.has_arg("no-send-play")
 	ArenaPace.reduce_flashes = reduce_flashes
 	# On the Web a window is let fill the screen only from a click: there it is read, not set.
 	if not OS.has_feature("web") and full_screen != _window_full():
@@ -88,6 +92,11 @@ func set_hover_notes(on: bool) -> void:
 	_kept()
 
 
+func set_send_play(on: bool) -> void:
+	send_play = on
+	_kept()
+
+
 ## Reads `path` into the settings. What is missing from it, or a file that cannot be read,
 ## leaves the setting as it is.
 func read_file() -> void:
@@ -100,6 +109,7 @@ func read_file() -> void:
 	reduce_flashes = bool(file.get_value("picture", "reduce_flashes", reduce_flashes))
 	story = bool(file.get_value("play", "story", story))
 	hover_notes = bool(file.get_value("play", "hover_notes", hover_notes))
+	send_play = bool(file.get_value("play", "send_play", send_play))
 
 
 ## Writes the settings to `path`. Not when the bench drives the game.
@@ -113,6 +123,7 @@ func write_file() -> void:
 	file.set_value("picture", "reduce_flashes", reduce_flashes)
 	file.set_value("play", "story", story)
 	file.set_value("play", "hover_notes", hover_notes)
+	file.set_value("play", "send_play", send_play)
 	file.save(path)
 
 
