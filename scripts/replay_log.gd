@@ -11,7 +11,7 @@ extends SceneTree
 ## Prints the version the log was played on beside this checkout's, the seed, the id of the
 ## rule changes, the count of moves, each round's end as the replay passes it, and whether
 ## the replay came to where the log says the run stood (`at`). Nights and rounds are counted
-## from 0, as the log counts them. Quits with 1 when a move was refused or the replay
+## from 1, as the game's screen counts them (the log's own count from 0). Quits with 1 when a move was refused or the replay
 ## drifted, naming the move, and when the log or the file to write could not be used.
 
 
@@ -69,48 +69,43 @@ static func replay(record: Variant, upto: int = -1, version: String = "", commit
 	var lines: Array[String] = []
 	var run := RulesReplay.begin(record)
 	if run == null:
-		_print(lines, "REPLAY FAILED: this is not a log the rules can play (its seed, changes, base or moves)")
+		lines.append("REPLAY FAILED: this is not a log the rules can play (its seed, changes, base or moves)")
 		return {"lines": lines, "code": 1, "run": null, "n": 0, "why": "log"}
 	var moves: Array = record.moves
 	var count := moves.size() if upto < 0 else mini(upto, moves.size())
 	var theirs := str(record.get("version", ""))
 	var ours := version if commit == "" else "%s+%s" % [version, commit]
-	_print(lines, "version  %s (the log), %s (this checkout)" % [theirs if theirs != "" else "none", ours])
+	lines.append("version  %s (the log), %s (this checkout)" % [theirs if theirs != "" else "none", ours])
 	if theirs != version and theirs != ours:
-		_print(lines, "WARNING: the log is of another version; it replays only while the rules have not changed")
-	_print(lines, "seed     %d" % int(record.seed) if record.get("base") == null else "seed     from a run in the middle (base), begun with %d" % run.seed0)
+		lines.append("WARNING: the log is of another version; it replays only while the rules have not changed")
+	lines.append("seed     %d" % int(record.seed) if record.get("base") == null else "seed     from a run in the middle (base), begun with %d" % run.seed0)
 	var config := str(record.get("config", ""))
-	_print(lines, "config   %s" % (config if config != "" else "none"))
-	_print(lines, "moves    %d" % moves.size() if count == moves.size() else "moves    %d, of which %d are played" % [moves.size(), count])
+	lines.append("config   %s" % (config if config != "" else "none"))
+	lines.append("moves    %d" % moves.size() if count == moves.size() else "moves    %d, of which %d are played" % [moves.size(), count])
 	var at: Variant = record.get("at")
 	if at is Dictionary and (at.get("n") is float or at.get("n") is int) and int(at.n) != moves.size():
-		_print(lines, "WARNING: the log says it stood after %d moves and holds %d" % [int(at.n), moves.size()])
+		lines.append("WARNING: the log says it stood after %d moves and holds %d" % [int(at.n), moves.size()])
 
 	var rounds := run.history.size()
 	for i in count:
 		if not RulesReplay.step(run, moves[i]):
-			_print(lines, "REPLAY REFUSED: move %d %s could not be made (%s)" % [i + 1, _told(moves[i]), _where(run)])
+			lines.append("REPLAY REFUSED: move %d %s could not be made (%s)" % [i + 1, _told(moves[i]), _where(run)])
 			return {"lines": lines, "code": 1, "run": run, "n": i, "why": "move"}
 		while rounds < run.history.size():
-			_print(lines, _round_line(run.history[rounds], i + 1))
+			lines.append(_round_line(run.history[rounds], i + 1))
 			rounds += 1
 		if run.phase == "end" and i == count - 1:
-			_print(lines, "the run ended: %s, by %s" % [run.ending, run.ended_by])
+			lines.append("the run ended: %s, by %s" % [run.ending, run.ended_by])
 	if count < moves.size():
-		_print(lines, "REPLAY OK: %d of %d moves made (%s); not held against where the log stood" % [count, moves.size(), _where(run)])
+		lines.append("REPLAY OK: %d of %d moves made (%s); not held against where the log stood" % [count, moves.size(), _where(run)])
 		return {"lines": lines, "code": 0, "run": run, "n": count, "why": ""}
 	var problems := _drift(run, at)
 	if not problems.is_empty():
 		var last := "no move" if count == 0 else "move %d %s" % [count, _told(moves[count - 1])]
-		_print(lines, "REPLAY DRIFTED: after %s the replay has %s (%s)" % [last, ", ".join(problems), _where(run)])
+		lines.append("REPLAY DRIFTED: after %s the replay has %s (%s)" % [last, ", ".join(problems), _where(run)])
 		return {"lines": lines, "code": 1, "run": run, "n": count, "why": "drift"}
-	_print(lines, "REPLAY OK: all %d moves made, and the run came to where the log stood (%s)" % [count, _where(run)])
+	lines.append("REPLAY OK: all %d moves made, and the run came to where the log stood (%s)" % [count, _where(run)])
 	return {"lines": lines, "code": 0, "run": run, "n": count, "why": ""}
-
-
-# Adds a line to what the caller prints: words only the developer sees.
-static func _print(lines: Array[String], line: String) -> void:
-	lines.append(line)
 
 
 ## Writes a run as the JSON the game opens with `--run=<file>`. False if it could not be written.
@@ -128,7 +123,7 @@ static func _round_line(entry: Dictionary, move_no: int) -> String:
 	var how := str(entry.how)
 	if str(entry.get("reason", "")) != "":
 		how += " (%s)" % entry.reason
-	return "night %d round %d  %-8s %d of %d  as %s, at move %d" % [entry.night, entry.round, how, entry.score, entry.target, entry.stance, move_no]
+	return "night %d round %d  %-8s %d of %d  as %s, at move %d" % [int(entry.night) + 1, int(entry.round) + 1, how, entry.score, entry.target, entry.stance, move_no]
 
 
 # A move as the log writes it, a whole number without the fraction JSON reads it with.
@@ -146,7 +141,7 @@ static func _whole(value: Variant) -> Variant:
 
 # Where a run stands, in a few words.
 static func _where(run: RulesRun) -> String:
-	return "night %d round %d, %s, seed %d, score %d" % [run.night, run.round, run.phase, run.seed, run.score]
+	return "night %d round %d, %s, seed %d, score %d" % [run.night + 1, run.round + 1, run.phase, run.seed, run.score]
 
 
 # How the run differs from where the log says it stood: the generator's state and the

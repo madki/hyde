@@ -1,7 +1,7 @@
 #!/bin/sh
 # Play a run again from its log, headless, and say whether it came to where the log stood.
 # Prints the log's version beside this checkout's, the seed, the rule changes' id, the count
-# of moves and each round's end (nights and rounds counted from 0). Exits non-zero when a
+# of moves and each round's end (nights and rounds counted from 1, as on the screen). Exits non-zero when a
 # move was refused or the replay drifted, naming the move.
 # Usage: tools/replay.sh <log.json> [upto] [--out=<file>]
 #        upto          play only the first `upto` moves

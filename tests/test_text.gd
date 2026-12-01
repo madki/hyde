@@ -11,7 +11,7 @@ const STORY_HEADER := ["key", "en", "_when", "_limit", "_hand", "_from"]
 const READERS := ["res://scripts", "res://sim"]
 ## Scripts whose strings only a developer sees.
 const STAYS := ["res://scripts/perf.gd", "res://scripts/shot.gd", "res://scripts/arena_cards.gd",
-		"res://scripts/title_arrange.gd"]
+		"res://scripts/title_arrange.gd", "res://scripts/replay_log.gd"]
 ## Calls whose strings only a developer sees.
 const DEVELOPER_CALLS := ["push_error(", "push_warning(", "assert(", "print(", "Shot."]
 

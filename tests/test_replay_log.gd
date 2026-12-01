@@ -43,6 +43,8 @@ func test_a_whole_run_is_told_round_by_round() -> void:
 		var run: RulesRun = res.run
 		eq([run.seed, run.score], [int(record.at.seed), int(record.at.score)], "to where it stood")
 		eq(lines_with(res.lines, "REPLAY OK: all %d moves" % n).size(), 1, "and says so")
+		ok(lines_with(res.lines, "REPLAY OK")[0].contains("(night %d round %d, " % [run.night + 1, run.round + 1]), "with the night and round as the screen counts them")
+		eq([int(record.at.night), int(record.at.round)], [run.night, run.round], "the log's own count is as it was")
 		eq(lines_with(res.lines, "WARNING").size(), 0, "with no warning for its own version")
 		ok(lines_with(res.lines, "1.2.3+abc1234 (the log), 1.2.3+abc1234 (this checkout)").size() == 1, "both versions are told")
 		ok(lines_with(res.lines, "seed     7").size() == 1 and lines_with(res.lines, "moves    %d" % n).size() == 1, "and the seed and the count of moves")
@@ -53,7 +55,7 @@ func test_a_whole_run_is_told_round_by_round() -> void:
 		for i in mini(told.size(), run.history.size()):
 			var h: Dictionary = run.history[i]
 			var line: String = told[i]
-			right = right and line.begins_with("night %d round %d " % [h.night, h.round]) \
+			right = right and line.begins_with("night %d round %d " % [h.night + 1, h.round + 1]) \
 					and line.contains(" %s" % h.how) and line.contains(" %d of %d " % [h.score, h.target])
 		ok(right, "each says its night, round, score, target and how it ended")
 		eq(lines_with(res.lines, "the run ended: %s, by %s" % [run.ending, run.ended_by]).size(), 1, "and the run's end is told")
