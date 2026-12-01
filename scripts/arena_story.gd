@@ -3,18 +3,21 @@ class_name ArenaStory
 ## the journal (StoryPage) that writes the moment's line from StoryLines and waits for the
 ## player.
 ##
-## - The opening's pages, on the first run since the game was started, and each night's line,
+## - The opening's line, on the first run since the game was started, or the night's line,
 ##   before the heading of the night's first round (`night_begins`).
-## - The run's first draught, his first arrival, its first breakout, and the first time he
-##   comes by the window, each after its own showing (`add`).
+## - The run's first draught, its first breakout, and the first time he comes by the window,
+##   each after its own showing (`add`). His first arrival has a line too, but it always
+##   falls in the move of one of those three, which is told in its place (see ORDER).
 ## - Each dawn's line, at the laboratory or in the back alley, before the table hands the run
 ##   over to that place (`dawn`).
 ##
 ## Each key is told once a run at most. An entry inside a move is a beat of the queue that
 ## waits for the player (ArenaBeats.add_choice), so a hurry or a held skip stops before it and
-## cannot move it on; one outside a move is awaited directly. Entries that fall in one move
-## are told on one page, where the first of them was due, in the book's order (ORDER): the
-## draught before his arrival, the breakout before it. The page is laid over the whole
+## cannot move it on; one outside a move is awaited directly. A page has one line, so that
+## no stop is long: of the entries that fall in one move only the first in the book's order
+## (ORDER) is told, where the first of them was due, and the others are passed over for the
+## run: the opening before the night's line, the draught or the breakout before his arrival.
+## The page is laid over the whole
 ## table, as the arena's last child: it draws over every part of the table and has every press
 ## before them, and the presses that move it on are its own. While it is up the table's
 ## `story_up` is true.
@@ -28,11 +31,12 @@ class_name ArenaStory
 ##
 ##   tools/shot.sh /abs/out.png res://scenes/arena.tscn --story --at=4
 
-const OPENING: Array[String] = ["opening.1", "opening.2", "opening.3"]
-## The order of the keys on one page, each by how it begins: as the book has them.
+## The opening's line. (StoryLines has two more of the opening, which the table does not tell.)
+const OPENING: Array[String] = ["opening.1"]
+## Which key of one move is told, each by how it begins: the first here that is due.
 const ORDER: Array[String] = ["opening.", "night.", "first_draught", "breakout", "window", "arrival", "dawn."]
 
-## True once the opening's pages have been told in this sitting: later runs begin at night 1's
+## True once the opening's line has been told in this sitting: later runs begin at night 1's
 ## line.
 static var opened := false
 
@@ -56,8 +60,8 @@ static func on() -> bool:
 	return Settings.story
 
 
-## Night `no` begins: before the heading of its first round, its line, after the opening's
-## pages on the sitting's first run.
+## Night `no` begins: before the heading of its first round, its line; on the sitting's first
+## run the opening's line in its place.
 static func night_begins(t: ArenaTable, no: int) -> void:
 	var keys: Array[String] = []
 	if no == 1 and not opened and on():
@@ -67,17 +71,18 @@ static func night_begins(t: ArenaTable, no: int) -> void:
 	add(t, keys)
 
 
-## Queues `keys` not yet told this run as a beat that waits for the player. If an entry of this
-## move is still waiting in the queue, they are told with it, on its page.
+## Queues the first of `keys` not yet told this run (see ORDER) as a beat that waits for the
+## player. If an entry of this move is still waiting in the queue, the first of the two is
+## told on its page. The others count as told.
 static func add(t: ArenaTable, keys: Array[String]) -> void:
 	var due := _due(t.run, keys)
 	if due.is_empty():
 		return
 	if is_instance_valid(_queued_in) and _queued_in == t.beats and not _queued.is_empty():
 		due.append_array(_queued)
-		_queued.assign(_in_order(due))
+		_queued.assign(_first(due))
 		return
-	var entry := _in_order(due)
+	var entry := _first(due)
 	_queued = entry
 	_queued_in = t.beats
 	t.beats.add_choice(func() -> void:
@@ -92,12 +97,13 @@ static func add(t: ArenaTable, keys: Array[String]) -> void:
 		await _tell_over(t, entry))
 
 
-## Tells `keys` not yet told this run at once, and returns when the player has moved on.
+## Tells the first of `keys` not yet told this run at once (see ORDER), and returns when the
+## player has moved on. The others count as told.
 static func tell(t: ArenaTable, keys: Array[String]) -> void:
 	var due := _due(t.run, keys)
 	if due.is_empty():
 		return
-	await _tell_over(t, _in_order(due))
+	await _tell_over(t, _first(due))
 
 
 ## The keys told in the run being played (kept with the run, see RunSave); with `run`, none
@@ -109,7 +115,7 @@ static func told(run: RulesRun = null) -> Array:
 
 
 ## A run taken up again: `keys` were told in it before, and are not told again. The opening's
-## pages were told in that sitting or an earlier one.
+## line was told in that sitting or an earlier one.
 static func take(run: RulesRun, keys: Array) -> void:
 	opened = true
 	_run = weakref(run)
@@ -132,7 +138,12 @@ static func _tell_over(t: ArenaTable, keys: Array) -> void:
 	t.story_up = false
 
 
-# `keys` in the order of one page (ORDER); keys that begin alike keep their own order.
+# The one key of `keys` a page tells: the first in ORDER.
+static func _first(keys: Array) -> Array:
+	return _in_order(keys).slice(0, 1)
+
+
+# `keys` in ORDER; keys that begin alike keep their own order.
 static func _in_order(keys: Array) -> Array:
 	var out: Array = []
 	for head in ORDER:

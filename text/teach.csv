@@ -1,37 +1,25 @@
 key,en,_when,_limit
 teach.goal.title,The round,The first deal of the run; the note's title,24 chars
-teach.goal.1,"Choose up to {max_play} cards that make a hand, and press PLAY.",The first deal of the run; its line 1,120 chars
-teach.goal.2,Reach the target of {target} before your {plays} plays run out.,The first deal of the run; its line 2,120 chars
+teach.goal.1,"Choose up to {max_play} cards that make a hand, and press PLAY. Reach {target} in {plays} plays.",The first deal of the run; its one line,110 chars
 teach.score.title,The score,The first play that scores; the note's title,24 chars
-teach.score.1,"A play scores Impact × Scale. The hand gives some of each, and every card adds its Impact.",The first play that scores; its line 1,120 chars
-teach.score.2,"Jekyll's best hand is {best}: one Virtue of each symbol, {symbols}.",The first play that scores; its line 2,120 chars
+teach.score.1,"A play scores Impact × Scale. Jekyll's best hand is {best}: one Virtue of each symbol.",The first play that scores; its one line,110 chars
 teach.restraint.title,Restraint,Jekyll has the table and the restraint has a step filled; the note's title,24 chars
-teach.restraint.1,Every play of Jekyll's fills one step.,Jekyll has the table and the restraint has a step filled; its line 1,120 chars
-teach.restraint.2,"Fill all {limit} and Hyde breaks out: he takes the table, and his Vices join your deck.",Jekyll has the table and the restraint has a step filled; its line 2,120 chars
+teach.restraint.1,"Every play of Jekyll's fills one step. Fill all {limit} and Hyde breaks out.",Jekyll has the table and the restraint has a step filled; its one line,110 chars
 teach.draught.title,The draught,The draught can be drunk while a round is played; the note's title,24 chars
-teach.draught.1,"Press the flask, and Hyde has the table. He scores more, but each drink leaves more Vices in your deck.",The draught can be drunk while a round is played; its line 1,120 chars
-teach.draught.2,"It is never forced. But a drink empties the restraint, and a breakout brings more of them.",The draught can be drunk while a round is played; its line 2,120 chars
+teach.draught.1,"Press the flask, and Hyde has the table. He scores more, but leaves Vices in your deck.",The draught can be drunk while a round is played; its one line,110 chars
 teach.hyde.title,Hyde plays,The first time Hyde has the table; the note's title,24 chars
-teach.hyde.1,"Hyde cannot play your Virtues: only his Vices, and the Factors, which both men play.",The first time Hyde has the table; its line 1,120 chars
-teach.hyde.2,"His hands want Vices alike: two of one symbol make {pair}, three make {three}.",The first time Hyde has the table; its line 2,120 chars
+teach.hyde.1,"Hyde plays only Vices and Factors. Two Vices of one symbol make {pair}, three make {three}.",The first time Hyde has the table; its one line,110 chars
 teach.craving.title,Craving,A symbol has a pip of Craving while a round is played; the note's title,24 chars
-teach.craving.1,Hyde's hands add Craving to the symbols he plays. Each pip makes his Vices of that symbol worth more.,A symbol has a pip of Craving while a round is played; its line 1,120 chars
-teach.craving.2,"At {cap} pips it becomes a Habit, which stays for good, and a copy of that Vice joins your deck.",A symbol has a pip of Craving while a round is played; its line 2,120 chars
+teach.craving.1,"Hyde's hands add Craving to their symbols. At {cap} pips it becomes a Habit, which stays for good.",A symbol has a pip of Craving while a round is played; its one line,110 chars
 teach.stored.title,Restraint in store,Restraint is in store while a round is played; the note's title,24 chars
-teach.stored.1,The drink put Jekyll's restraint in store: these drops.,Restraint is in store while a round is played; its line 1,120 chars
-teach.stored.2,"Hyde's first hand with a Vice spends them, for {pay} Scale a drop. Salt throws them away.",Restraint is in store while a round is played; its line 2,120 chars
+teach.stored.1,"Hyde's first hand with a Vice spends these drops, for {pay} Scale a drop.",Restraint is in store while a round is played; its one line,110 chars
 teach.salt.title,Salt,Salt can be taken while a round is played; the note's title,24 chars
-teach.salt.1,"Press the salt, and Jekyll has the table again, with the restraint empty.",Salt can be taken while a round is played; its line 1,120 chars
-teach.salt.2,It costs one dose of the {doses} you hold. More are bought only at dawn.,Salt can be taken while a round is played; its line 2,120 chars
+teach.salt.1,"Press the salt, and Jekyll has the table again. It costs one dose of the {doses} you hold.",Salt can be taken while a round is played; its one line,110 chars
 teach.won.title,The pay,A round is won and the run goes on; the note's title,24 chars
-teach.won.1,"A round won pays {round_pay} sovereigns, and {unused_pay} more for each play left over.",A round is won and the run goes on; its line 1,120 chars
-teach.won.2,"The first two rounds of a night, won as Jekyll, also offer a card for your deck.",A round is won and the run goes on; its line 2,120 chars
+teach.won.1,"A round won pays {round_pay} sovereigns, and {unused_pay} more for each play left over.",A round is won and the run goes on; its one line,110 chars
 teach.dawn.lab.title,The laboratory,"Dawn, when Jekyll held the table: the laboratory; the note's title",24 chars
-teach.dawn.lab.1,"Jekyll has the table at dawn, so the laboratory opens before the next night.","Dawn, when Jekyll held the table: the laboratory; its line 1",120 chars
-teach.dawn.lab.2,"Your sovereigns buy cards, instruments and salt there, or strike a card out of the deck.","Dawn, when Jekyll held the table: the laboratory; its line 2",120 chars
+teach.dawn.lab.1,"Jekyll has the table at dawn: the laboratory opens, where sovereigns buy cards, instruments and salt.","Dawn, when Jekyll held the table: the laboratory; its one line",110 chars
 teach.dawn.alley.title,The back alley,"Dawn, when Hyde held the table: the back alley; the note's title",24 chars
-teach.dawn.alley.1,"Hyde has the table at dawn, so it is the back alley, not the laboratory.","Dawn, when Hyde held the table: the back alley; its line 1",120 chars
-teach.dawn.alley.2,"He is given a Habit and an instrument there. Sovereigns buy only salt, at a higher price.","Dawn, when Hyde held the table: the back alley; its line 2",120 chars
+teach.dawn.alley.1,"Hyde has the table at dawn: he is given a Habit and an instrument. Sovereigns buy only salt.","Dawn, when Hyde held the table: the back alley; its one line",110 chars
 teach.line.title,Dominance,Vices are in the deck and within the near margin of Virtues while a round is played; the note's title,24 chars
-teach.line.1,"Vices are within {near} of Virtues, and the page's edges beat to say so. Vices must not be ahead when a round ends.",Vices are in the deck and within the near margin of Virtues while a round is played; its line 1,120 chars
-teach.line.2,"Push them back with {sublimation}: Jekyll plays a Vice beside its Virtue, and the Vice turns to its Virtue.",Vices are in the deck and within the near margin of Virtues while a round is played; its line 2,120 chars
+teach.line.1,"Vices must not be ahead of Virtues when a round ends. Jekyll turns a Vice by playing it beside its Virtue.",Vices are in the deck and within the near margin of Virtues while a round is played; its one line,110 chars

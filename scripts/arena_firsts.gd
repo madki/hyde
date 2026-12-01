@@ -1,6 +1,6 @@
 class_name ArenaFirsts
 ## The first night's notes: the first time each thing of the game happens, the table stops on
-## a plain notice (ArenaNotice) that rings the thing and says in two lines what it is and what
+## a plain notice (ArenaNotice) that rings the thing and says in a line what it is and what
 ## to do about it. Each is shown once to a player and kept in `path`; `clear` forgets them all.
 ## A note counts as shown once it has been on the page for READ seconds: one dismissed sooner
 ## (by a click meant to hurry the move before it) is owed once more, and is then kept as shown
@@ -14,8 +14,9 @@ class_name ArenaFirsts
 ## - `rings`: the zone of the page (ArenaLayout.zones) the notice rings.
 ## - `urgent`: the player cannot play on well without it. See the pacing below.
 ##
-## The words are rows of text/teach.csv: `teach.<key>.title`, `teach.<key>.1`, `.2`, and for a
-## note with two wordings `teach.<key>.<when>.title` and its lines (see `words`). A name in
+## The words are rows of text/teach.csv: `teach.<key>.title` and `teach.<key>.1` (one line,
+## kept short; a `.2` would be shown under it), and for a note with two wordings
+## `teach.<key>.<when>.title` and its line (see `words`). A name in
 ## braces is filled in from the run (see `values`), so a number is never written there.
 ##
 ## The arena calls `show_due` when a move has been played back. Pacing, so that a first round
@@ -201,9 +202,6 @@ static func words(note: Dictionary) -> String:
 ## What the names in braces stand for: the round's and the run's numbers, and the names of
 ## the hands the words speak of.
 static func values(table: Dictionary, dials: RulesDials) -> Dictionary:
-	var labels: Array = []
-	for sym: String in RulesConfig.ROOTS:
-		labels.append(RulesConfig.root_label(sym))
 	return {
 		"target": ArenaMomentRound.thousands(int(table.target)),
 		"plays": dials.plays,
@@ -214,10 +212,7 @@ static func values(table: Dictionary, dials: RulesDials) -> Dictionary:
 		"doses": int(table.salt.doses),
 		"round_pay": dials.round_pay,
 		"unused_pay": dials.unused_play_pay,
-		"near": ArenaExtraSound.NEAR,
 		"best": RulesConfig.hand_name("lucid"),
-		"symbols": Text.list(labels),
-		"sublimation": RulesConfig.hand_name("sublimation"),
 		"pair": RulesConfig.hand_name("fixation"),
 		"three": RulesConfig.hand_name("mania"),
 	}
