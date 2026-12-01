@@ -52,6 +52,9 @@ const SCROLL_KEYS: Array[Key] = [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_PAGE
 const CREAM := Palette.CHALK
 const DIM := Palette.CHALK_3
 
+## The close mark's square box, in pixels.
+const CLOSE := 36.0
+
 var t: ArenaTable
 
 var _shade := ColorRect.new()
@@ -339,7 +342,7 @@ func _light() -> void:
 
 
 # Two halves of the page, the draw pile's at the left; the headings over them, the rule
-# between, and the close mark at the top right.
+# between, and the close mark at the right, under the corner's tags.
 func _lay_out() -> void:
 	var margin := ArenaLayout.MARGIN
 	var width := minf(size.x, ArenaLayout.FRAME_MAX) - margin * 2.0
@@ -359,8 +362,10 @@ func _lay_out() -> void:
 		section.lay_out()
 	_rule.position = Vector2(left + half + between * 0.5 - 1.0, top - 34.0)
 	_rule.size = Vector2(2.0, foot - top + 34.0)
-	_close_mark.size = Vector2(40.0, 40.0)
-	_close_mark.position = Vector2(size.x - margin * 0.5 - 40.0, 10.0)
+	# The close mark stands in the gutter right of the discards, under the corner's tags.
+	var gutter := size.x - left - width
+	_close_mark.size = Vector2(CLOSE, CLOSE)
+	_close_mark.position = Vector2(left + width + (gutter - CLOSE) * 0.5, top - 8.0)
 
 
 func _process(delta: float) -> void:
