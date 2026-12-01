@@ -10,11 +10,11 @@ extends Control
 ## - Right, the ending's name in the light of the man who is left, the book's line for it,
 ##   and once the letter is whole the run's facts, counted out one line at a time; under them
 ##   the road, a mark for each round played in the colour of the man who held it; and last a
-##   button that closes the journal: the game goes back to its title.
+##   plate that closes the journal: the game goes back to its title.
 ##
 ## The letter begins when the passage that brought the screen has lifted. The first press
 ## while anything is still being written or counted puts all of it on the screen, and begins
-## nothing more. Only the button leaves the screen (a click on it, or Enter or Space), for the
+## nothing more. Only the plate leaves the screen (a click on it, or Enter or Space), for the
 ## title, and only once it has been showing for BUTTON_CALM seconds and the screen has been
 ## seen for CALM: a press that was hurrying the screen never leaves it.
 ##
@@ -61,7 +61,6 @@ const COLUMN_MIN := 470.0
 const NAME_SIZE := 40
 const LINE_SIZE := 16
 const FACT_SIZE := 17
-const BUTTON_SIZE := 18
 const BUTTON_TEXT := "screens.ending.close"
 
 ## The facts: how long after the letter is whole the first comes, and the time between two.
@@ -97,7 +96,7 @@ var _letter: EndingLetter
 var _sheet: Control
 var _column: VBoxContainer
 var _road: Control
-var _button: Button
+var _button: MenuPlate
 ## A press came while the letter was being written: when it is whole, all the rest follows.
 var _hurry := false
 var _leaving := false
@@ -179,10 +178,10 @@ func _on_press(event: InputEvent) -> bool:
 	if not _all_out():
 		_show_all()
 		return true
-	if key:
+	if key and not _button.has_focus():
 		_close()
 		return true
-	return false # a click goes on to the button, if it is on it
+	return false # a click, or a key the plate has focus for, goes on to the plate
 
 
 func _on_letter_whole() -> void:
@@ -211,6 +210,8 @@ func _reveal(i: int, fade: bool) -> void:
 	if item == _button and _button_at < 0.0:
 		_button_at = _age
 	item.visible = true
+	if item == _button:
+		_button.grab_focus()
 	if fade:
 		item.modulate.a = 0.0
 		create_tween().tween_property(item, "modulate:a", 1.0, FADE)
@@ -285,20 +286,13 @@ func _build() -> void:
 	if run != null and not run.history.is_empty():
 		_reveals.append(_road)
 
-	# The button, bottom right, level with the foot of the column.
-	_button = Button.new()
+	# The plate, bottom right, level with the foot of the column.
+	_button = MenuPlate.new()
 	_button.text = Text.say(BUTTON_TEXT)
-	_button.focus_mode = Control.FOCUS_NONE
 	_button.visible = false
-	_button.add_theme_font_size_override("font_size", BUTTON_SIZE)
-	for state: String in ["font_color", "font_hover_color", "font_pressed_color"]:
-		_button.add_theme_color_override(state, Palette.CHALK if state == "font_color" else Palette.HOT)
-	_button.add_theme_stylebox_override("normal", _box(Color(Palette.NIGHT_2, 0.92), Color(light, 0.7)))
-	_button.add_theme_stylebox_override("hover", _box(Palette.NIGHT_3, light))
-	_button.add_theme_stylebox_override("pressed", _box(Palette.NIGHT_1, light))
 	_button.pressed.connect(_close)
 	add_child(_button)
-	_button.reset_size()
+	_button.size = _button.get_combined_minimum_size()
 	_lay_out()
 
 
@@ -367,19 +361,6 @@ func _gap(height: float) -> Control:
 	gap.custom_minimum_size = Vector2(0.0, height)
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return gap
-
-
-func _box(fill: Color, border: Color) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = fill
-	box.border_color = border
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(4)
-	box.content_margin_left = 22.0
-	box.content_margin_right = 22.0
-	box.content_margin_top = 10.0
-	box.content_margin_bottom = 10.0
-	return box
 
 
 # ---------- the facts and the road ----------
