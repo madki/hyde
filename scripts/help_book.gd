@@ -2,8 +2,9 @@ class_name HelpBook
 extends Control
 ## The help book: how the game is played, in a few pages (HelpPages) laid over the screen. It
 ## lies open at two leaves: the page's words on the left, and on the right a picture made
-## from the table's own parts (its cards, the restraint, the gauges, the line, the night's
-## road), in the colours of the man who has the table.
+## from the table's own parts (its cards, the restraint, the gauges), in the colours of the
+## man who has the table. A page whose picture is not made yet shows its words beside an
+## empty leaf.
 ##
 ## Add one HelpBook to a screen, above everything else; it fills the screen and is hidden
 ## until `open(page, hyde, dials)`. While it is open the screen under it is shaded and takes
@@ -56,9 +57,6 @@ const SAMPLE_GAUGES := {
 }
 ## The steps of restraint filled.
 const SAMPLE_RESTRAINT := 3
-## The line when Ink is ahead: so many Paper Roots fewer than a run starts with, and so many
-## Ink Roots more than his first arrival brings.
-const SAMPLE_BEHIND := Vector2i(2, 3)
 
 var _page := 1
 var _hyde := false
@@ -262,8 +260,6 @@ func _show_page() -> void:
 			_build_hands()
 		"gauges":
 			_build_gauges()
-		"line":
-			_build_line()
 	for layer: Control in [_sheet, _pencil, _drawn, _labels]:
 		layer.queue_redraw()
 
@@ -599,32 +595,3 @@ func _build_gauges() -> void:
 			Vector2(PIC.position.x, at.y + (zone.size.y + grow.y * 2.0) * zoom + 22.0), NOTE_SIZE, Palette.CHALK_2,
 			false, HORIZONTAL_ALIGNMENT_LEFT, PIC.size.x)
 
-
-# The line as the table draws it, holding and with Ink ahead, and the night's road to dawn.
-func _build_line() -> void:
-	var zoom := 1.24
-	var grow := Vector2(0.5, 6.0)
-	var zone := ArenaLayout.balance(TABLE_PAGE)
-	var paper := 0
-	for key: String in RulesConfig.STARTING_DECK:
-		if RulesConfig.ROOT.has(key):
-			paper += 1
-	var ink := RulesConfig.FIRST_ARRIVAL.size()
-	var lines := [
-		[Text.say("help.picture.line.holds"), paper, ink, Palette.CHALK],
-		[Text.say("help.picture.line.lost"), paper - SAMPLE_BEHIND.x, ink + SAMPLE_BEHIND.y, Palette.HYDE],
-	]
-	var y := PIC.position.y + 8.0
-	for line: Array in lines:
-		_say(line[0], Vector2(PIC.position.x, y), NOTE_SIZE, line[3])
-		_zoomed(_symbols({}, line[1], line[2]), zone, grow, zoom, Vector2(PIC.position.x, y + 28.0))
-		y += 28.0 + (zone.size.y + grow.y * 2.0) * zoom + 28.0
-	# The night's road, as the table's heading has it.
-	y += 16.0
-	_say(Text.say("help.picture.line.night"),
-			Vector2(PIC.position.x, y), NOTE_SIZE, Palette.CHALK, false, HORIZONTAL_ALIGNMENT_LEFT, PIC.size.x)
-	var road_zoom := 1.6
-	var road_grow := Vector2(10.0, 8.0)
-	var road := ArenaRoad.new()
-	_zoomed(road, ArenaLayout.road(TABLE_PAGE), road_grow, road_zoom, Vector2(PIC.position.x, y + 56.0))
-	road.show_night({"round": 1, "scene": false, "twist": "", "dawn": {"ends": false}}, not _hyde)

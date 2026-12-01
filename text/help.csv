@@ -1,47 +1,47 @@
 key,en,_when,_limit
-help.1.title,A round,The book's first page: how a round is played; the page's heading,60 words (page)
-help.1.1,"Choose up to {max_play} cards that make a hand, and press PLAY.","Page 1, paragraph 1",
-help.1.2,"A play scores chips times mult: the hand gives some of each, and every card played adds its chips.","Page 1, paragraph 2",
-help.1.3,"Reach the round's target in {plays} plays. DISCARD swaps unwanted cards for new ones, {discards} times a round.","Page 1, paragraph 3",
-help.1.4,A run is {nights} nights of {rounds} rounds each.,"Page 1, paragraph 4",
-help.picture.round.sum,{sum} = {chips} chips,Under the best hand laid out on page 1: the chips added up,80 chars
-help.picture.round.score,{chips} chips × {mult} mult = {score},Under the sum on page 1: what the hand scores,80 chars
-help.picture.round.target,The first round's target is {target}.,At the foot of page 1's picture,80 chars
-help.2.title,"Two men, one deck","Page 2, the two men; the book opens here while a drink is on offer; the page's heading",60 words (page)
-help.2.1,"Jekyll plays Virtues; Hyde only Vices, and scores more.","Page 2, paragraph 1",
-help.2.2,Drink the draught and Hyde has the table; each drink leaves more Vices in your deck. A dose of salt brings Jekyll back.,"Page 2, paragraph 2",
-help.2.3,"Every play of Jekyll's fills one step of restraint. Fill all {limit} and Hyde breaks out: he takes the table, with {breakout} more Vices.","Page 2, paragraph 3",
-help.picture.men.jekyll,Jekyll,Page 2's picture: under the Virtue on the left,30 chars
-help.picture.men.jekyll_roots,Virtues,Page 2's picture: under Jekyll's name,30 chars
-help.picture.men.hyde,Hyde,Page 2's picture: under the Vice on the right,30 chars
-help.picture.men.hyde_roots,Vices,Page 2's picture: under Hyde's name,30 chars
-help.picture.men.draught,the draught,Page 2's picture: over the arrow from Jekyll to Hyde,30 chars
-help.picture.men.salt,salt,Page 2's picture: under the arrow from Hyde to Jekyll,30 chars
-help.3.title,Traits and hands,"Page 3: the symbols, the hands and the Common Traits; the page's heading",60 words (page)
-help.3.1,"Each Virtue and Vice shows a symbol: {symbols}. Their symbols make a play's hand, and each man has his own hands.","Page 3, paragraph 1",
-help.3.2,Jekyll's best need different symbols; Hyde's need Vices alike.,"Page 3, paragraph 2",
-help.3.3,Common Traits belong to neither man and count for neither side of the line. Both men play them; each one does what its card says.,"Page 3, paragraph 3",
+help.1.title,The objective,"The book's first page: the goal, the night and how a run is lost; the page's heading",60 words (page)
+help.1.1,"You play as Jekyll, and at times as Hyde. Survive {nights} nights.","Page 1, paragraph 1",
+help.1.2,"A night is {rounds} rounds, then dawn: the laboratory as Jekyll, the back alley as Hyde.","Page 1, paragraph 2",
+help.1.3,A round is won by reaching its target in {plays} plays.,"Page 1, paragraph 3",
+help.1.4,The run is lost if Vices outnumber Virtues in your deck when a round ends.,"Page 1, paragraph 4",
+help.2.title,A play,"Page 2: how a play scores, the discards and the rescue; the page's heading",60 words (page)
+help.2.1,Choose up to {max_play} cards and press PLAY.,"Page 2, paragraph 1",
+help.2.2,A play scores Impact × Scale. Impact is what the hand and its cards are worth; Scale multiplies it.,"Page 2, paragraph 2",
+help.2.3,"DISCARD swaps chosen cards for new ones from your deck, {discards} times a round.","Page 2, paragraph 3",
+help.2.4,"If the last play falls short, Hyde rescues the round and turns Virtues you hold to Vices.","Page 2, paragraph 4",
+help.picture.round.sum,{sum} = {chips} Impact,Under the best hand laid out on page 2: the Impact added up,80 chars
+help.picture.round.score,{chips} Impact × {mult} Scale = {score},Under the sum on page 2: what the hand scores,80 chars
+help.picture.round.target,The first round's target is {target}.,At the foot of page 2's picture,80 chars
+help.3.title,Cards and hands,"Page 3: the Traits, their symbols, the hands and the Factors; the page's heading",60 words (page)
+help.3.1,"Every card is a Trait. Virtues are Jekyll's, Vices are Hyde's; each shows a symbol: {symbols}.","Page 3, paragraph 1",
+help.3.2,The symbols in a play make its hand. Jekyll favours variety; Hyde favours repetition.,"Page 3, paragraph 2",
+help.3.3,"Factors are shared: both men play them, and each adds what its card says. They count for neither side of Dominance.","Page 3, paragraph 3",
 help.symbols,"{first}, {second} or {third}","Page 3, first paragraph: the three symbols' names in the place of {symbols}",80 chars
 help.picture.hands.roots,Virtues or Vices in the play,Page 3's table of hands: the heading of the column of Virtues and Vices,30 chars
 help.picture.hands.jekyll,Jekyll,Page 3's table of hands: the heading of Jekyll's column,30 chars
 help.picture.hands.hyde,Hyde,Page 3's table of hands: the heading of Hyde's column,30 chars
 help.picture.hands.none,none,Page 3's table of hands: where a man has no hand for a row,30 chars
 help.picture.hands.numbers,{chips} × {mult},Page 3's table of hands: under each hand's name,30 chars
-help.picture.hands.foot,Each hand gives chips × mult.,"Page 3's table of hands, under it",80 chars
-help.4.title,The gauges,Page 4; the book opens here when a gauge was the last thing looked at; the page's heading,60 words (page)
-help.4.1,"Hyde's hands from {rise} up raise Craving, which makes each Vice stronger: +{craving_chips} chips.","Page 4, paragraph 1",
-help.4.2,"At {cap}, Craving forms a Habit, which breeds one more Vice. Each Vice: +{habit_chips} chips, +{habit_mult} mult for each played.","Page 4, paragraph 2",
-help.4.3,"{turn} turns a Vice beside its Virtue to that Virtue, and Craving to Temper. Each Virtue: +{temper_chips} chips, +{temper_mult} mult once a play.","Page 4, paragraph 3",
-help.picture.gauges.habit,Habit,Page 4's picture: over the first gauge's Habit,30 chars
-help.picture.gauges.craving,Craving,Page 4's picture: over the first gauge's Craving pips,30 chars
-help.picture.gauges.temper,Temper,Page 4's picture: over the first gauge's Temper,30 chars
-help.picture.gauges.foot,"One gauge for each symbol. What a count pays, it pays for each of its marks.","Page 4's picture, under the gauges",80 chars
-help.5.title,The line and the night,"Page 5: the line, a rescue and dawn; the page's heading",60 words (page)
-help.5.1,"The line weighs your deck's Virtues against its Vices. If Vices lead when a round ends, the run is lost.","Page 5, paragraph 1",
-help.5.2,"If the last play falls short, Hyde rescues the round, turning Virtues you hold to Vices.","Page 5, paragraph 2",
-help.5.3,"After a night's {rounds} rounds comes dawn: the laboratory if Jekyll has the table, the back alley if Hyde.","Page 5, paragraph 3",
-help.picture.line.holds,Virtues ahead: the line holds.,Page 5's picture: over the line with Virtues ahead,80 chars
-help.picture.line.lost,Vices ahead when a round ends: the run is lost.,Page 5's picture: over the line with Vices ahead,80 chars
-help.picture.line.night,"A night: rounds 1 and 2, the scene, then dawn where the man at the table is.",Page 5's picture: over the night's road,80 chars
+help.picture.hands.foot,Each hand gives Impact × Scale.,"Page 3's table of hands, under it",80 chars
+help.4.title,Jekyll and Hyde,"Page 4, the two men, restraint and Dominance; the book opens here while a drink is on offer; the page's heading",60 words (page)
+help.4.1,"Jekyll plays only Virtues; Hyde only Vices, and scores more. Both play Factors.","Page 4, paragraph 1",
+help.4.2,"The draught makes you Hyde, and each drink adds Vices to your deck. Salt brings Jekyll back.","Page 4, paragraph 2",
+help.4.3,"Restraint fills with every play of Jekyll's. At {limit}, Hyde takes over, with {breakout} more Vices.","Page 4, paragraph 3",
+help.4.4,Dominance weighs your deck's Virtues against its Vices.,"Page 4, paragraph 4",
+help.picture.men.jekyll,Jekyll,Page 4's picture: under the Virtue on the left,30 chars
+help.picture.men.jekyll_roots,Virtues,Page 4's picture: under Jekyll's name,30 chars
+help.picture.men.hyde,Hyde,Page 4's picture: under the Vice on the right,30 chars
+help.picture.men.hyde_roots,Vices,Page 4's picture: under Hyde's name,30 chars
+help.picture.men.draught,the draught,Page 4's picture: over the arrow from Jekyll to Hyde,30 chars
+help.picture.men.salt,salt,Page 4's picture: under the arrow from Hyde to Jekyll,30 chars
+help.5.title,Bonuses,Page 5: the gauges and what each of their counts pays; the book opens here when a gauge was the last thing looked at; the page's heading,60 words (page)
+help.5.1,Each symbol has a gauge. Every mark pays:,"Page 5, paragraph 1",
+help.5.2,Craving grows as Hyde plays Vices. +{craving_chips} Impact per matching Vice.,"Page 5, paragraph 2",
+help.5.3,"Habit: {cap} Craving make a Habit and a new Vice. +{habit_chips} Impact, +{habit_mult} Scale per matching Vice.","Page 5, paragraph 3",
+help.5.4,"Control: {turn}, a Virtue beside its Vice, turns Craving to Control. +{temper_chips} Impact, +{temper_mult} Scale to matching Virtues, once a play.","Page 5, paragraph 4",
+help.picture.gauges.habit,Habit,Page 5's picture: over the first gauge's Habit,30 chars
+help.picture.gauges.craving,Craving,Page 5's picture: over the first gauge's Craving pips,30 chars
+help.picture.gauges.temper,Control,Page 5's picture: over the first gauge's Control,30 chars
+help.picture.gauges.foot,"One gauge for each symbol. What a count pays, it pays for each of its marks.","Page 5's picture, under the gauges",80 chars
 help.foot.page,Page {page} of {pages},"At the foot of every page, on the left",80 chars
 help.foot.keys,The arrow keys turn the page. Esc closes.,"At the foot of every page, on the right",80 chars

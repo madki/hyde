@@ -14,11 +14,11 @@ const MOST_WORDS := 60
 const NO_BREAK := "\u00a0"
 
 const PAGES: Array[Dictionary] = [
+	{"picture": "board"},
 	{"picture": "round"},
-	{"picture": "men"},
 	{"picture": "hands"},
+	{"picture": "men"},
 	{"picture": "gauges"},
-	{"picture": "line"},
 ]
 
 ## The Roots that show each pattern of RulesConfig.ROWS, by the pattern's key: a symbol, with
@@ -88,7 +88,6 @@ static func values(dials: RulesDials) -> Dictionary:
 		"limit": dials.restraint_limit,
 		"breakout": dials.breakout_roots,
 		"symbols": Text.say("help.symbols", {"first": labels[0], "second": labels[1], "third": labels[2]}),
-		"rise": RulesConfig.hand_name("stirring"),
 		"turn": RulesConfig.hand_name("sublimation"),
 		"cap": dials.craving_cap,
 		"craving_chips": dials.craving_chips,
