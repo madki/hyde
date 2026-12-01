@@ -180,7 +180,8 @@ func _show_rows(first: Array[String], keep: bool = true) -> void:
 	_rows = rows
 	var given: Array = []
 	for key in rows:
-		given.append({text = Text.say(key)})
+		# The first is the way on: Press SHIFT, then Begin or Resume.
+		given.append({text = Text.say(key), forward = given.is_empty()})
 	_panel.set_rows(given, keep)
 
 

@@ -1,16 +1,18 @@
 class_name PlacePanel
 extends Control
-## The panel the place screens (title, alley, laboratory) show their menu or their wares on,
-## drawn by code: a night surface ruled at the edge, sitting in a soft dark that fades into
-## the picture behind it. A heading (with the purse beside it), an opening line, then rows to
-## choose from under section headings, each with an optional price; the chosen one is lit by
-## the light the caller gives (Jekyll's or Hyde's), and its second line of small writing
-## stands under the rows.
+## The list a screen offers to choose from (the title's menu, a sheet's rows), drawn by code
+## with MenuStyle: no box and no border, only a veil, a dark ground that fades out at its
+## sides and over its top and bottom. A heading (with the purse beside it) over its divider,
+## an opening line, then rows to choose from under section headings, each with an optional
+## price; the chosen one is lit (its words HOT, a diamond each side), and its second line of
+## small writing stands under the rows. The first row marked as the way forward is drawn as
+## the plate (MenuPlate) instead of a row.
 ##
 ##   panel.set_heading("The laboratory")
 ##   panel.set_purse(12, 2)
 ##   panel.lead = "The dawn brought two sovereigns."
 ##   panel.set_rows([
+##       {text = "Begin", forward = true},
 ##       {section = "Cards"},
 ##       {text = "Night Walk", price = 4, detail = "Hyde: 2 Craving on the Cloak."},
 ##       {text = "Black tonic", price = 12, enabled = false, why = "Not enough sovereigns"},
@@ -21,11 +23,13 @@ extends Control
 ##   panel.back.connect(_on_back)
 ##
 ## A row is a Dictionary; every key but `text` may be left out:
-## - `text: String`: the row's writing.
+## - `text: String`: the row's words (set in capitals).
+## - `forward: bool` (false): the way on from this list (Begin): the first such row is drawn
+##   as the plate, a little apart from the rows. It is chosen and taken as any row is.
 ## - `price: int`: shown in gold at the right, with a coin; 0 is written "free"; left out (or
-##   below 0) there is no price.
+##   below 0) there is no price. A list with prices has its words at the left.
 ## - `enabled: bool` (true): false for a row that cannot be taken now (too dear, nothing to
-##   strike...): it is dimmed, its price still shown.
+##   strike...): it is dimmed and keeps its place, its price still shown.
 ## - `sold: String` (""): a word ("sold", "taken"; `true` gives "sold") for a row that is
 ##   gone: it is dimmed and struck through, the word stands where the price was, and it
 ##   cannot be taken.
@@ -38,9 +42,12 @@ extends Control
 ## - `section: String`: makes the row a section heading ("Cards") instead; it takes no other
 ##   key and the selection skips it. It still counts in the indices.
 ##
-## Properties: `accent` (Palette.JEKYLL or Palette.HYDE), `note` (the small line at the foot),
-## `lead` (the opening line under the heading), `active` (takes keys and clicks),
-## `dense` (closer rows, for a page of wares), `max_height` (see below).
+## Properties: `accent` (Palette.JEKYLL or Palette.HYDE: the light a subclass may draw its
+## own controls in; the rows look the same whoever has the table), `note` (the hint line at
+## the foot), `lead` (the opening line under the heading), `active` (takes keys and clicks),
+## `deep` (the deeper veil of a sheet laid over a screen), `centred` (false sets the words at
+## the left, for a list with controls at its right), `dense` (closer section headings),
+## `max_height` (see below).
 ##
 ## Methods: `set_heading(text)`, `set_purse(sovereigns, salt = -1)`,
 ## `set_rows(rows, keep_selection = true)`, `selected()`, `select(index)`,
@@ -50,11 +57,12 @@ extends Control
 ## place in the rows given to set_rows), `back()` (Escape).
 ##
 ## Up and Down (or the pointer) move the selection over every row but the section headings,
-## also over the ones that cannot be taken, so that their `why` can be read; Enter, Space or
-## a click take the row if it can be taken. Giving the rows again (after a purchase) keeps
-## the selection on the same index, or on the nearest row to it. To show another list on the
-## same panel and come back: `set_rows(other, false)`, and later
-## `set_rows(wares, false)` then `select(index_of_the_row_that_opened_it)`.
+## also over the ones that cannot be taken, so that their `why` can be read; Enter or Space
+## (let go), or a click (let go over the same row) take the row if it can be taken. While it
+## is held down the row's diamonds close in and its words sink a pixel. Giving the rows
+## again (after a purchase) keeps the selection on the same index, or on the nearest row to
+## it. To show another list on the same panel and come back: `set_rows(other, false)`, and
+## later `set_rows(wares, false)` then `select(index_of_the_row_that_opened_it)`.
 ##
 ## The caller places the panel's top left corner and may set a larger width. The panel sets
 ## its own height from what it holds and widens itself if the writing needs it. It grows
@@ -67,31 +75,34 @@ signal row_chosen(index: int)
 ## Escape was pressed: leave the panel, or the list opened from a row.
 signal back
 
-const PAD := 22.0 # from the edge to the writing
-const HEADING_SIZE := 30
-const ROW_SIZE := 20
-const DENSE_ROW_SIZE := 18
-const NOTE_SIZE := 13
-const LEAD_SIZE := 15
-const DETAIL_SIZE := 14
-const SECTION_SIZE := 13
-const SOLD_SIZE := 15
-const ROW_HEIGHT := 38.0
-const DENSE_ROW_HEIGHT := 32.0
+const PAD := 48.0 # the veil's padding at the sides, to the writing
+const PAD_Y := 30.0 # and above and below
+const VEIL_FADE_Y := 26.0 # the veil fades out over this at its top and bottom
+const VEIL_SIDE := 0.2 # and over this much of its width at each side
+const ROW_HEIGHT := 44.0
+const DENSE_ROW_HEIGHT := 44.0
 const SECTION_HEIGHT := 30.0
 const DENSE_SECTION_HEIGHT := 26.0
-const HEADING_GAP := 14.0 # between the heading's rule and the first row
+const PLATE_ROOM := 14.0 # above and below the plate, inside its row
+const HEADING_GAP := 14.0 # between the heading's divider and what follows
+const DIVIDER_GAP := 12.0 # between the heading's words and its divider
 const LEAD_GAP := 10.0 # under the opening line
 const DETAIL_GAP := 8.0 # over and under the rule between the rows and the second line
-const MARKER := 7.0 # half the width of the chosen row's marker
-const SCRIM := 72 # how far the dark around the panel reaches into the picture
-const SURFACE_ALPHA := 0.9
-const SCRIM_ALPHA := 0.85
+const DIAMOND_GAP := 14.0 # between a chosen row's words and a diamond
+const DIAMOND_SLIDE := 10.0 # how far further out a diamond starts as it slides in
+const HELD_IN := 6.0 # how far a held row's diamonds move inward
 const WRAP_WIDTH := 360.0 # the least room a panel with wrapped writing gives it
 const WINDOW_EDGE := 12.0 # kept clear under the panel when it grows to the window
 const FADE := 16.0 # how far the rows fade at an edge they scroll past
 
-## The light of the chosen row's marker and rim: Palette.JEKYLL or Palette.HYDE.
+## Kept for the subclasses' own controls (the settings sheet's), in the built-in face.
+const ROW_SIZE := 20
+
+const ROW := MenuStyle.Style.ROW
+const HINT := MenuStyle.Style.HINT
+
+## The light of a subclass's own controls: Palette.JEKYLL or Palette.HYDE. The rows do not
+## change with it.
 @export var accent := Palette.JEKYLL:
 	set(value):
 		accent = value
@@ -111,7 +122,27 @@ const FADE := 16.0 # how far the rows fade at an edge they scroll past
 		_fit()
 
 ## While false the panel shows but does not take keys or clicks.
-@export var active := true
+@export var active := true:
+	set(value):
+		active = value
+		if not active:
+			_key_held = false
+			_pressed_row = -1
+			_redraw()
+
+## The deeper veil, for a sheet laid over a screen (with a scrim of its own behind it).
+@export var deep := false:
+	set(value):
+		deep = value
+		queue_redraw()
+
+## False sets the rows' words at the left, for a list with controls at the right of its
+## rows. A list with prices, or a subclass's (which draws its own controls on the rows), has
+## its words at the left whatever this says.
+@export var centred := true:
+	set(value):
+		centred = value
+		_fit()
 
 ## The most the panel's height may be before its rows scroll; 0 lets it grow to a little
 ## above the bottom of the window.
@@ -120,12 +151,11 @@ const FADE := 16.0 # how far the rows fade at an edge they scroll past
 		max_height = value
 		_fit()
 
-## Closer rows in slightly smaller writing, for a page with many wares: more of them show
-## before the list has to scroll.
+## Closer section headings, for a page with many wares: more of it shows before the list
+## has to scroll.
 @export var dense := false:
 	set(value):
 		dense = value
-		_row_size = DENSE_ROW_SIZE if dense else ROW_SIZE
 		_row_height = DENSE_ROW_HEIGHT if dense else ROW_HEIGHT
 		_section_height = DENSE_SECTION_HEIGHT if dense else SECTION_HEIGHT
 		_fit()
@@ -138,8 +168,8 @@ var _sovereigns := -1
 var _salt := -1
 var _rows: Array[Dictionary] = []
 var _selected := -1
+## The built-in face, for what a subclass draws of its own.
 var _font: Font = ThemeDB.fallback_font
-var _surface := StyleBoxFlat.new()
 ## The rows are drawn on this child, which cuts them off where they scroll out of view.
 var _list := Control.new()
 ## Each row's top in the list (before scrolling) and its height.
@@ -152,19 +182,22 @@ var _foot_height := 0.0
 ## The room kept under the rows for the selected row's second line: the longest one's.
 var _detail_height := 0.0
 var _fitting := false
+## True when the rows' words stand at the left (prices, or `centred` false).
+var _words_left := false
+## The row drawn as the plate, -1 if none, and the plate.
+var _forward := -1
+var _plate: MenuPlate
+var _plate_state := -1
+## How far the chosen row's diamonds have slid in, 0 to 1.
+var _slide := 1.0
+var _slide_tween: Tween
+## Enter or Space held down on the selected row; the row a click went down on.
+var _key_held := false
+var _pressed_row := -1
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_surface.bg_color = Palette.NIGHT_2
-	_surface.bg_color.a = SURFACE_ALPHA
-	_surface.border_color = Palette.RULE
-	_surface.set_border_width_all(1)
-	_surface.set_corner_radius_all(2)
-	# The dark the panel sits in, thinning out as it reaches into the picture.
-	_surface.shadow_color = Palette.NIGHT_1
-	_surface.shadow_color.a = SCRIM_ALPHA
-	_surface.shadow_size = SCRIM
 	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_list.clip_contents = true
 	_list.draw.connect(_draw_list)
@@ -195,6 +228,7 @@ func set_purse(sovereigns: int, salt: int = -1) -> void:
 func set_rows(rows: Array, keep_selection: bool = true) -> void:
 	var was := _selected
 	_rows.clear()
+	_forward = -1
 	for given: Dictionary in rows:
 		var sold: Variant = given.get("sold", "")
 		var row := {
@@ -208,7 +242,11 @@ func set_rows(rows: Array, keep_selection: bool = true) -> void:
 		}
 		if row.section:
 			row.text = String(given.section)
+		elif _forward < 0 and bool(given.get("forward", false)):
+			_forward = _rows.size()
 		_rows.append(row)
+	_make_plate()
+	_pressed_row = -1
 	if keep_selection and was >= 0:
 		_selected = _nearest(was)
 	else:
@@ -266,10 +304,29 @@ func _can_select(index: int) -> bool:
 func _select(index: int, reveal: bool) -> void:
 	if not _can_select(index):
 		return
+	if index != _selected:
+		_key_held = false
+		_slide_in()
 	_selected = index
 	if reveal:
 		_reveal(index)
 	_redraw()
+
+
+# The chosen row's diamonds slide in from a little further out.
+func _slide_in() -> void:
+	if _slide_tween:
+		_slide_tween.kill()
+		_slide_tween = null
+	var time := MenuStyle.motion_time()
+	if time <= 0.0 or not is_inside_tree():
+		_slide = 1.0
+		return
+	_slide = 0.0
+	_slide_tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	_slide_tween.tween_method(func(t: float) -> void:
+		_slide = t
+		_list.queue_redraw(), 0.0, 1.0, time)
 
 
 ## The first row that can be taken; if none can, the first that is not a section heading.
@@ -310,7 +367,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not active or not is_visible_in_tree():
 		return
 	var key := event as InputEventKey
-	if not key or not key.pressed:
+	if not key:
+		return
+	if not key.pressed:
+		# Enter or Space let go takes the row it went down on.
+		if _key_held and key.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+			_key_held = false
+			# Handled first: what the row does may change the screen, and take this panel
+			# out of the tree.
+			get_viewport().set_input_as_handled()
+			_redraw()
+			choose()
 		return
 	match key.keycode:
 		KEY_UP:
@@ -318,13 +385,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_DOWN:
 			move_selection(1)
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
-			if key.echo:
-				return
-			# Handled first: what the row does may change the screen, and take this panel
-			# out of the tree.
-			get_viewport().set_input_as_handled()
-			choose()
-			return
+			if not key.echo:
+				_key_held = true
+				_redraw()
 		KEY_ESCAPE:
 			# Left to the screen when nothing listens for it here.
 			if key.echo or back.get_connections().is_empty():
@@ -350,14 +413,26 @@ func _gui_input(event: InputEvent) -> void:
 			_select(hovered, false)
 		return
 	var button := event as InputEventMouseButton
-	if not button or not button.pressed:
+	if not button:
+		return
+	if button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
+		# Let go over the row it went down on: the row is taken.
+		var was := _pressed_row
+		_pressed_row = -1
+		_redraw()
+		if was >= 0 and _row_at(button.position) == was:
+			accept_event()
+			choose()
+		return
+	if not button.pressed:
 		return
 	match button.button_index:
 		MOUSE_BUTTON_LEFT:
 			var clicked := _row_at(button.position)
 			if _can_select(clicked):
 				_select(clicked, false)
-				choose()
+				_pressed_row = clicked
+				_redraw()
 				accept_event()
 		MOUSE_BUTTON_WHEEL_UP:
 			_scroll_by(-_row_height)
@@ -365,6 +440,11 @@ func _gui_input(event: InputEvent) -> void:
 		MOUSE_BUTTON_WHEEL_DOWN:
 			_scroll_by(_row_height)
 			accept_event()
+
+
+## True while the row is held down, by a key or by the mouse.
+func _is_held(index: int) -> bool:
+	return index == _selected and (_key_held or _pressed_row == index)
 
 
 ## The row under a point of the panel, -1 if none or if it is scrolled out of view.
@@ -382,34 +462,45 @@ func _row_at(point: Vector2) -> int:
 	return -1
 
 
+func _has_heading() -> bool:
+	return not _heading.is_empty() or _purse_width() > 0.0
+
+
+## Under the heading's divider (or the top padding when there is no heading).
 func _heading_bottom() -> float:
-	if _heading.is_empty() and _purse_width() <= 0.0:
-		return PAD * 0.5
-	return PAD + _font.get_height(HEADING_SIZE) + 8.0
+	if not _has_heading():
+		return PAD_Y
+	return PAD_Y + _line_height(MenuStyle.Style.HEADING) + DIVIDER_GAP + MenuStyle.DIAMOND_SIZE * 0.5 \
+			+ HEADING_GAP
 
 
 ## Where the rows begin, under the heading and the opening line.
 func _list_top() -> float:
-	var top := _heading_bottom() + HEADING_GAP
+	var top := _heading_bottom()
 	if not lead.is_empty():
-		top += _wrapped_height(lead, LEAD_SIZE) + LEAD_GAP
+		top += _wrapped_height(lead, HINT) + LEAD_GAP
 	return top
 
 
 ## A row's place in the panel, as it is scrolled.
 func _row_rect(index: int) -> Rect2:
 	var top := _list_top() + _tops[index] - _scroll
-	return Rect2(6.0, top, size.x - 12.0, _heights[index] - 4.0)
+	return Rect2(0.0, top, size.x, _heights[index])
 
 
+## How wide writing is in the built-in face (for a subclass's own controls).
 func _text_width(text: String, font_size: int) -> float:
 	return _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 
 
+func _line_height(style: MenuStyle.Style) -> float:
+	return MenuStyle.font(style).get_height(MenuStyle.size(style))
+
+
 ## The height of small writing wrapped to the panel's width.
-func _wrapped_height(text: String, font_size: int) -> float:
-	return _font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT,
-			size.x - 2.0 * PAD, font_size).y
+func _wrapped_height(text: String, style: MenuStyle.Style) -> float:
+	return MenuStyle.font(style).get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT,
+			size.x - 2.0 * PAD, MenuStyle.size(style)).y
 
 
 ## What stands at the right of a row: its price, "free", or the word of a row that is gone.
@@ -422,14 +513,26 @@ func _price_text(row: Dictionary) -> String:
 
 
 func _purse_width() -> float:
+	var number := MenuStyle.Style.NUMBER
 	var width := 0.0
 	if _sovereigns >= 0:
-		width += 16.0 + _text_width(str(_sovereigns), _row_size)
+		width += 16.0 + MenuStyle.width(number, str(_sovereigns))
 	if _salt >= 0:
 		if width > 0.0:
 			width += 18.0
-		width += 16.0 + _text_width(str(_salt), _row_size) + 5.0 + _text_width(Text.say("screens.panel.salt"), NOTE_SIZE)
+		width += 16.0 + MenuStyle.width(number, str(_salt)) + 5.0 \
+				+ MenuStyle.width(HINT, Text.say("screens.panel.salt"))
 	return width
+
+
+## The room a row's right end takes: its price or word, and the coin.
+func _price_width(row: Dictionary) -> float:
+	var price := _price_text(row)
+	if price.is_empty():
+		return 0.0
+	if not row.sold.is_empty():
+		return MenuStyle.width(MenuStyle.Style.VALUE, price)
+	return MenuStyle.width(MenuStyle.Style.NUMBER, price) + (14.0 if row.price > 0 else 0.0)
 
 
 ## Each row's top and height in the list.
@@ -438,13 +541,20 @@ func _layout() -> void:
 	_heights.resize(_rows.size())
 	var at := 0.0
 	for i in _rows.size():
-		var row := _rows[i]
-		var height := _section_height if row.section else _row_height
+		var height := _height_of(i)
 		_tops[i] = at
 		_heights[i] = height
 		at += height
 	_content_height = at
 	_scroll = clampf(_scroll, 0.0, maxf(0.0, _content_height - _view_height))
+
+
+func _height_of(index: int) -> float:
+	if _rows[index].section:
+		return _section_height
+	if index == _forward:
+		return MenuPlate.HEIGHT + 2.0 * PLATE_ROOM
+	return _row_height
 
 
 ## Scrolls the list so that a row shows whole, with the section heading over it if it is
@@ -489,20 +599,32 @@ func _fit() -> void:
 		return
 	_fitting = true
 	# Wide enough for every line of writing that does not wrap.
-	var width := _text_width(_heading, HEADING_SIZE)
+	var heading_width := MenuStyle.width(MenuStyle.Style.HEADING, _heading)
+	var width := heading_width
 	if _purse_width() > 0.0:
-		width += _purse_width() + (24.0 if not _heading.is_empty() else 0.0)
-	width = maxf(width, _text_width(note, NOTE_SIZE))
+		# The heading stands in the middle, the purse at the right: room for it each side.
+		width += 2.0 * (_purse_width() + (24.0 if not _heading.is_empty() else 0.0))
+	width = maxf(width, MenuStyle.width(HINT, note))
 	var wraps := not lead.is_empty()
+	# A panel that draws more on its rows (a subclass's controls at their right) keeps the
+	# words at the left, as `centred` false does.
+	_words_left = not centred or get_script() != PlacePanel
 	for row in _rows:
+		if not row.section and not _price_text(row).is_empty():
+			_words_left = true
+	# A chosen row's diamonds, with room to slide in, each side of its words.
+	var marks := 2.0 * (DIAMOND_GAP + MenuStyle.DIAMOND_SIZE + DIAMOND_SLIDE)
+	for i in _rows.size():
+		var row := _rows[i]
 		if row.section:
-			width = maxf(width, _text_width(row.text.to_upper(), SECTION_SIZE) + 30.0)
+			width = maxf(width, MenuStyle.width(MenuStyle.Style.TAG, row.text) + 30.0)
 			continue
-		var price_width := 0.0
-		if not _price_text(row).is_empty():
-			var price_size := SOLD_SIZE if not row.sold.is_empty() else _row_size
-			price_width = _text_width(_price_text(row), price_size) + 30.0
-		width = maxf(width, _text_width(row.text, _row_size) + 10.0 + price_width)
+		if i == _forward and _plate:
+			# The plate, with its band and tails reaching into the veil's padding.
+			width = maxf(width, _plate.get_combined_minimum_size().x + 2.0 * (MenuPlate.OVERHANG.x - PAD))
+			continue
+		var price_width := _price_width(row)
+		width = maxf(width, MenuStyle.width(ROW, row.text) + marks + (price_width + 16.0 if price_width > 0.0 else 0.0))
 		wraps = wraps or not row.detail.is_empty() or not row.why.is_empty()
 	if wraps:
 		width = maxf(width, WRAP_WIDTH)
@@ -514,15 +636,16 @@ func _fit() -> void:
 	# that the panel keeps its height as the selection moves.
 	var rows_height := 0.0
 	_detail_height = 0.0
-	var foot_lines := 0.0 if note.is_empty() else _font.get_height(NOTE_SIZE)
-	for row in _rows:
-		rows_height += _section_height if row.section else _row_height
+	var foot_lines := 0.0 if note.is_empty() else _line_height(HINT)
+	for i in _rows.size():
+		var row := _rows[i]
+		rows_height += _height_of(i)
 		if not row.detail.is_empty():
-			_detail_height = maxf(_detail_height, _wrapped_height(row.detail, DETAIL_SIZE))
+			_detail_height = maxf(_detail_height, _wrapped_height(row.detail, HINT))
 		if not row.why.is_empty():
-			foot_lines = maxf(foot_lines, _wrapped_height(row.why, NOTE_SIZE))
+			foot_lines = maxf(foot_lines, _wrapped_height(row.why, HINT))
 	_foot_height = 6.0 + foot_lines if foot_lines > 0.0 else 0.0
-	var around := _list_top() + _foot_height + PAD * 0.75
+	var around := _list_top() + _foot_height + PAD_Y
 	if _detail_height > 0.0:
 		around += 2.0 * DETAIL_GAP + _detail_height
 	var list_height := rows_height
@@ -543,60 +666,111 @@ func _fit() -> void:
 func _redraw() -> void:
 	queue_redraw()
 	_list.queue_redraw()
+	_place_plate()
+
+
+## Makes the plate for the row marked as the way forward, or takes it away.
+func _make_plate() -> void:
+	if _forward < 0:
+		if _plate:
+			_plate.queue_free()
+			_plate = null
+		return
+	if not _plate:
+		_plate = MenuPlate.new()
+		# A picture of the row: the panel takes the keys and the pointer, and tells it its look.
+		_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_list.add_child(_plate, false, Node.INTERNAL_MODE_FRONT)
+		_plate_state = -1
+	_plate.text = _rows[_forward].text
+	_plate.focus_mode = Control.FOCUS_NONE
+	_plate.size = _plate.get_combined_minimum_size()
+
+
+## Puts the plate in its row's place, and gives it the look of the row's state.
+func _place_plate() -> void:
+	if not _plate or _forward < 0 or _forward >= _tops.size():
+		return
+	var rect := _row_rect(_forward)
+	_plate.size = _plate.get_combined_minimum_size()
+	_plate.position = Vector2(roundf((size.x - _plate.size.x) * 0.5),
+			roundf(rect.position.y + PLATE_ROOM - _list.position.y))
+	var state := MenuPlate.State.REST
+	if not _can_take(_forward):
+		state = MenuPlate.State.OFF
+	elif _is_held(_forward):
+		state = MenuPlate.State.HELD
+	elif _selected == _forward:
+		state = MenuPlate.State.CHOSEN
+	if state != _plate_state:
+		_plate.pin_state(state, _plate_state < 0)
+		_plate_state = state
+
+
+## Wrapped small writing with its shadow, from its top left corner.
+func _draw_wrapped(canvas: CanvasItem, at: Vector2, text: String, style: MenuStyle.Style, colour: Color,
+		width: float) -> void:
+	var face := MenuStyle.font(style)
+	var px := MenuStyle.size(style)
+	var align := HORIZONTAL_ALIGNMENT_LEFT if _words_left else HORIZONTAL_ALIGNMENT_CENTER
+	var base := at + Vector2(0.0, face.get_ascent(px))
+	canvas.draw_multiline_string(face, base + MenuStyle.SHADOW, text, align, width, px, -1,
+			Color(Palette.OUTLINE, colour.a))
+	canvas.draw_multiline_string(face, base, text, align, width, px, -1, colour)
 
 
 func _draw() -> void:
-	draw_style_box(_surface, Rect2(Vector2.ZERO, size))
+	# The veil: no box and no border, a ground that fades out at the sides and ends.
+	MenuStyle.draw_band(self, Rect2(Vector2.ZERO, size), MenuStyle.VEIL_DEEP if deep else MenuStyle.VEIL,
+			size.x * VEIL_SIDE, VEIL_FADE_Y)
 
 	var x := PAD
-	if _heading_bottom() > PAD:
-		var base := PAD + _font.get_ascent(HEADING_SIZE)
+	var inner := size.x - 2.0 * PAD
+	if _has_heading():
+		# The heading in the middle over its divider: a quiet rule with a diamond at its middle.
+		var heading_mid := PAD_Y + _line_height(MenuStyle.Style.HEADING) * 0.5
+		MenuStyle.draw_label(self, Vector2(size.x * 0.5, heading_mid), _heading, MenuStyle.Style.HEADING,
+				Palette.CHALK)
 		var purse := _purse_width()
-		draw_string(_font, Vector2(x, base), _heading, HORIZONTAL_ALIGNMENT_LEFT,
-				size.x - 2.0 * PAD - purse, HEADING_SIZE, Palette.CHALK)
 		if purse > 0.0:
-			_draw_purse(Vector2(size.x - PAD - purse, base))
-		var rule_y := _heading_bottom()
-		draw_line(Vector2(x, rule_y), Vector2(size.x - PAD, rule_y), Palette.RULE, 1.0)
+			_draw_purse(Vector2(size.x - PAD - purse, heading_mid))
+		var rule_y := PAD_Y + _line_height(MenuStyle.Style.HEADING) + DIVIDER_GAP
+		MenuStyle.draw_quiet_rule(self, Vector2(x, rule_y), Vector2(size.x - PAD, rule_y))
+		MenuStyle.draw_diamond(self, Vector2(size.x * 0.5, rule_y), Palette.CHALK_3)
 
 	if not lead.is_empty():
-		var top := _heading_bottom() + HEADING_GAP
-		draw_multiline_string(_font, Vector2(x, top + _font.get_ascent(LEAD_SIZE)), lead,
-				HORIZONTAL_ALIGNMENT_LEFT, size.x - 2.0 * PAD, LEAD_SIZE, -1, Palette.CHALK_2)
+		_draw_wrapped(self, Vector2(x, _heading_bottom()), lead, HINT, Palette.CHALK_2, inner)
 
-	# Under the rows, past a rule: the selected row's second line.
+	# Under the rows, past a quiet rule: the selected row's second line.
 	if _detail_height > 0.0:
 		var rule_y := _list_top() + _view_height + DETAIL_GAP
-		draw_line(Vector2(x, rule_y), Vector2(size.x - PAD, rule_y), Palette.RULE, 1.0)
+		MenuStyle.draw_quiet_rule(self, Vector2(x, rule_y), Vector2(size.x - PAD, rule_y))
 		if _can_select(_selected) and not _rows[_selected].detail.is_empty():
-			draw_multiline_string(_font,
-					Vector2(x, rule_y + DETAIL_GAP + _font.get_ascent(DETAIL_SIZE)),
-					_rows[_selected].detail, HORIZONTAL_ALIGNMENT_LEFT, size.x - 2.0 * PAD,
-					DETAIL_SIZE, -1, Palette.CHALK_2)
+			_draw_wrapped(self, Vector2(x, rule_y + DETAIL_GAP), _rows[_selected].detail, HINT,
+					Palette.CHALK_2, inner)
 
-	# The foot: why the selected row cannot be taken, or else the note.
-	var foot_top := size.y - PAD * 0.75 - _foot_height + 6.0
+	# The foot: why the selected row cannot be taken, or else the hint.
+	var foot_top := size.y - PAD_Y - _foot_height + 6.0
 	var why := ""
 	if _can_select(_selected) and not _can_take(_selected):
 		why = _rows[_selected].why
 	if not why.is_empty():
-		draw_multiline_string(_font, Vector2(x, foot_top + _font.get_ascent(NOTE_SIZE)), why,
-				HORIZONTAL_ALIGNMENT_LEFT, size.x - 2.0 * PAD, NOTE_SIZE, -1, Palette.WARN)
+		_draw_wrapped(self, Vector2(x, foot_top), why, HINT, Palette.WARN, inner)
 	elif not note.is_empty():
-		draw_string(_font, Vector2(x, foot_top + _font.get_ascent(NOTE_SIZE)), note,
-				HORIZONTAL_ALIGNMENT_LEFT, size.x - 2.0 * PAD, NOTE_SIZE, Palette.CHALK_3)
+		_draw_wrapped(self, Vector2(x, foot_top), note, HINT, Palette.CHALK_2, inner)
 
 
-## What is held, from `at` (the left end, on the heading's baseline) to the right.
+## What is held, from `at` (the left end, at the middle of the heading's line) to the right.
 func _draw_purse(at: Vector2) -> void:
+	var number := MenuStyle.Style.NUMBER
+	var left := HORIZONTAL_ALIGNMENT_LEFT
 	var x := at.x
-	var mid := at.y - _font.get_ascent(_row_size) * 0.35
+	var mid := at.y
 	if _sovereigns >= 0:
 		draw_circle(Vector2(x + 5.0, mid), 5.0, Palette.GOLD)
 		x += 16.0
-		draw_string(_font, Vector2(x, at.y), str(_sovereigns), HORIZONTAL_ALIGNMENT_LEFT, -1,
-				_row_size, Palette.GOLD)
-		x += _text_width(str(_sovereigns), _row_size) + 18.0
+		MenuStyle.draw_label(self, Vector2(x, mid), str(_sovereigns), number, Palette.GOLD, left)
+		x += MenuStyle.width(number, str(_sovereigns)) + 18.0
 	if _salt >= 0:
 		# A crystal of salt.
 		var c := Vector2(x + 5.0, mid)
@@ -604,11 +778,9 @@ func _draw_purse(at: Vector2) -> void:
 				c + Vector2(4.5, 2.5), c + Vector2(0, 6), c + Vector2(-4.5, 2.5),
 				c + Vector2(-4.5, -2.5)]), Palette.SALT)
 		x += 16.0
-		draw_string(_font, Vector2(x, at.y), str(_salt), HORIZONTAL_ALIGNMENT_LEFT, -1,
-				_row_size, Palette.SALT)
-		x += _text_width(str(_salt), _row_size) + 5.0
-		draw_string(_font, Vector2(x, at.y), Text.say("screens.panel.salt"), HORIZONTAL_ALIGNMENT_LEFT, -1,
-				NOTE_SIZE, Palette.CHALK_2)
+		MenuStyle.draw_label(self, Vector2(x, mid), str(_salt), number, Palette.SALT, left)
+		x += MenuStyle.width(number, str(_salt)) + 5.0
+		MenuStyle.draw_label(self, Vector2(x, mid), Text.say("screens.panel.salt"), HINT, Palette.CHALK_2, left)
 
 
 ## The rows, drawn on the child that cuts them off at the list's edges.
@@ -622,27 +794,28 @@ func _draw_list() -> void:
 			continue
 		if _rows[i].section:
 			_draw_section(i, rect)
-		else:
+		elif i != _forward:
 			_draw_row(i, rect)
 
 	var hidden := _content_height - _view_height
 	if hidden <= 0.5:
 		return
-	# More rows than show: they fade at an edge they go on past, and a thumb at the right
-	# shows how far down the list is.
+	# More rows than show: they fade into the veil at an edge they go on past, and a thumb
+	# at the right shows how far down the list is.
 	var top := _list_top() + shift.y
-	var surface := Palette.NIGHT_2
-	var clear := Color(surface, 0.0)
+	var ground := MenuStyle.VEIL_DEEP
+	var clear := Color(ground, 0.0)
 	if _scroll > 0.5:
-		_list.draw_polygon(_quad(Rect2(1.0, top, size.x - 2.0, FADE)),
-				PackedColorArray([surface, surface, clear, clear]))
+		_list.draw_polygon(_quad(Rect2(PAD * 0.5, top, size.x - PAD, FADE)),
+				PackedColorArray([ground, ground, clear, clear]))
 	if _scroll < hidden - 0.5:
-		_list.draw_polygon(_quad(Rect2(1.0, top + _view_height - FADE, size.x - 2.0, FADE)),
-				PackedColorArray([clear, clear, surface, surface]))
+		_list.draw_polygon(_quad(Rect2(PAD * 0.5, top + _view_height - FADE, size.x - PAD, FADE)),
+				PackedColorArray([clear, clear, ground, ground]))
 	var thumb := maxf(24.0, _view_height * _view_height / _content_height)
 	var thumb_top := top + (_view_height - thumb) * _scroll / hidden
-	_list.draw_rect(Rect2(size.x - 5.0, top, 2.0, _view_height), Palette.NIGHT_3)
-	_list.draw_rect(Rect2(size.x - 5.0, thumb_top, 2.0, thumb), Palette.CHALK_3)
+	var thumb_x := size.x - PAD * 0.5
+	_list.draw_rect(Rect2(thumb_x, top, 2.0, _view_height), Palette.NIGHT_3)
+	_list.draw_rect(Rect2(thumb_x, thumb_top, 2.0, thumb), Palette.CHALK_3)
 
 
 func _quad(rect: Rect2) -> PackedVector2Array:
@@ -651,68 +824,58 @@ func _quad(rect: Rect2) -> PackedVector2Array:
 
 
 func _draw_section(index: int, rect: Rect2) -> void:
-	var text: String = _rows[index].text.to_upper()
-	var base := rect.end.y - 5.0
-	_list.draw_string(_font, Vector2(PAD, base), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			SECTION_SIZE, Palette.CHALK_3)
-	# A rule from the writing to the panel's edge.
-	var y := base - _font.get_ascent(SECTION_SIZE) * 0.35
-	var from := PAD + _text_width(text, SECTION_SIZE) + 10.0
+	var tag := MenuStyle.Style.TAG
+	var text: String = _rows[index].text
+	var mid := rect.end.y - 5.0 - MenuStyle.size(tag) * 0.5
+	MenuStyle.draw_label(_list, Vector2(PAD, mid), text, tag, Palette.CHALK_3, HORIZONTAL_ALIGNMENT_LEFT)
+	# A quiet rule from the writing to the list's right end.
+	var from := PAD + MenuStyle.width(tag, text) + 10.0
 	if from < size.x - PAD:
-		_list.draw_line(Vector2(from, y), Vector2(size.x - PAD, y), Palette.RULE, 1.0)
+		MenuStyle.draw_quiet_rule(_list, Vector2(from, mid), Vector2(size.x - PAD, mid))
 
 
 func _draw_row(index: int, rect: Rect2) -> void:
 	var row := _rows[index]
 	var chosen := index == _selected
 	var can_take := _can_take(index)
-	var line := rect
-	if chosen:
-		# A row that cannot be taken is chosen without the light.
-		var light := accent if can_take else Palette.CHALK_3
-		_list.draw_rect(rect, Palette.NIGHT_3)
-		# The rim: a line of the light down the row's left edge.
-		_list.draw_rect(Rect2(rect.position, Vector2(2.0, rect.size.y)), light)
-		# The marker: a small diamond in the light, before the writing.
-		var c := Vector2(line.position.x + 12.0, line.get_center().y)
-		_list.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -MARKER),
-				c + Vector2(MARKER * 0.7, 0), c + Vector2(0, MARKER),
-				c + Vector2(-MARKER * 0.7, 0)]), light)
-	var text_x := PAD + 10.0
-	var base := line.get_center().y + (_font.get_ascent(_row_size) - _font.get_descent(_row_size)) * 0.5
+	var held := _is_held(index)
+	var mid := rect.get_center().y
+	var price := _price_text(row)
+	var words_width := MenuStyle.width(ROW, row.text)
+	var marks := DIAMOND_GAP + MenuStyle.DIAMOND_SIZE * 0.5
+	var left := size.x * 0.5 - words_width * 0.5
+	if _words_left:
+		left = PAD + marks + DIAMOND_SLIDE * 0.5
 	var colour := Palette.CHALK_3
 	if can_take:
-		colour = Palette.CHALK if chosen else Palette.CHALK_2
-	var price := _price_text(row)
-	var price_width := 0.0
-	var price_right := line.end.x - PAD + 6.0
+		colour = Palette.HOT if chosen else Palette.CHALK_2
+	if chosen:
+		# A diamond each side, slid in from a little further out; closer in while held. A
+		# row that cannot be taken is chosen with bare ones.
+		var out := DIAMOND_SLIDE * (1.0 - _slide) - (HELD_IN if held else 0.0)
+		var l := Vector2(left - marks - out, mid)
+		var r := Vector2(left + words_width + marks + out, mid)
+		if can_take:
+			MenuStyle.draw_diamond(_list, l, Color(Palette.JEKYLL, _slide))
+			MenuStyle.draw_diamond(_list, r, Color(Palette.HYDE, _slide))
+		else:
+			MenuStyle.draw_bare_diamond(_list, l, Color(Palette.CHALK_3, _slide))
+			MenuStyle.draw_bare_diamond(_list, r, Color(Palette.CHALK_3, _slide))
+	var at := Vector2(left, mid + (1.0 if held else 0.0))
+	MenuStyle.draw_label(_list, at, row.text, ROW, colour, HORIZONTAL_ALIGNMENT_LEFT)
+
+	var right := size.x - PAD
 	if not row.sold.is_empty():
-		# Gone: the word stands where the price was.
-		price_width = _text_width(price, SOLD_SIZE)
-		_list.draw_string(_font, Vector2(price_right - price_width, base), price,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, SOLD_SIZE, Palette.CHALK_3)
-		price_width += 8.0
+		# Gone: the word stands where the price was, and the words are struck through.
+		MenuStyle.draw_label(_list, Vector2(right, mid), price, MenuStyle.Style.VALUE, Palette.CHALK_3,
+				HORIZONTAL_ALIGNMENT_RIGHT)
+		_list.draw_line(Vector2(left - 2.0, mid), Vector2(left + words_width + 2.0, mid), Palette.CHALK_3, 1.5)
 	elif not price.is_empty():
-		price_width = _font.get_string_size(price, HORIZONTAL_ALIGNMENT_LEFT, -1, _row_size).x
+		var number := MenuStyle.Style.NUMBER
 		var price_colour := Palette.GOLD
 		if not row.enabled:
 			price_colour.a = 0.5
-		_list.draw_string(_font, Vector2(price_right - price_width, base), price,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, _row_size, price_colour)
+		MenuStyle.draw_label(_list, Vector2(right, mid), price, number, price_colour, HORIZONTAL_ALIGNMENT_RIGHT)
 		if row.price > 0:
 			# A small coin before the price.
-			_list.draw_circle(Vector2(line.end.x - PAD - price_width - 4.0,
-					base - _font.get_ascent(_row_size) * 0.35), 4.0, price_colour)
-			price_width += 18.0
-		else:
-			price_width += 8.0
-	var text_width := line.end.x - PAD - price_width - text_x
-	_list.draw_string(_font, Vector2(text_x, base), row.text, HORIZONTAL_ALIGNMENT_LEFT,
-			text_width, _row_size, colour)
-	if not row.sold.is_empty():
-		# The second cue for a row that is gone: the writing is struck through.
-		var width := minf(_font.get_string_size(row.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _row_size).x,
-				text_width)
-		var y := base - _font.get_ascent(_row_size) * 0.32
-		_list.draw_line(Vector2(text_x - 2.0, y), Vector2(text_x + width + 2.0, y),
-				Palette.CHALK_3, 1.5)
+			_list.draw_circle(Vector2(right - MenuStyle.width(number, price) - 8.0, mid), 4.0, price_colour)
