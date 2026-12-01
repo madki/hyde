@@ -10,11 +10,15 @@ extends Control
 ##
 ## The one control to press first is filled with the light of whoever has the table (Jekyll's
 ## or Hyde's), its word and tally in outline dark, and it breathes a glow round its edge: PLAY
-## (or PASS) when it can be pressed, else DISCARD. The other, when it can be pressed too, rests
-## on a raised night fill with a ruled edge and chalk words. Off, either is a dark well with a
-## dashed edge and faint words, in place. Under the pointer the edge turns chalk; pressed, a
-## button is drawn 2 px lower. A play that would make him break out fills PLAY with the warning
-## colour and writes "he breaks out" left of it (ArenaLayout.warning).
+## (or PASS) when it can be pressed, else DISCARD. The other, when it can be pressed too, shows
+## the page through a veil with a chalk edge and chalk words. Off, either keeps the veil with a
+## dashed edge and faint words, in place. Under the pointer the edge turns hot, and so do the
+## word and tally of one that is not filled; pressed, a button is drawn 2 px lower. A play that
+## would make him break out fills PLAY with the warning colour and writes "he breaks out" left
+## of it (ArenaLayout.warning).
+##
+## While Hyde has the table both lean forward (ChalkButton.lean): box, word, tally and glow.
+## While Jekyll has it they stand upright.
 ##
 ## While a move is played back both are off in place and take no clicks (`lower`); they come
 ## on again when input opens (`rise`).
@@ -31,9 +35,6 @@ const PRESS_DROP := 2.0
 const EDGE := 2
 const WARNING_EDGE := 3
 const WORD_SIZE := 20
-## An off button's dashed edge: dash length and width, in pixels.
-const DASH := 6.0
-const DASH_WIDTH := 2.0
 ## The ready control's glow: how far it reaches out, in pixels, and the strength it breathes
 ## between over PULSE seconds. With ArenaPace.reduce_flashes it holds at STEADY.
 const GLOW_REACH := 10
@@ -42,8 +43,8 @@ const GLOW_HIGH := 0.7
 const PULSE := 1.6
 const STEADY := 0.6
 
-var _play := Button.new()
-var _discard := Button.new()
+var _play := ChalkButton.new()
+var _discard := ChalkButton.new()
 var _warning := Label.new()
 var _numbers: ArenaNumbers
 ## What the rules say: Pass is offered; why PLAY and DISCARD cannot be pressed ("" if they can).
@@ -62,20 +63,15 @@ var _ready_button: Button = null
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var font := FontVariation.new()
-	font.base_font = ThemeDB.fallback_font
-	font.variation_embolden = 0.9
-	font.spacing_glyph = 2
-	for button: Button in [_play, _discard]:
-		button.focus_mode = Control.FOCUS_NONE
+	for button: ChalkButton in [_play, _discard]:
+		button.upright_face.spacing_glyph = 2
+		button.leaning_face.spacing_glyph = 2
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.add_theme_font_override("font", font)
 		button.add_theme_font_size_override("font_size", WORD_SIZE)
 		button.add_theme_constant_override("outline_size", 0)
 		button.add_theme_color_override("font_disabled_color", Palette.CHALK_3)
-		button.add_theme_stylebox_override("disabled", _box(Palette.NIGHT_2, Color.TRANSPARENT, EDGE))
+		button.add_theme_stylebox_override("disabled", _box(MenuStyle.VEIL, Color.TRANSPARENT, EDGE))
 		button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-		button.draw.connect(_draw_dashes.bind(button))
 		button.gui_input.connect(_refuse_if_off.bind(button))
 		add_child(button)
 	_play.text = Text.say("notices.controls.play")
@@ -189,37 +185,42 @@ func _apply() -> void:
 		_ready_button = _play
 	elif not _discard.disabled:
 		_ready_button = _discard
-	for button: Button in [_play, _discard]:
+	for button: ChalkButton in [_play, _discard]:
 		if button == _ready_button:
 			var fill := Palette.WARN if warns and button == _play else _accent
 			var edge := WARNING_EDGE if warns and button == _play else EDGE
-			_dress(button, fill, fill, Palette.OUTLINE, Palette.OUTLINE, edge)
+			_dress(button, fill, fill, Palette.HOT, Palette.OUTLINE, Palette.OUTLINE, edge)
 		else:
 			dress_dark(button)
-		button.queue_redraw()
+		button.lean(_accent == Palette.HYDE)
 	_warning.visible = warns
 	_show_tallies()
 	queue_redraw()
 
 
-## Gives a button the look of a control at rest: a raised night fill with a ruled edge and
-## chalk word, its edge chalk under the pointer, drawn lower while pressed. For any button of
-## the page that can be pressed but is not the one to press first.
+## Gives a button the look of a control that can be pressed but is not the one to press first:
+## the page through a veil, a chalk edge and chalk word, edge and word hot under the pointer,
+## drawn lower while pressed. A ChalkButton keeps its lean.
 static func dress_dark(button: Button) -> void:
-	_dress(button, Palette.NIGHT_3, Palette.RULE, Palette.CHALK, Palette.CHALK, EDGE)
+	_dress(button, MenuStyle.VEIL, Palette.CHALK_2, Palette.HOT, Palette.CHALK, Palette.HOT, EDGE)
 
 
 ## Sets a button's boxes and word colours: `fill` inside an edge `rule` wide `width`, the edge
-## `lit` under the pointer and pressed, the word `word`.
-static func _dress(button: Button, fill: Color, rule: Color, lit: Color, word: Color, width: int) -> void:
-	for state: String in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color",
-			"font_hover_pressed_color"]:
+## `lit` under the pointer and pressed; the word `word` at rest and `word_lit` under the pointer
+## and pressed.
+static func _dress(button: Button, fill: Color, rule: Color, lit: Color, word: Color, word_lit: Color,
+		width: int) -> void:
+	for state: String in ["font_color", "font_focus_color"]:
 		button.add_theme_color_override(state, word)
+	for state: String in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		button.add_theme_color_override(state, word_lit)
 	button.add_theme_stylebox_override("normal", _box(fill, rule, width))
 	button.add_theme_stylebox_override("hover", _box(fill, lit, width))
 	button.add_theme_stylebox_override("pressed", _box(fill, lit, width, true))
 	button.add_theme_stylebox_override("hover_pressed", _box(fill, lit, width, true))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	if button is ChalkButton:
+		(button as ChalkButton).lean((button as ChalkButton).leaning)
 
 
 ## A button's box: `fill` inside an edge `width` wide, drawn PRESS_DROP lower when `pressed`,
@@ -256,9 +257,12 @@ func _draw() -> void:
 	var box := _ready_button.get_theme_stylebox("normal") as StyleBoxFlat
 	var rect := Rect2(_ready_button.position, _ready_button.size)
 	rect.position.y += _drop(_ready_button)
+	var button := _ready_button as ChalkButton
 	for i: int in range(1, GLOW_REACH + 1):
 		var fade := 1.0 - float(i - 1) / GLOW_REACH
-		draw_rect(rect.grow(i), Color(box.bg_color, glow * 0.35 * fade * fade), false, 1.0)
+		var ring := button.corners(rect.grow(i))
+		ring.append(ring[0])
+		draw_polyline(ring, Color(box.bg_color, glow * 0.35 * fade * fade), 1.0)
 
 
 ## A click on a button that is off, while input is open, is refused. (While a move is played
@@ -269,28 +273,23 @@ func _refuse_if_off(event: InputEvent, button: Button) -> void:
 		Sfx.play("refuse")
 
 
-## Draws an off button's dashed edge over its box.
-func _draw_dashes(button: Button) -> void:
-	if not button.disabled:
-		return
-	var r := Rect2(Vector2.ONE * DASH_WIDTH * 0.5, button.size - Vector2.ONE * DASH_WIDTH)
-	var corners: Array[Vector2] = [r.position, Vector2(r.end.x, r.position.y), r.end,
-			Vector2(r.position.x, r.end.y)]
-	for i: int in 4:
-		button.draw_dashed_line(corners[i], corners[(i + 1) % 4], Palette.CHALK_3, DASH_WIDTH, DASH)
-
-
-## Tells the tallies how to be drawn: each in its button's word colour, lower while pressed.
+## Tells the tallies how to be drawn: each in its button's word colour, lower while pressed,
+## leaning with its button.
 func _show_tallies() -> void:
 	if _numbers == null:
 		return
-	_numbers.set_tally_look(0, _word(_play), _drop(_play))
-	_numbers.set_tally_look(1, _word(_discard), _drop(_discard))
+	_numbers.set_tally_look(0, _word(_play), _drop(_play), _play.leaning)
+	_numbers.set_tally_look(1, _word(_discard), _drop(_discard), _discard.leaning)
 
 
 func _word(button: Button) -> Color:
 	if button.disabled:
 		return Palette.CHALK_3
+	match button.get_draw_mode():
+		BaseButton.DRAW_HOVER:
+			return button.get_theme_color("font_hover_color")
+		BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED:
+			return button.get_theme_color("font_pressed_color")
 	return button.get_theme_color("font_color")
 
 
