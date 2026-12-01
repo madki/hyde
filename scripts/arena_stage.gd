@@ -3,8 +3,8 @@ extends Control
 ## The stage for the laid play and for every moment that shows cards: the band between the
 ## readout and the lower rule (ArenaLayout.stage). It lays up to five cards there in a row
 ## about its middle, at their own size (LAID_SCALE), and holds them still face up; the caption
-## line over them (ArenaLayout.caption) says what is happening. A reward's three cards are
-## laid larger and further apart (REWARD_SCALE, REWARD_GAP), to be read where they lie.
+## line over them (ArenaLayout.caption) says what is happening. A reward's cards are offered
+## on a sheet (ArenaReward), not here; REWARD_SCALE is how large the sheet lays them.
 ##
 ## A caption stays on the page for ArenaPace.CAPTION_MIN at least, counted at the queue's rate
 ## (a hurried caption goes sooner): `clear_caption` waits for what is left of it.
@@ -14,9 +14,8 @@ extends Control
 const MOST := 5
 const GAP := 10.0
 const LAID_SCALE := 1.0
-## A reward's cards: how large they are laid, and the room between two of them.
+## How large a reward's cards, and a notice's, are laid on their sheet.
 const REWARD_SCALE := 1.25
-const REWARD_GAP := 20.0
 ## The caption's box: it may run to a second line, which then spreads above and below its zone.
 const CAPTION_SIZE := Vector2(600.0, 48.0)
 const CAPTION_FONT_SIZE := 19
