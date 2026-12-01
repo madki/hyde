@@ -1,16 +1,16 @@
 class_name MenuPlate
 extends Control
 ## The plate: the one way forward on a screen (Begin, Leave, Close the journal, Close). A
-## label between two rules, a diamond each side of it, a tail each side at mid-height and a
-## band behind, all drawn with MenuStyle. One on a screen.
+## label with a diamond each side of it, a tail each side at mid-height and a band behind, all
+## drawn with MenuStyle; no rule above or below. One on a screen.
 ##
 ##   var plate := MenuPlate.new()
 ##   plate.text = "Leave"
 ##   plate.pressed.connect(_leave)
 ##   add_child(plate)
-##   plate.position = Vector2(461, 520) # its rect is the plate from rule to rule
+##   plate.position = Vector2(461, 520) # its rect is the plate, top to bottom
 ##
-## Its rect is the plate itself: 48 px from rule to rule, at least 230 px wide (it grows with
+## Its rect is the plate itself: 48 px high, at least 230 px wide (it grows with
 ## its label). The band and the tails reach past it by `OVERHANG` on every side; leave that
 ## room clear. A click (released over it) or Enter/Space while it has focus presses it.
 ## Hover and focus look alike (chosen). With Reduce flashes on, states change at once.
@@ -24,13 +24,13 @@ signal pressed
 ## The four looks of a plate.
 enum State { REST, CHOSEN, HELD, OFF }
 
-const HEIGHT := 48.0 # from rule to rule
+const HEIGHT := 48.0
 const MIN_WIDTH := 230.0
 const END_ROOM := 20.0 # between a diamond and the plate's end, at the least
 const DIAMOND_GAP := 12.0 # between the label and a diamond
 const TAIL_GAP := 6.0 # between a diamond and its tail
 const BAND_PAST := 52.0 # the band fades out over this far beyond each end
-const BAND_OVER := 8.0 # and over this far above and below the rules
+const BAND_OVER := 8.0 # and over this far above and below the plate
 ## How far the band and tails reach outside the plate's rect, each side (x) and above and below (y).
 const OVERHANG := Vector2(BAND_PAST, BAND_OVER)
 const TAIL_REST := 26.0 # how far the tails reach past the plate's ends, at rest
@@ -53,7 +53,7 @@ const NOTE_GAP := 10.0
 		update_minimum_size()
 		queue_redraw()
 
-## A plate that cannot be pressed: quiet rules, no tails, and it takes no focus.
+## A plate that cannot be pressed: quiet diamonds, no tails, and it takes no focus.
 @export var disabled := false:
 	set(value):
 		disabled = value
@@ -222,18 +222,6 @@ func _draw() -> void:
 		band = MenuStyle.VEIL.lerp(MenuStyle.VEIL_DEEP, _chosen).lerp(Palette.INK_BODY, _held)
 	MenuStyle.draw_band(self, box.grow_individual(BAND_PAST, BAND_OVER, BAND_PAST, BAND_OVER), band,
 			BAND_PAST, BAND_OVER)
-
-	# One rule along the top and one along the bottom; quiet when it cannot be pressed.
-	var top_l := Vector2(0.0, 0.0)
-	var top_r := Vector2(size.x, 0.0)
-	var bottom_l := Vector2(0.0, size.y)
-	var bottom_r := Vector2(size.x, size.y)
-	if off:
-		MenuStyle.draw_quiet_rule(self, top_l, top_r)
-		MenuStyle.draw_quiet_rule(self, bottom_l, bottom_r)
-	else:
-		MenuStyle.draw_rule(self, top_l, top_r)
-		MenuStyle.draw_rule(self, bottom_l, bottom_r)
 
 	# The diamonds, 12 px from the label.
 	var half := _line_width() * 0.5
