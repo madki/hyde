@@ -142,6 +142,13 @@ static func draw_bare_diamond(canvas: CanvasItem, centre: Vector2, colour := Pal
 			centre + Vector2(-h, 0.0), colour)
 
 
+## A solid diamond, filled in `colour`: a slider's thumb.
+static func draw_solid_diamond(canvas: CanvasItem, centre: Vector2, colour: Color, side := 10.0) -> void:
+	var h := side * 0.5
+	canvas.draw_colored_polygon(PackedVector2Array([centre + Vector2(0.0, -h), centre + Vector2(h, 0.0),
+			centre + Vector2(0.0, h), centre + Vector2(-h, 0.0)]), colour)
+
+
 ## The band: a dark ground with no edge. `rect` is its whole reach; it is `colour` at full
 ## strength inside, and fades to nothing over `fade_x` at each end and `fade_y` over its top
 ## and bottom. A plate's band: rect 52 px past each end, fade_x 52, fade_y 8. A menu's veil:

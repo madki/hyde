@@ -1,7 +1,8 @@
 class_name SettingsSheet
 extends CanvasLayer
 ## The settings sheet: the player's settings (Settings) on a panel like the places' (PlacePanel),
-## laid over whatever screen opened it, above everything on that screen.
+## laid over whatever screen opened it, above everything on that screen: a scrim over the
+## screen, then the deeper veil. Drawn with MenuStyle, alike whoever has the table.
 ##
 ##   var sheet := SettingsSheet.open(self)
 ##   sheet.closed.connect(_on_settings_closed)
@@ -11,7 +12,14 @@ extends CanvasLayer
 ## slider or flip a switch, Enter (or Space) flips a switch, quits on Quit game or closes on
 ## Close, Escape closes. On the Web there is no Quit game row (a page is not quit), and Close
 ## is the seventh. The mouse works on every row: a click flips a switch, a click or a drag on a
-## slider sets it. A click outside the panel closes the sheet. The sheet takes the pointer in
+## slider sets it. A switch flips as it is pressed (on the Web, full screen is let in only
+## from the press itself); Quit game and Close are taken when the key or the button is let
+## go over them, as every row and plate is. A click outside the panel closes the sheet.
+##
+## A setting's row has its name at the left (sentence case) and its control at the right: a
+## switch is a diamond and On, or a bare stroke and Off; a slider is a rule with a diamond
+## for its thumb and its number. Quit game is a row in capitals, in the middle; Close is the
+## sheet's plate. The sheet takes the pointer in
 ## its own `_input`, before any screen's, so no click goes through it. Every change is applied
 ## and kept at once (Settings.set_*). Letting go of the Effects slider, or a step of it by key,
 ## plays one short sound at the new level.
@@ -36,7 +44,7 @@ const ROWS: Array[String] = ["screens.settings.music", "screens.settings.effects
 		"screens.settings.hover_notes", "screens.settings.quit", "screens.settings.close"]
 const NOTE := "screens.settings.note"
 ## The panel's width; it widens itself if its writing needs more.
-const WIDTH := 460.0
+const WIDTH := 540.0
 ## How long the button sound is let play before the game quits, in seconds.
 const QUIT_DELAY := 0.15
 ## A slider's step, and its ends.
@@ -58,7 +66,8 @@ var _rows: Array[int] = []
 
 
 ## Opens a sheet over `parent`'s screen (added under `parent`, drawn above all of it) and
-## returns it. `accent` is the light of the chosen row, as on that screen's panel.
+## returns it. `accent` (that screen's light) gives the tick of the selection moving; the
+## sheet looks the same whoever has the table.
 static func open(parent: Node, accent: Color = Palette.JEKYLL) -> SettingsSheet:
 	var sheet := SettingsSheet.new()
 	if parent.is_inside_tree():
@@ -70,7 +79,8 @@ static func open(parent: Node, accent: Color = Palette.JEKYLL) -> SettingsSheet:
 
 ## True where the game can quit itself: not on the Web.
 static func can_quit() -> bool:
-	return not OS.has_feature("web")
+	# `--web` shows the Web's rows in a still taken on a desktop.
+	return not OS.has_feature("web") and not Shot.has_arg("web")
 
 
 ## True while any settings sheet is open.
@@ -81,12 +91,15 @@ static func is_open() -> bool:
 func _init() -> void:
 	layer = LAYER
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_shade.color = HelpBook.SHADE
+	_shade.color = MenuStyle.SCRIM
 	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	_shade.gui_input.connect(_on_shade_input)
 	add_child(_shade)
 	_panel.sheet = self
+	_panel.deep = true
+	_panel._note_centred = true
+	_panel.row_chosen.connect(_on_row_chosen)
 	add_child(_panel)
 	_panel.set_heading(Text.say(HEADING))
 	_panel.note = Text.say(NOTE)
@@ -95,7 +108,7 @@ func _init() -> void:
 		if row == Row.QUIT and not can_quit():
 			continue
 		_rows.append(row)
-		rows.append({text = Text.say(ROWS[row])})
+		rows.append({text = Text.say(ROWS[row]), forward = row == Row.CLOSE})
 	_panel.size.x = WIDTH
 	_panel.set_rows(rows, false)
 	_is_open = true
@@ -166,12 +179,25 @@ func press(keycode: Key, echo: bool = false) -> bool:
 			_change(selected(), 1)
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			if not echo:
-				_take(selected())
+				if is_switch(selected()):
+					_take(selected())
+				else:
+					# Quit game or Close: held down now, taken when the key is let go.
+					_panel.hold_key()
 		KEY_ESCAPE:
 			if not echo:
 				close()
 		_:
 			return false
+	return true
+
+
+## A key let go, as the sheet takes it: Enter or Space let go takes Quit game or Close, if it
+## went down on them. True if it did.
+func release(keycode: Key) -> bool:
+	if keycode not in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] or not _panel.let_go_key():
+		return false
+	_take(selected())
 	return true
 
 
@@ -187,7 +213,12 @@ func _input(event: InputEvent) -> void:
 			point(event)
 		return
 	var key := event as InputEventKey
-	if not key or not key.pressed:
+	if not key:
+		return
+	if not key.pressed:
+		# Let through (nothing under the sheet is left held), but for the one that takes a row.
+		if release(key.keycode) and is_inside_tree():
+			get_viewport().set_input_as_handled()
 		return
 	# Every key pressed is the sheet's while it is open.
 	if is_inside_tree():
@@ -207,6 +238,13 @@ func point(event: InputEventMouse) -> void:
 	var moved := event.duplicate() as InputEventMouse
 	moved.position = local
 	_panel._gui_input(moved)
+
+
+# A click let go over Quit game or Close (the panel's own way of taking a row).
+func _on_row_chosen(place: int) -> void:
+	var row := row_at(place)
+	if row == Row.QUIT or row == Row.CLOSE:
+		_take(row)
 
 
 func _on_shade_input(event: InputEvent) -> void:
@@ -339,14 +377,14 @@ func _flip(row: int) -> void:
 	_panel.queue_redraw_rows()
 
 
-## The place panel, with each row's slider or switch drawn at its right.
+## The place panel, with each setting's control drawn at the right of its row.
 class _Panel extends PlacePanel:
-	const SLIDER := 150.0 # a slider's track
-	const NUMBER := 40.0 # room for a slider's number, right of its track
-	const SWITCH := Vector2(36.0, 18.0)
-	const SWITCH_WORD := 34.0 # room for "On" or "Off", right of the switch
-	const KNOB := 6.0
-	const SMALL := 15
+	const SLIDER := 190.0 # a slider's rule
+	const THUMB := 10.0 # its diamond
+	const CONTROL_GAP := 12.0 # between a slider's rule and its number, a switch's mark and its word
+	const NAME := MenuStyle.Style.NAME
+	const VALUE := MenuStyle.Style.VALUE
+	const NUMBER := MenuStyle.Style.NUMBER
 
 	var sheet: SettingsSheet
 	## The slider being dragged, -1 if none.
@@ -362,6 +400,18 @@ class _Panel extends PlacePanel:
 
 	func queue_redraw_rows() -> void:
 		_redraw()
+
+	## Enter or Space pressed on the selected row: it is held down until let go.
+	func hold_key() -> void:
+		_key_held = true
+		_redraw()
+
+	## Enter or Space let go: true if it was held down on the selected row.
+	func let_go_key() -> bool:
+		var was := _key_held
+		_key_held = false
+		_redraw()
+		return was
 
 	func _gui_input(event: InputEvent) -> void:
 		var button := event as InputEventMouseButton
@@ -385,56 +435,76 @@ class _Panel extends PlacePanel:
 					tick()
 				accept_event()
 				return
-			if row >= 0:
+			if SettingsSheet.is_switch(row):
+				# Flipped as it is pressed: on the Web, full screen is let in only from the press.
 				select(place)
 				sheet._take(row)
-			accept_event()
-			return
+				accept_event()
+				return
+		# Quit game and Close: held while the button is down, taken when let go over them.
 		super._gui_input(event)
 		accept_event()
 
-	## The slider's track, in the panel's coordinates: x from and to.
+	## The right end of the controls.
+	func _right() -> float:
+		return size.x - PAD
+
+	## The room a slider's number takes at its right.
+	func _number_room() -> float:
+		return MenuStyle.width(NUMBER, str(SettingsSheet.MOST))
+
+	## The slider's rule, in the panel's coordinates: x from and to.
 	func _track() -> Vector2:
-		var right := size.x - PAD - NUMBER
-		return Vector2(right - SLIDER, right)
+		var to := _right() - _number_room() - CONTROL_GAP
+		return Vector2(to - SLIDER, to)
 
 	func _level_at(x: float) -> int:
 		var track := _track()
 		return roundi(clampf((x - track.x) / (track.y - track.x), 0.0, 1.0) * SettingsSheet.MOST)
 
 	func _draw_row(index: int, rect: Rect2) -> void:
-		super._draw_row(index, rect)
-		var level := sheet.level(sheet.row_at(index)) if sheet else -1
-		if level < 0:
+		var row := sheet.row_at(index) if sheet else -1
+		var level := sheet.level(row) if sheet else -1
+		if not (SettingsSheet.is_slider(row) or SettingsSheet.is_switch(row)):
+			# Quit game does something: a row as the menus' are, in capitals, in the middle.
+			var was := _words_left
+			_words_left = false
+			super._draw_row(index, rect)
+			_words_left = was
 			return
 		var chosen := index == selected()
-		var light := accent if chosen else Palette.CHALK_2
 		var mid := rect.get_center().y
-		var base := mid + (_font.get_ascent(SMALL) - _font.get_descent(SMALL)) * 0.5
-		if SettingsSheet.is_slider(sheet.row_at(index)):
+		var marks := DIAMOND_GAP + MenuStyle.DIAMOND_SIZE * 0.5
+		var left := PAD + marks + DIAMOND_SLIDE * 0.5
+		if chosen:
+			# One diamond, at the left, slid in from a little further out.
+			var out := DIAMOND_SLIDE * (1.0 - _slide)
+			MenuStyle.draw_diamond(_list, Vector2(left - marks - out, mid), Color(Palette.JEKYLL, _slide))
+		MenuStyle.draw_label(_list, Vector2(left, mid), _rows[index].text, NAME,
+				Palette.HOT if chosen else Palette.CHALK_2, HORIZONTAL_ALIGNMENT_LEFT)
+		if level < 0:
+			return
+		if SettingsSheet.is_slider(row):
 			var track := _track()
-			var at := lerpf(track.x, track.y, level / float(SettingsSheet.MOST))
-			_list.draw_line(Vector2(track.x, mid), Vector2(track.y, mid), Palette.RULE, 2.0)
-			# A notch at each step.
-			for step in range(0, SettingsSheet.MOST + 1, SettingsSheet.STEP):
-				var x := lerpf(track.x, track.y, step / float(SettingsSheet.MOST))
-				_list.draw_line(Vector2(x, mid - 3.0), Vector2(x, mid + 3.0), Palette.RULE, 1.0)
+			var at := roundf(lerpf(track.x, track.y, level / float(SettingsSheet.MOST)))
+			MenuStyle.draw_quiet_rule(_list, Vector2(at, mid), Vector2(track.y, mid))
 			if at > track.x:
-				_list.draw_line(Vector2(track.x, mid), Vector2(at, mid), light, 2.0)
-			_list.draw_circle(Vector2(at, mid), KNOB, light)
-			var number := str(level)
-			var width := _text_width(number, SMALL)
-			_list.draw_string(_font, Vector2(size.x - PAD + 4.0 - width, base), number,
-					HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL, Palette.CHALK if chosen else Palette.CHALK_2)
+				_list.draw_line(Vector2(track.x, mid), Vector2(at, mid),
+						Palette.JEKYLL if chosen else Palette.CHALK_2, MenuStyle.RULE_WIDTH, true)
+			MenuStyle.draw_solid_diamond(_list, Vector2(at, mid), Palette.HOT if chosen else Palette.CHALK, THUMB)
+			MenuStyle.draw_label(_list, Vector2(_right(), mid), str(level), NUMBER, Palette.CHALK,
+					HORIZONTAL_ALIGNMENT_RIGHT)
+			return
+		# A switch: its word in a column of its own at the right, its mark before it.
+		var on_word := Text.say("screens.settings.on")
+		var off_word := Text.say("screens.settings.off")
+		var word_x := _right() - maxf(MenuStyle.width(VALUE, on_word), MenuStyle.width(VALUE, off_word))
+		var mark := Vector2(word_x - CONTROL_GAP - MenuStyle.DIAMOND_SIZE * 0.5, mid)
+		if level > 0:
+			MenuStyle.draw_diamond(_list, mark, Palette.JEKYLL)
+			MenuStyle.draw_label(_list, Vector2(word_x, mid), on_word, VALUE, Palette.CHALK,
+					HORIZONTAL_ALIGNMENT_LEFT)
 		else:
-			var on := level > 0
-			var box := Rect2(Vector2(size.x - PAD - SWITCH_WORD - SWITCH.x, mid - SWITCH.y * 0.5),
-					SWITCH)
-			_list.draw_rect(box, light if on else Palette.NIGHT_1)
-			_list.draw_rect(box, light if on or chosen else Palette.RULE, false, 1.0)
-			var knob_x := box.end.x - SWITCH.y * 0.5 if on else box.position.x + SWITCH.y * 0.5
-			_list.draw_circle(Vector2(knob_x, mid), KNOB, Palette.NIGHT_1 if on else Palette.CHALK_3)
-			var word := Text.say("screens.settings.on") if on else Text.say("screens.settings.off")
-			var width := _text_width(word, SMALL)
-			_list.draw_string(_font, Vector2(size.x - PAD + 4.0 - width, base), word,
-					HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL, Palette.CHALK if chosen else Palette.CHALK_2)
+			MenuStyle.draw_bare_diamond(_list, mark)
+			MenuStyle.draw_label(_list, Vector2(word_x, mid), off_word, VALUE, Palette.CHALK_2,
+					HORIZONTAL_ALIGNMENT_LEFT)
