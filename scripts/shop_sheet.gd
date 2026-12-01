@@ -148,7 +148,7 @@ func _header_bottom() -> float:
 	return PAD + _heavy.get_height(NAME_SIZE) + 6.0
 
 
-# Leave's plate, from rule to rule: as wide as the sheet allows with its band and tails on the
+# Leave's plate, top to bottom: as wide as the sheet allows with its band and tails on the
 # paper, no narrower than its words, in the middle of the foot.
 func _leave_rect() -> Rect2:
 	var width := maxf(leave_button.get_combined_minimum_size().x,

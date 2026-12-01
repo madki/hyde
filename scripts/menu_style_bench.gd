@@ -100,16 +100,14 @@ func _draw_marks() -> void:
 			Palette.CHALK_2)
 
 
-## A plate drawn from the marks alone, to see them together: its band, two rules, two
-## diamonds and two tails. (The plate as a control is its own script.)
+## A plate drawn from the marks alone, to see them together: its band, two diamonds
+## and two tails. (The plate as a control is its own script.)
 func _plate(c: CanvasItem, centre: Vector2, words: String, chosen: bool) -> void:
 	const W := 260.0
 	const H := 48.0
 	var box := Rect2(centre - Vector2(W, H) * 0.5, Vector2(W, H))
 	MenuStyle.draw_band(c, box.grow_individual(52.0, 8.0, 52.0, 8.0),
 			MenuStyle.VEIL_DEEP if chosen else MenuStyle.VEIL, 52.0, 8.0)
-	MenuStyle.draw_rule(c, box.position, Vector2(box.end.x, box.position.y))
-	MenuStyle.draw_rule(c, Vector2(box.position.x, box.end.y), box.end)
 	var half := MenuStyle.width(MenuStyle.Style.PLATE, words) * 0.5
 	var d := half + 12.0 + MenuStyle.DIAMOND_SIZE * 0.5
 	MenuStyle.draw_diamond(c, centre - Vector2(d, 0.0), Palette.JEKYLL if chosen else Palette.CHALK_3)
