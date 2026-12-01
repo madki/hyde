@@ -1,8 +1,9 @@
 extends ColorRect
 ## The logo as a screen of its own: a card with the game's initial on it, cut across by one
 ## stroke, lit by Jekyll's lamp above the stroke and Hyde's below it. Nothing leads to it; run
-## scenes/logo_card.tscn. The game shows a still of it while it starts (`--splash`, below). shaders/logo_card.gdshader draws all of it, from the sheet
-## studio/logo_bake.gd bakes from the drawing.
+## scenes/logo_card.tscn. The game shows a still of it while it starts (`--splash`, below).
+## shaders/logo_card.gdshader draws all of it, from the sheet studio/logo_bake.gd bakes from
+## the drawing.
 ##
 ## `--size=1080x1920` (or any other) shows it in a window of that size; with `--shot` that is
 ## also the size of the picture saved. `--splash` shows it as the picture shown while the
@@ -10,9 +11,9 @@ extends ColorRect
 ##
 ##   tools/shot.sh /abs/splash.png res://scenes/logo_card.tscn --splash --size=1280x720
 ##
-## There the card is small, the grain is
-## left out (it would only make the file large) and the edges fade into the colour of the page
-## the picture sits on while the game loads (`boot_splash/bg_color` in project.godot).
+## There the card is small, the grain is left out (it would only make the file large) and the
+## edges fade into the colour of the page the picture sits on while the game loads
+## (`boot_splash/bg_color` in project.godot).
 ##
 ## `--icon` shows the game's icon, art/logo/icon.png, which is a shot of that, 512 pixels square
 ## (`--icon --size=512x512`): the letter large on the card's stock, which fills the square,
@@ -30,11 +31,11 @@ const STAR_REACH := 0.075
 const SPLASH_SIZE := 0.415
 ## The colour the starting picture's edges fade into: the sky's own, about. project.godot's
 ## `boot_splash/bg_color` is the same.
+const SPLASH_EDGE := Color(0.105, 0.09, 0.31)
 ## In the icon: how large the sheet is, for the letter to fill most of the square, and the
 ## place on the sheet that is in the middle, the middle of the letter.
 const ICON_SIZE := 2.3
 const ICON_CENTRE := Vector2(0.49, 0.508)
-const SPLASH_EDGE := Color(0.105, 0.09, 0.31)
 # The title street's lamps (shaders/title_material.tres over shaders/background.gdshader): the
 # lamp post, the wall lanterns and the unlit air. The lamps and the letter here are in the same.
 const LAMP_JEKYLL := Color(0.03, 0.95, 0.92)

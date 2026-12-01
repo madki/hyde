@@ -122,7 +122,6 @@ void fragment() {
 	float on_sheet = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
 	vec3 s = texture(sheet, uv).rgb * on_sheet;
 	vec3 soft = textureLod(sheet, uv, 3.0).rgb * on_sheet;
-	vec3 wide = textureLod(sheet, uv, 5.0).rgb * on_sheet;
 
 	// Which side of the stroke: 0 = above it, Jekyll's; 1 = below it, Hyde's.
 	vec2 along = normalize(stroke_bottom - stroke_top);
