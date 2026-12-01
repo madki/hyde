@@ -76,7 +76,7 @@ const BUTTON_CALM := 0.6
 ## How many seeds are tried for a run of the ending asked for, when run on its own, and the
 ## share of the game's targets a run that is to reach the last night plays to.
 const TRIES := 60
-const EASED := 0.05
+const EASED := 0.03
 
 ## The run shown, and its ending's id (a key of ArenaMomentEnd.ENDINGS).
 var run: RulesRun

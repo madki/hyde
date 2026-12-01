@@ -114,6 +114,10 @@ func test_json_round_trip() -> void:
 	eq(back.last, null, "nothing stays nothing")
 	var half := Rules.from_json(Rules.to_json(fresh({"target_scale": 0.5})))
 	eq(half.dials.target_scale, 0.5, "a number that is not whole stays as it is")
+	var old: Dictionary = Rules.new_run({}, 3).to_dict()
+	old.dials.erase("earlier_targets")
+	eq(RulesConfig.targets(RulesRun.from_dict(old).dials, 4), RulesConfig.EARLIER_TARGETS[4], "a run saved before the targets were raised keeps the ones it began with")
+	eq(RulesConfig.targets(Rules.from_json(Rules.to_json(Rules.new_run({}, 3))).dials, 4), RulesConfig.NIGHTS[4].targets, "a run of today keeps today's")
 	eq(Rules.from_json("not a run"), null, "text that is not a run gives nothing")
 	eq(Rules.from_json("[1, 2]"), null, "nor does other JSON")
 	# The run read back plays on like the first.

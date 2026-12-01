@@ -299,7 +299,11 @@ static func from_dict(data: Dictionary) -> RulesRun:
 		var value: Variant = data[k]
 		match k:
 			"dials":
-				run.dials = RulesDials.make(value)
+				# A run saved before the targets were raised plays on to the ones it began with.
+				var numbers: Dictionary = value.duplicate()
+				if not numbers.has("earlier_targets"):
+					numbers["earlier_targets"] = 1
+				run.dials = RulesDials.make(numbers)
 			"cards":
 				run.cards = value.map(func(d: Dictionary) -> RulesCard: return RulesCard.from_dict(d))
 			"craving", "habit", "temper":
