@@ -562,13 +562,14 @@ func test_kept_logs_not_confirmed_are_sent_oldest_first_one_at_a_time() -> void:
 		eq(JSON.parse_string(wire.calls[1].body), JSON.parse_string(oldest.body()), "its body is the log's")
 		eq(wire.calls[1].body, oldest.body(), "to the letter")
 		wire.answer(200, GOOD % 2)
-		ok(not _has_file(oldest), "confirmed whole, its file is removed")
+		ok(_has_file(oldest), "confirmed whole and still playing, its file stays")
+		eq(_file_of(oldest).acked, 2.0, "and says what was confirmed")
 		for t in 10:
 			s.step(60.0 + t)
 		eq(wire.calls.size(), 3, "then the next")
 		eq(wire.calls[2].url, SERVER + "/runs/" + newer.id, "the newer one")
 		wire.answer(200, GOOD % 1)
-		ok(not _has_file(newer), "and so is this one's")
+		ok(not _has_file(newer), "an ended one confirmed whole is removed")
 		ok(_has_file(whole) and _has_file(current), "the others' files are not touched")
 		for t in 1000:
 			s.step(90.0 + t)
@@ -610,7 +611,10 @@ func test_a_failed_kept_log_waits_and_is_sent_again() -> void:
 		eq(wire.calls.size(), 2, "again after 30 seconds")
 		eq(wire.calls[1].url, SERVER + "/runs/" + record.id, "the same log")
 		wire.answer(200, GOOD % 2)
-		ok(not _has_file(record), "and, confirmed whole, removed"))
+		eq(_file_of(record).acked, 2.0, "and, confirmed whole, kept with what was confirmed")
+		for t in 100:
+			s.step(50.0 + t)
+		eq(wire.calls.size(), 2, "and not sent again"))
 
 
 func test_the_folder_is_not_gone_through_on_every_step() -> void:
@@ -704,3 +708,60 @@ func test_no_answer_however_wrong_is_an_error() -> void:
 		for t in 100:
 			s.step(4.0 + t)
 		ok(true, "and steps over an emptied folder are quiet"))
+
+
+func test_a_kept_log_confirmed_whole_can_be_taken_up_and_sent_on() -> void:
+	_with_test_dir(func() -> void:
+		var wire := Wire.new()
+		var s := _sender(wire)
+		var run := Rules.new_run({}, 31)
+		var kept := RunLog.begin(run, PLAYER, VERSION)
+		kept.mark(run, 10)
+		kept.keep()
+		for t in 5:
+			s.step(float(t))
+		eq(wire.calls.size(), 1, "the kept log is sent")
+		wire.answer(200, GOOD % 0)
+		eq(_file_of(kept).acked, 0.0, "confirmed whole, it stays")
+		# The same sitting, after it was confirmed: a new sender would read the file and send nothing.
+		var other := Wire.new()
+		var later := _sender(other)
+		for t in 5:
+			later.step(float(t))
+		eq(other.calls.size(), 0, "a log confirmed at its place is not sent again")
+		# The run is taken up: the log is the current one, and what is played goes to the server.
+		var taken := RunLog.take_up(Rules.from_json(Rules.to_json(run)), PLAYER, VERSION)
+		eq(taken.id, kept.id, "the run's own log is gone on with")
+		s.current = taken
+		taken.hear(["drink"])
+		taken.at.n = 1
+		taken.keep()
+		s.note(10.0, true)
+		s.step(10.0)
+		eq(wire.calls.size(), 2, "and is sent when it has more")
+		eq(JSON.parse_string(wire.calls[1].body).moves.size(), 1, "with the new move")
+		wire.answer(200, GOOD % 1)
+		eq(taken.acked, 1, "and confirmed"))
+
+
+func test_a_kept_log_taken_up_while_its_send_is_out_keeps_its_newer_file() -> void:
+	_with_test_dir(func() -> void:
+		var wire := Wire.new()
+		var s := _sender(wire)
+		var run := Rules.new_run({}, 32)
+		var kept := RunLog.begin(run, PLAYER, VERSION)
+		kept.mark(run, 10)
+		kept.keep()
+		for t in 5:
+			s.step(float(t))
+		eq(wire.calls.size(), 1, "the kept log is out")
+		var taken := RunLog.take_up(Rules.from_json(Rules.to_json(run)), PLAYER, VERSION)
+		s.current = taken
+		taken.hear(["drink"])
+		taken.at.n = 1
+		taken.keep()
+		wire.answer(200, GOOD % 0)
+		eq(_file_of(taken).moves.size(), 1, "the answer for the copy read before does not write over the newer file")
+		s.note(6.0, true)
+		s.step(6.0)
+		eq(wire.calls.size(), 2, "and the log taken up is sent"))

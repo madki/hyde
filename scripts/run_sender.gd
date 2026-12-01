@@ -158,13 +158,17 @@ func _on_config(status: Variant, text: Variant, serial: int) -> void:
 ## sent, or as soon as may be when `at_once`.
 func note(now: float, at_once: bool = false) -> void:
 	_now = now
-	if current == null or _done.has(current.id):
+	# A kept log done with for this sitting may be taken up and played on: only one the
+	# server refused is never sent again.
+	if current == null or current.dead:
 		return
 	_due = minf(_due, now if at_once else now + SEND_AFTER)
 
 
 ## Called every frame with the time. Sends what is due, one request at a time: the current
-## log first, then the kept logs the server has not confirmed whole, oldest first.
+## log first, then the kept logs the server has not confirmed whole, oldest first. A kept
+## log confirmed whole is removed when its run has ended; one still playing is the kept run's
+## own, so it stays, with what was confirmed written to its file.
 func step(now: float) -> void:
 	_now = now
 	if now > _out_until or now > _config_until:
@@ -233,11 +237,19 @@ func _on_sent(status: Variant, text: Variant, serial: int) -> void:
 			if ended:
 				sent.acked_ended = true
 			if sent != current:
-				# A kept log the server has whole is done with. One it holds at another count is
-				# left as it is: writing it again would make an old file the newest.
+				# The log was taken up while this send was out: its file is the current log's.
+				if current != null and current.id == sent.id:
+					return
+				# A kept log the server has whole is done with for this sitting. One it holds at
+				# another count is left as it is: writing it again would make an old file the newest.
 				_done[sent.id] = true
 				if n == sent.at.n:
-					RunLog.remove(sent.id)
+					if ended:
+						RunLog.remove(sent.id)
+					elif RunLog.kept(sent.id) != null:
+						# Still playing: its run may be taken up, so the file stays and says what
+						# was confirmed. A file removed meanwhile is not brought back.
+						sent.keep()
 			elif ended:
 				# The log that is played is kept by whoever plays it, at its next rest. Once it
 				# has ended there is no next rest.

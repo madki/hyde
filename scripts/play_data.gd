@@ -191,6 +191,8 @@ func began(run: RulesRun) -> void:
 	if not _live or not _sending or run == null:
 		return
 	_hold(RunLog.begin(run, _player_id(), GameVersion.text(), _given_id, _given), run)
+	# No run before this one can be taken up now: their logs go, but for one not yet sent.
+	RunLog.tidy(_log.id, true)
 
 
 ## A run kept on this machine has been taken up: its log goes on, with the player it was
