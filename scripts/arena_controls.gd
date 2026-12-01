@@ -189,7 +189,7 @@ func _apply() -> void:
 		if button == _ready_button:
 			var fill := Palette.WARN if warns and button == _play else _accent
 			var edge := WARNING_EDGE if warns and button == _play else EDGE
-			_dress(button, fill, fill, Palette.HOT, Palette.OUTLINE, Palette.OUTLINE, edge)
+			dress_filled(button, fill, edge)
 		else:
 			dress_dark(button)
 		button.lean(_accent == Palette.HYDE)
@@ -203,6 +203,13 @@ func _apply() -> void:
 ## drawn lower while pressed. A ChalkButton keeps its lean.
 static func dress_dark(button: Button) -> void:
 	_dress(button, MenuStyle.VEIL, Palette.CHALK_2, Palette.HOT, Palette.CHALK, Palette.HOT, EDGE)
+
+
+## Gives a button the look of the one control to press first: filled with `fill`, its word in
+## outline dark, the edge hot under the pointer while the word stays dark, drawn lower while
+## pressed. A ChalkButton keeps its lean.
+static func dress_filled(button: Button, fill: Color, width: int = EDGE) -> void:
+	_dress(button, fill, fill, Palette.HOT, Palette.OUTLINE, Palette.OUTLINE, width)
 
 
 ## Sets a button's boxes and word colours: `fill` inside an edge `rule` wide `width`, the edge

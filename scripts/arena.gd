@@ -271,6 +271,8 @@ func _build() -> void:
 	t.stage = stage
 	t.moments = ArenaCardMoments.new(_beats, travel, piles, stage)
 	t.moments.notice = notice
+	t.synced.connect(func(table: Dictionary) -> void:
+		notice.lean(table.get("stance", "jekyll") == "hyde"))
 	t.moments.freshen = t.freshen
 	t.hand = _hand
 	t.numbers = _numbers

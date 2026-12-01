@@ -49,7 +49,7 @@ var _words := Label.new()
 ## The view of the two piles.
 var _deck := ArenaPileView.new()
 var _notebook := Control.new()
-var _hint := Button.new()
+var _hint := ChalkButton.new()
 var _tabs := ArenaTabs.new()
 var _book := HelpBook.new()
 ## When the pointer was last on a gauge, in ticks: the book then opens at the gauges' page.
@@ -102,20 +102,11 @@ func _init() -> void:
 		_cover(_covering())
 		t.hand.enabled = _open)
 	_notebook.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# A written word, as PLAY and DISCARD are, and smaller.
+	# A chalk button, as PLAY and DISCARD are when not the one to press, and smaller.
 	_hint.text = Text.say("hover.hint.word")
-	_hint.focus_mode = Control.FOCUS_NONE
 	_hint.tooltip_text = Text.say("hover.tooltip.hint")
-	_hint.add_theme_font_override("font", font)
 	_hint.add_theme_font_size_override("font_size", 14)
-	_hint.add_theme_color_override("font_color", Palette.CHALK_2)
-	_hint.add_theme_color_override("font_focus_color", Palette.CHALK_2)
-	_hint.add_theme_color_override("font_hover_color", Palette.CHALK)
-	_hint.add_theme_color_override("font_pressed_color", Palette.CHALK)
-	_hint.add_theme_color_override("font_outline_color", Color(Palette.OUTLINE, 0.9))
-	_hint.add_theme_constant_override("outline_size", 5)
-	for state: String in ["normal", "hover", "pressed", "focus"]:
-		_hint.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	ArenaControls.dress_dark(_hint)
 	_hint.visible = false
 	_hint.pressed.connect(_show_a_hand)
 	_book.closed.connect(func() -> void:
@@ -157,6 +148,7 @@ func _on_synced(table: Dictionary) -> void:
 	# until the move is over.
 	_open = table.phase == "play" and not _notice_up() and bool(t.arena.call("is_idle"))
 	_hint.visible = _open and int(table.night.no) == 1
+	_hint.lean(table.get("stance", "jekyll") == "hyde")
 	_place_hint()
 	_show_notebook()
 	# An open note says what the table holds now.

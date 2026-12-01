@@ -39,6 +39,7 @@ func _ready() -> void:
 	_jekyll = not Shot.has_arg("hyde")
 	_ink.set_ink(float(Shot.arg("ink")) if Shot.has_arg("ink") else 35.0, 50.0, _jekyll)
 	_ink.snap_to_stance()
+	_notice.lean(not _jekyll)
 	_run = Rules.new_run()
 	_means.show_table(RulesView.table(_run), _run.dials)
 	_show_keys()
@@ -63,6 +64,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif key.keycode == KEY_B:
 		_jekyll = not _jekyll
 		_ink.set_ink(35.0, 50.0, _jekyll)
+		_notice.lean(not _jekyll)
 
 
 func _show(which: String) -> void:

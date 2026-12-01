@@ -87,22 +87,22 @@ const RING_GROW := 8.0
 const RING_WIDTH := 3.0
 const DISMISS_KEYS: Array[Key] = [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]
 ## Each tone's colours: the sheet's fill and edge, the title, the lines, the hint under the
-## button, the button's fill, edge and word, and the arrow between two rows of cards.
+## button, the button's fill (clear: the light of whoever has the table), and the arrow between two rows of cards.
 const TONES := {
 	"hyde": {
 		"fill": Palette.INK_DEEP, "edge": Palette.HYDE_DEEP, "title": Palette.HYDE,
 		"words": Palette.CHALK, "faint": Palette.CHALK_2, "button": Palette.HYDE,
-		"button_edge": Palette.HOT, "button_word": Palette.OUTLINE, "arrow": Palette.HYDE,
+		"arrow": Palette.HYDE,
 	},
 	"jekyll": {
 		"fill": Palette.PAGE_DARK, "edge": Palette.JEKYLL_DEEP, "title": Palette.JEKYLL,
 		"words": Palette.CHALK, "faint": Palette.CHALK_2, "button": Palette.JEKYLL,
-		"button_edge": Palette.HOT, "button_word": Palette.OUTLINE, "arrow": Palette.JEKYLL,
+		"arrow": Palette.JEKYLL,
 	},
 	"plain": {
 		"fill": Palette.CHALK, "edge": Palette.OUTLINE, "title": Palette.OUTLINE,
-		"words": Palette.NIGHT_2, "faint": Palette.RULE, "button": Palette.NIGHT_3,
-		"button_edge": Palette.CHALK_3, "button_word": Palette.CHALK, "arrow": Palette.NIGHT_3,
+		"words": Palette.NIGHT_2, "faint": Palette.RULE, "button": Color.TRANSPARENT,
+		"arrow": Palette.NIGHT_3,
 	},
 }
 
@@ -127,7 +127,9 @@ var _title := Label.new()
 var _lines: Array[Label] = []
 var _cards: Array[ArenaCard] = []
 var _after: Array[ArenaCard] = []
-var _button := Button.new()
+var _button := ChalkButton.new()
+## True while Hyde has the table: the button leans (`lean`).
+var _leaning := false
 var _hint := Label.new()
 var _heavy := FontVariation.new()
 var _light := FontVariation.new()
@@ -170,8 +172,6 @@ func _init() -> void:
 		_dress_label(label)
 		_sheet.add_child(label)
 	_button.text = Text.say("notices.notice.continue")
-	_button.focus_mode = Control.FOCUS_NONE
-	_button.add_theme_font_override("font", _heavy)
 	_button.add_theme_font_size_override("font_size", LINE_SIZE)
 	_sheet.add_child(_button)
 
@@ -336,16 +336,20 @@ func _dress_label(label: Label) -> void:
 
 
 func _dress_button() -> void:
-	for state: String in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color",
-			"font_hover_pressed_color"]:
-		_button.add_theme_color_override(state, _tone.button_word)
-	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = _tone.button
-		box.border_color = _tone.button_edge if state != "normal" else Color(_tone.button_edge, 0.0)
-		box.set_border_width_all(2)
-		_button.add_theme_stylebox_override(state, box)
-	_button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	# The one button to press: filled with the tone's light, or for a plain note with the light
+	# of whoever has the table.
+	var fill: Color = _tone.button
+	if fill.a == 0.0:
+		fill = Palette.HYDE if _leaning else Palette.JEKYLL
+	ArenaControls.dress_filled(_button, fill)
+	_button.lean(_leaning)
+
+
+## Hyde has the table (`on`) or Jekyll has it: the button leans forward or stands upright.
+func lean(on: bool) -> void:
+	_leaning = on
+	if showing:
+		_dress_button()
 
 
 # ---------- laying out ----------
