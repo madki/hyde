@@ -83,7 +83,6 @@ const ROW_HEIGHT := 44.0
 const DENSE_ROW_HEIGHT := 44.0
 const SECTION_HEIGHT := 30.0
 const DENSE_SECTION_HEIGHT := 26.0
-const PLATE_ROOM := 14.0 # above and below the plate, inside its row
 const HEADING_GAP := 14.0 # between the heading's divider and what follows
 const DIVIDER_GAP := 12.0 # between the heading's words and its divider
 const LEAD_GAP := 10.0 # under the opening line
@@ -544,8 +543,6 @@ func _layout() -> void:
 func _height_of(index: int) -> float:
 	if _rows[index].section:
 		return _section_height
-	if index == _forward:
-		return MenuPlate.HEIGHT + 2.0 * PLATE_ROOM
 	return _row_height
 
 
@@ -686,7 +683,7 @@ func _place_plate() -> void:
 	var rect := _row_rect(_forward)
 	_plate.size = _plate.get_combined_minimum_size()
 	_plate.position = Vector2(roundf((size.x - _plate.size.x) * 0.5),
-			roundf(rect.position.y + PLATE_ROOM - _list.position.y))
+			roundf(rect.position.y + (rect.size.y - _plate.size.y) * 0.5 - _list.position.y))
 	var state := MenuPlate.State.REST
 	if not _can_take(_forward):
 		state = MenuPlate.State.OFF

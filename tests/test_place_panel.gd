@@ -38,7 +38,7 @@ func test_the_forward_row_is_a_plate_that_shows_the_rows_state() -> void:
 	eq(panel._plate.state(), MenuPlate.State.REST, "at rest once Down moves off it")
 	panel.move_selection(-1)
 	eq(panel._plate.state(), MenuPlate.State.CHOSEN, "chosen again by Up")
-	ok(panel._heights[0] > panel._heights[1], "the plate's row is taller than a row")
+	eq(panel._heights[0], panel._heights[1], "the plate's row is as high as any row")
 	_free(panel)
 
 
