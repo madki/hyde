@@ -450,7 +450,7 @@ func _build_round() -> void:
 
 
 # Two men: a Paper Root and its Ink twin, what hands the table from one man to the other, and
-# the restraint part filled.
+# under them the restraint part filled and the Dominance bar, each named.
 func _build_men() -> void:
 	var sym: String = RulesConfig.ROOTS[0]
 	var left := PIC.position.x + 84.0
@@ -481,9 +481,23 @@ func _build_men() -> void:
 	restraint.scale = Vector2(zoom, zoom)
 	# Its steps are what is centred: the first lies a step's width in from its left edge.
 	var steps := ArenaRestraint.PITCH * (restraint.limit + 1) * zoom
-	restraint.position = Vector2(PIC.position.x + (PIC.size.x - steps) * 0.5, top + 252.0)
+	restraint.position = Vector2(PIC.position.x + (PIC.size.x - steps) * 0.5, top + 216.0)
 	_picture.add_child(restraint)
 	restraint.snap()
+	_build_men_dominance(top + 340.0)
+
+
+# Page 4's Dominance bar as the table draws it, named over it, its name's top at `y`.
+func _build_men_dominance(y: float) -> void:
+	# What it shows: a deck's Virtues against its Vices.
+	const PAPER := 7
+	const INK := 4
+	_say(Text.say("help.picture.men.dominance"), Vector2(PIC.position.x, y), 18, Palette.CHALK, true,
+			HORIZONTAL_ALIGNMENT_CENTER, PIC.size.x)
+	var zone := ArenaLayout.balance(TABLE_PAGE)
+	var grow := Vector2(4.0, 4.0)
+	var at := Vector2(PIC.position.x + (PIC.size.x - zone.size.x - grow.x * 2.0) * 0.5, y + 30.0)
+	_zoomed(_symbols({}, PAPER, INK), zone, grow, 1.0, at)
 
 
 # The table of hands: each pattern of Roots, and the hand each man makes of it with its
@@ -562,12 +576,13 @@ func _wrap(text: String, px: int, width: float) -> PackedStringArray:
 	return out
 
 
-# The gauges as the table draws them, with each of a gauge's three counts named.
+# The gauges as the table draws them, with each of a gauge's three counts named, and under
+# them a Vice and a Virtue of the first symbol, with what its gauge adds to each.
 func _build_gauges() -> void:
-	var zoom := 1.6
+	var zoom := 1.4
 	var grow := Vector2(8.0, 8.0)
 	var zone := ArenaLayout.symbols(TABLE_PAGE)
-	var at := PIC.position + Vector2(0.0, 116.0)
+	var at := PIC.position + Vector2(0.0, 84.0)
 	var part := _symbols(SAMPLE_GAUGES, 0, 0)
 	_zoomed(part, zone, grow, zoom, at)
 	# Over the first gauge, the names of its counts, each joined to its marks.
@@ -591,7 +606,43 @@ func _build_gauges() -> void:
 	for i in RulesConfig.ROOTS.size():
 		var middle := at.y + (grow.y + ArenaSymbols.GAUGE_H * 0.5 + i * ArenaSymbols.GAUGE_STEP) * zoom
 		_say(RulesConfig.root_label(RulesConfig.ROOTS[i]), Vector2(names_x, middle - 12.0), 18, Palette.CHALK, true)
-	_say(Text.say("help.picture.gauges.foot"),
-			Vector2(PIC.position.x, at.y + (zone.size.y + grow.y * 2.0) * zoom + 22.0), NOTE_SIZE, Palette.CHALK_2,
+	var foot_y := at.y + (zone.size.y + grow.y * 2.0) * zoom + 10.0
+	_say(Text.say("help.picture.gauges.foot"), Vector2(PIC.position.x, foot_y), NOTE_SIZE, Palette.CHALK_2,
 			false, HORIZONTAL_ALIGNMENT_LEFT, PIC.size.x)
+	# The first symbol's Vice and Virtue, as a hand shows them with these gauges.
+	var cards_y := foot_y + 54.0
+	for i in 2:
+		_build_gauges_card(first, i == 0, Vector2(PIC.position.x + i * PIC.size.x * 0.5, cards_y))
 
+
+# One Root of `sym` with page 5's gauges at `corner` (the top left of its half of the picture):
+# the card as a hand shows it, and beside it its name and the Impact and Scale its gauge adds
+# when it is played alone, as the rules score that play.
+func _build_gauges_card(sym: String, ink: bool, corner: Vector2) -> void:
+	var run := RulesRun.new()
+	run.dials = _dials
+	run.stance = "hyde" if ink else "jekyll"
+	for s: String in SAMPLE_GAUGES:
+		run.habit[s] = SAMPLE_GAUGES[s][0]
+		run.craving[s] = SAMPLE_GAUGES[s][1]
+		run.temper[s] = SAMPLE_GAUGES[s][2]
+	var card := RulesCard.make(0, sym, ink)
+	var entry := RulesView.entry(run, card, run.stance)
+	var chips := 0
+	var mult := 0
+	for step: Dictionary in RulesHands.evaluate(run, [card]).get("steps", []):
+		if int(step.id) != card.id:
+			continue
+		if step.kind == "root":
+			chips += int(step.chips) - int(entry.base)
+		elif step.kind == "gauge":
+			mult += int(step.mult)
+	var zoom := 0.8
+	_card(entry, corner + Vector2(44.0, 60.0), zoom)
+	var x := corner.x + 92.0
+	var width := PIC.size.x * 0.5 - 96.0
+	_say(entry.name, Vector2(x, corner.y + 14.0), 18, TONES[ink].light, true, HORIZONTAL_ALIGNMENT_LEFT, width)
+	_say(Text.say("help.picture.gauges.impact", {"chips": chips}), Vector2(x, corner.y + 46.0), NOTE_SIZE, Palette.CHALK,
+			false, HORIZONTAL_ALIGNMENT_LEFT, width)
+	_say(Text.say("help.picture.gauges.scale", {"mult": mult}), Vector2(x, corner.y + 70.0), NOTE_SIZE, Palette.CHALK,
+			false, HORIZONTAL_ALIGNMENT_LEFT, width)

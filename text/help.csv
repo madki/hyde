@@ -34,6 +34,7 @@ help.picture.men.hyde,Hyde,Page 4's picture: under the Vice on the right,30 char
 help.picture.men.hyde_roots,Vices,Page 4's picture: under Hyde's name,30 chars
 help.picture.men.draught,the draught,Page 4's picture: over the arrow from Jekyll to Hyde,30 chars
 help.picture.men.salt,salt,Page 4's picture: under the arrow from Hyde to Jekyll,30 chars
+help.picture.men.dominance,Dominance,"Page 4's picture: over the Dominance bar, under the restraint",30 chars
 help.5.title,Bonuses,Page 5: the gauges and what each of their counts pays; the book opens here when a gauge was the last thing looked at; the page's heading,60 words (page)
 help.5.1,Each symbol has a gauge. Every mark pays:,"Page 5, paragraph 1",
 help.5.2,Craving grows as Hyde plays Vices. +{craving_chips} Impact per matching Vice.,"Page 5, paragraph 2",
@@ -43,5 +44,7 @@ help.picture.gauges.habit,Habit,Page 5's picture: over the first gauge's Habit,3
 help.picture.gauges.craving,Craving,Page 5's picture: over the first gauge's Craving pips,30 chars
 help.picture.gauges.temper,Control,Page 5's picture: over the first gauge's Control,30 chars
 help.picture.gauges.foot,"One gauge for each symbol. What a count pays, it pays for each of its marks.","Page 5's picture, under the gauges",80 chars
+help.picture.gauges.impact,+{chips} Impact,"Page 5's picture: beside a card, the Impact its gauge adds to it",30 chars
+help.picture.gauges.scale,+{mult} Scale,"Page 5's picture: beside a card, the Scale its gauge adds to it",30 chars
 help.foot.page,Page {page} of {pages},"At the foot of every page, on the left",80 chars
 help.foot.keys,The arrow keys turn the page. Esc closes.,"At the foot of every page, on the right",80 chars
