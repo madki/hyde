@@ -29,6 +29,11 @@ extends Control
 ## many filled as the gauge has.
 
 const SIZE := Vector2(96.0, 140.0)
+## Hyde's words lean forward by this much (Jekyll's stand upright), and are heavier.
+const SLANT := 0.2
+const LEAN := Transform2D(Vector2(1.0, SLANT), Vector2(0.0, 1.0), Vector2.ZERO)
+const TITLE_WEIGHT := 0.3
+const HYDE_TITLE_WEIGHT := 0.6
 ## The card's lines are printed in square texels this many pixels wide: 0 prints them smooth.
 const TEXEL := 0.0
 ## Room around the card for its shadow, in pixels.
@@ -227,8 +232,12 @@ var _band_name := Label.new()
 var _upright := FontVariation.new()
 var _slanted := FontVariation.new()
 var _plain := FontVariation.new()
+## Hyde's text and tag: the plain face leaning, and heavier.
+var _plain_slanted := FontVariation.new()
 ## The chips: the plain face, a little heavier, and not narrowed.
 var _number := FontVariation.new()
+## Hyde's chips and gauge: leaning, and heavier still.
+var _number_slanted := FontVariation.new()
 ## The two title faces drawn narrower, for a title written in a strip, and narrower still
 ## for a long word in a thin one.
 var _upright_narrow := FontVariation.new()
@@ -258,27 +267,30 @@ func _init() -> void:
 
 	# The engine's own plain sans, until the game has its own faces: upright for paper, and
 	# slanted for ink. The narrow and tight faces are for titles squeezed into a strip.
+	# Hyde's words, all of them, lean and are heavier; the box, frame and picture do not.
 	for face: FontVariation in [_upright, _slanted, _upright_narrow, _slanted_narrow, _upright_tight,
-			_slanted_tight, _plain, _number]:
+			_slanted_tight, _plain, _plain_slanted, _number, _number_slanted]:
 		face.base_font = ThemeDB.fallback_font
-	_upright.variation_embolden = 0.3
-	_slanted.variation_embolden = 0.3
-	_slanted.variation_transform = Transform2D(Vector2(1.0, 0.2), Vector2(0.0, 1.0), Vector2.ZERO)
+	for face: FontVariation in [_slanted, _slanted_narrow, _slanted_tight, _plain_slanted,
+			_number_slanted]:
+		face.variation_transform = LEAN
+	_upright.variation_embolden = TITLE_WEIGHT
+	_slanted.variation_embolden = HYDE_TITLE_WEIGHT
 	# Narrowing a face shrinks its letters but not the room each takes, which spreads them
 	# apart: the narrow and tight faces close the letters up instead.
-	_upright_narrow.variation_embolden = 0.3
+	_upright_narrow.variation_embolden = TITLE_WEIGHT
 	_upright_narrow.spacing_glyph = -1
-	_slanted_narrow.variation_embolden = 0.3
-	_slanted_narrow.variation_transform = _slanted.variation_transform
+	_slanted_narrow.variation_embolden = HYDE_TITLE_WEIGHT
 	_slanted_narrow.spacing_glyph = -1
-	_upright_tight.variation_embolden = 0.3
+	_upright_tight.variation_embolden = TITLE_WEIGHT
 	_upright_tight.spacing_glyph = -2
-	_slanted_tight.variation_embolden = 0.3
-	_slanted_tight.variation_transform = _slanted.variation_transform
+	_slanted_tight.variation_embolden = HYDE_TITLE_WEIGHT
 	_slanted_tight.spacing_glyph = -2
 	_title.add_theme_constant_override("line_spacing", -4)
 	_plain.variation_embolden = 0.1
+	_plain_slanted.variation_embolden = 0.35
 	_number.variation_embolden = 0.25
+	_number_slanted.variation_embolden = 0.5
 
 	_body.draw.connect(_draw_body)
 	_reflection.draw.connect(_draw_reflection)
@@ -508,21 +520,23 @@ func _refresh() -> void:
 	_chips.position = _disc.position
 	_chips.size = _disc.size
 	_chips.text = str(_disc_number())
-	_chips.add_theme_font_override("font", _number)
+	var number: Font = _number_slanted if ink else _number
+	_chips.add_theme_font_override("font", number)
 	# The chips are a value: drawn in the owner's light, like the lines.
 	_chips.add_theme_color_override("font_color", _light())
-	_fit(_chips, _number, 11, 4.0)
+	_fit(_chips, number, 11, 4.0)
 	# The gauge is cut out of its solid disc, in the card's stock.
 	_gauge.text = str(maxi(gauge, 0))
-	_gauge.add_theme_font_override("font", _number)
+	_gauge.add_theme_font_override("font", number)
 	_gauge.add_theme_color_override("font_color", Palette.H_STOCK if ink else Palette.J_STOCK)
-	_fit(_gauge, _number, 9, 2.0, 6)
+	_fit(_gauge, number, 9, 2.0, 6)
 
 	_text.text = text
-	_text.add_theme_font_override("font", _plain)
+	var plain: Font = _plain_slanted if ink else _plain
+	_text.add_theme_font_override("font", plain)
 	_text.add_theme_color_override("font_color", colour)
 	var text_size := 9
-	while text_size > 6 and _plain.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER,
+	while text_size > 6 and plain.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER,
 			_text.size.x, text_size).y > _text.size.y:
 		text_size -= 1
 	_text.add_theme_font_size_override("font_size", text_size)
@@ -594,9 +608,10 @@ func _refresh_tag() -> void:
 	if foot_strip > 0.0 and foot_strip - left < whole and foot_strip - left >= 28.0:
 		_tag.size.x = foot_strip - left
 	var colour := Palette.WARN if _tag_warns else Palette.CHALK
-	_tag.add_theme_font_override("font", _plain)
+	var plain: Font = _plain_slanted if ink else _plain
+	_tag.add_theme_font_override("font", plain)
 	_tag.add_theme_color_override("font_color", colour)
-	_fit(_tag, _plain, 10 if text != "" else 11, 2.0)
+	_fit(_tag, plain, 10 if text != "" else 11, 2.0)
 	_refresh_band()
 
 

@@ -3,7 +3,7 @@ extends Control
 ## A Factor's two faces, for the note the pointer opens: Jekyll's on the left and Hyde's on the
 ## right, always in that order, each drawn as the card is for that man (ArenaCard: his name for
 ## it, what it does for him, its band) and each under the man's name, written as his title is
-## on a card: Jekyll's upright and in capitals, Hyde's slanted, each in his own light.
+## on a card: Jekyll's upright and in capitals, Hyde's slanted and heavier, each in his own light.
 ##
 ## The face of the man at the table is whole; the other is dimmed a little, and a small arrow
 ## goes from the first to the second: a shift turns the card. `show_factor` takes the card's
@@ -35,8 +35,9 @@ func _init() -> void:
 	# The faces of a card's title (ArenaCard): upright for Jekyll, slanted for Hyde.
 	for face: FontVariation in [_upright, _slanted]:
 		face.base_font = ThemeDB.fallback_font
-		face.variation_embolden = 0.3
-	_slanted.variation_transform = Transform2D(Vector2(1.0, 0.2), Vector2(0.0, 1.0), Vector2.ZERO)
+	_upright.variation_embolden = ArenaCard.TITLE_WEIGHT
+	_slanted.variation_embolden = ArenaCard.HYDE_TITLE_WEIGHT
+	_slanted.variation_transform = ArenaCard.LEAN
 	var card_size := ArenaCard.SIZE * CARD_SCALE
 	var name_height := ceilf(_upright.get_height(NAME_SIZE))
 	for i in 2:
