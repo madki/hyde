@@ -3,7 +3,9 @@ extends Control
 ## Help and Settings: a pair of tags in a screen's top-right corner, drawn with MenuStyle.
 ## Help opens the help book (HelpBook), Settings the settings sheet (SettingsSheet); F1 and F2
 ## do the same from anywhere on the screen. The pair looks the same on every screen, whoever
-## has the table.
+## has the table, except on the arena's page, where `chalk` draws the two as its chalk buttons
+## (ChalkButton), which `lean` while Hyde has the table. Either look takes keys and clicks the
+## same way.
 ##
 ##   CornerTags.add_to(self, Palette.JEKYLL)
 ##
@@ -30,6 +32,9 @@ const EDGE := 12.0
 const LOWER := 1.0
 ## From the middle of the word to the quiet rule under it.
 const RULE_DROP := 9.0
+## A chalk button's box, as the arena's Hint, and its word's size.
+const CHALK_BOX := Vector2(64.0, 24.0)
+const CHALK_WORD := 14
 const HELP_KEY := KEY_F1
 const SETTINGS_KEY := KEY_F2
 const HELP_WORDS := "screens.corner.help"
@@ -63,7 +68,8 @@ static func add_to(screen: Control, sheet_accent: Variant = Palette.JEKYLL, hyde
 	return pair
 
 
-## A tag: its word in capitals on a patch of veil, a quiet rule under the word.
+## A tag: its word in capitals on a patch of veil, a quiet rule under the word; or, once
+## `chalk` is called, a chalk button of the arena's page that shows the tag's state.
 class Tag:
 	extends Control
 
@@ -72,12 +78,18 @@ class Tag:
 		set(value):
 			if value != lit:
 				lit = value
-				queue_redraw()
+				_show()
 	var held := false:
 		set(value):
 			if value != held:
 				held = value
-				queue_redraw()
+				_show()
+
+	# The chalk button drawn for the tag, its boxes at rest, lit and held, and its word's colours.
+	var _chalk: ChalkButton
+	var _boxes := {}
+	var _word := Color.WHITE
+	var _word_lit := Color.WHITE
 
 	func _init(key: String) -> void:
 		words = Text.say(key)
@@ -90,7 +102,38 @@ class Tag:
 			lit = false
 			held = false)
 
+	## Draws the tag from now on as a chalk button, sized as the arena's Hint, or wider for its
+	## word. The button takes no pointer: the tag's `lit` and `held` choose its box.
+	func chalk() -> void:
+		_chalk = ChalkButton.new()
+		_chalk.text = words
+		_chalk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_chalk.add_theme_font_size_override("font_size", CHALK_WORD)
+		ArenaControls.dress_dark(_chalk)
+		for state: String in ["normal", "hover", "pressed"]:
+			_boxes[state] = _chalk.get_theme_stylebox(state)
+		_word = _chalk.get_theme_color("font_color")
+		_word_lit = _chalk.get_theme_color("font_hover_color")
+		size = Vector2(maxf(CHALK_BOX.x, _chalk.get_minimum_size().x), CHALK_BOX.y)
+		_chalk.size = size
+		add_child(_chalk)
+		_show()
+
+	## Leans the chalk button while Hyde has the table; a tag drawn as a tag stays upright.
+	func lean(on: bool) -> void:
+		if _chalk != null:
+			_chalk.lean(on)
+
+	func _show() -> void:
+		if _chalk != null:
+			var state := "pressed" if held else ("hover" if lit else "normal")
+			_chalk.add_theme_stylebox_override("normal", _boxes[state])
+			_chalk.add_theme_color_override("font_color", _word_lit if lit or held else _word)
+		queue_redraw()
+
 	func _draw() -> void:
+		if _chalk != null:
+			return
 		var top := (HIT - HEIGHT) * 0.5 + (LOWER if held else 0.0)
 		draw_rect(Rect2(0.0, top, size.x, HEIGHT), MenuStyle.VEIL)
 		var middle := Vector2(size.x * 0.5, top + HEIGHT * 0.5)
@@ -113,14 +156,32 @@ func _init() -> void:
 		var tag := Tag.new(key)
 		_tags.append(tag)
 		add_child(tag)
-	# Help, then Settings at the right.
+	_lay_out()
+
+
+## Draws the pair as the arena's chalk buttons, in the same corner and order.
+func chalk() -> void:
+	for tag: Tag in _tags:
+		tag.chalk()
+	_lay_out()
+
+
+## Leans the pair's chalk buttons (Hyde has the table) or stands them upright.
+func lean(on: bool) -> void:
+	for tag: Tag in _tags:
+		tag.lean(on)
+
+
+# Help, then Settings at the right; the drawn tag or button EDGE from the top and right edges.
+func _lay_out() -> void:
 	var width := _tags[0].size.x + GAP + _tags[1].size.x
 	_tags[1].position = Vector2(width - _tags[1].size.x, 0.0)
-	var out := EDGE - (HIT - HEIGHT) * 0.5
+	var high := _tags[0].size.y
+	var out := EDGE - (HIT - HEIGHT) * 0.5 if high == HIT else EDGE
 	offset_left = -EDGE - width
 	offset_right = -EDGE
 	offset_top = out
-	offset_bottom = out + HIT
+	offset_bottom = out + high
 
 
 func _ready() -> void:

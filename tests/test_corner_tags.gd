@@ -169,3 +169,62 @@ func test_settings_over_the_screens_own_book_closes_it_and_opens_the_sheet() -> 
 	_pair.opened.connect(func(sheet: SettingsSheet) -> void: _sheet = sheet)
 	_check_over_the_book(book, "the screen's book")
 	_screen.free()
+
+
+# The chalk button the pair's tag `tag` (0 Help, 1 Settings) is drawn as, or null.
+func _chalk_of(tag: int) -> ChalkButton:
+	for child: Node in _pair._tags[tag].get_children():
+		if child is ChalkButton:
+			return child
+	return null
+
+
+func test_on_the_arena_the_pair_is_two_chalk_buttons_that_lean_with_the_table() -> void:
+	_screen = Screen.new()
+	_pair = CornerTags.add_to(_screen, Palette.JEKYLL, false, null, func() -> bool: return true)
+	ok(_chalk_of(0) == null and _chalk_of(1) == null, "elsewhere the pair is two tags")
+	_pair.chalk()
+	var help := _chalk_of(0)
+	var settings := _chalk_of(1)
+	ok(help != null and settings != null, "on the arena, two chalk buttons")
+	eq(help.text, Text.say(CornerTags.HELP_WORDS), "Help")
+	eq(settings.text, Text.say(CornerTags.SETTINGS_WORDS), "and Settings")
+	eq(help.mouse_filter, Control.MOUSE_FILTER_IGNORE, "the buttons take no pointer: the pair does")
+	for tag: CornerTags.Tag in _pair._tags:
+		eq(tag.size.y, CornerTags.CHALK_BOX.y, "each the height of Hint")
+		ok(tag.size.x >= CornerTags.CHALK_BOX.x, "and at least its width")
+	var left := _pair._tags[0].get_global_rect()
+	var right := _pair._tags[1].get_global_rect()
+	ok(left.end.x < right.position.x, "Help, then Settings at the right")
+	eq(right.position.x - left.end.x, CornerTags.GAP, "GAP apart")
+	eq(left.position.y, CornerTags.EDGE, "EDGE from the top")
+	eq(_pair.offset_right, -CornerTags.EDGE, "and from the right edge")
+	eq(right.end.x - left.position.x, _pair.offset_right - _pair.offset_left, "the pair spans its two")
+	# Veil fill and a chalk edge at rest, never filled; hot under the pointer; lower held down.
+	var rest := help.get_theme_stylebox("normal") as StyleBoxFlat
+	eq(rest.bg_color, MenuStyle.VEIL, "a veil fill")
+	eq(rest.border_color, Palette.CHALK_2, "a CHALK_2 edge")
+	_pair._tags[0].lit = true
+	var lit := help.get_theme_stylebox("normal") as StyleBoxFlat
+	eq(lit.border_color, Palette.HOT, "under the pointer the edge is hot")
+	eq(help.get_theme_color("font_color"), Palette.HOT, "and the word")
+	eq(lit.bg_color, MenuStyle.VEIL, "and it is not filled")
+	_pair._tags[0].held = true
+	ok((help.get_theme_stylebox("normal") as StyleBoxFlat).expand_margin_bottom > 0.0, "held, it is lower")
+	_pair._rest()
+	ok(help.get_theme_stylebox("normal") == rest, "at rest again")
+	ok(not help.leaning and not settings.leaning, "upright while Jekyll has the table")
+	_pair.lean(true)
+	ok(help.leaning and settings.leaning, "leaning while Hyde has it")
+	ok((help.get_theme_stylebox("hover") as StyleBoxFlat).skew.x > 0.0, "boxes and all")
+	_pair.lean(false)
+	ok(not help.leaning and not settings.leaning, "upright again")
+	# The same keys and clicks as the tags.
+	_pair.opened.connect(func(sheet: SettingsSheet) -> void: _sheet = sheet)
+	ok(_click(1), "a click on Settings is the pair's")
+	ok(SettingsSheet.is_open(), "and opens the sheet")
+	_close_sheets()
+	_press(KEY_F2)
+	ok(SettingsSheet.is_open(), "F2 opens it too")
+	_close_sheets()
+	_screen.free()
