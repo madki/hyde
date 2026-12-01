@@ -131,6 +131,45 @@ func test_an_entry_queued_before_story_is_turned_off_is_not_told() -> void:
 	settings.story = kept
 
 
+func test_a_stop_of_the_story_tells_one_line_and_the_others_count_as_told() -> void:
+	var settings: Node = Engine.get_main_loop().root.get_node_or_null("Settings")
+	if settings == null or _driven_by_cut_args() or Shot.has_arg("story"):
+		ok(false, "needs the Settings autoload and a command line that leaves the story to it")
+		return
+	var kept: bool = settings.story
+	var opened := ArenaStory.opened
+	settings.story = true
+	var t := ArenaTable.new()
+	t.run = Rules.new_run({}, 1)
+	t.beats = ArenaBeats.new()
+	ArenaStory.opened = false
+	ArenaStory.night_begins(t, 1)
+	eq(ArenaStory._queued, ["opening.1"], "a sitting's first run: the opening's line alone")
+	ok("night.1" in ArenaStory.told(t.run), "and the night's line counts as told")
+	ArenaStory.add(t, ["arrival"])
+	ArenaStory.add(t, ["first_draught"])
+	eq(ArenaStory._queued, ["opening.1"], "entries of the same move join it: still one line, the first in the book's order")
+	eq(t.beats._queue.size(), 1, "on one page")
+	for key: String in ["arrival", "first_draught"]:
+		ok(key in ArenaStory.told(t.run), "%s counts as told" % key)
+	ArenaStory._queued = []
+	ArenaStory._queued_in = null
+	var later := ArenaTable.new()
+	later.run = Rules.new_run({}, 2)
+	later.beats = ArenaBeats.new()
+	ArenaStory.night_begins(later, 1)
+	eq(ArenaStory._queued, ["night.1"], "a later run of the sitting: the night's line")
+	ArenaStory.add(later, ["arrival"])
+	ArenaStory.add(later, ["breakout"])
+	eq(ArenaStory._queued, ["night.1"], "and the same there")
+	ArenaStory._queued = []
+	ArenaStory._queued_in = null
+	ArenaStory.opened = opened
+	for table: ArenaTable in [t, later]:
+		table.beats.free()
+	settings.story = kept
+
+
 # True when the command line cuts the story (SceneFlow.CUT_ARGS) and does not give --story.
 func _driven_by_cut_args() -> bool:
 	if Shot.has_arg("story"):

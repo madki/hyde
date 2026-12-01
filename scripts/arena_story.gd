@@ -5,8 +5,9 @@ class_name ArenaStory
 ##
 ## - The opening's line, on the first run since the game was started, or the night's line,
 ##   before the heading of the night's first round (`night_begins`).
-## - The run's first draught, his first arrival, its first breakout, and the first time he
-##   comes by the window, each after its own showing (`add`).
+## - The run's first draught, its first breakout, and the first time he comes by the window,
+##   each after its own showing (`add`). His first arrival has a line too, but it always
+##   falls in the move of one of those three, which is told in its place (see ORDER).
 ## - Each dawn's line, at the laboratory or in the back alley, before the table hands the run
 ##   over to that place (`dawn`).
 ##
