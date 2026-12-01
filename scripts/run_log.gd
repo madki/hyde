@@ -186,16 +186,19 @@ func body() -> String:
 
 
 ## Clears the folder of what need not be kept: files that do not read as logs, files too
-## long, logs the server has whole (acked at their `at.n`) other than the current one, and
-## the oldest beyond ten.
-static func tidy(current_id: String = "") -> void:
+## long, ended logs the server has whole (acked at their `at.n`), and the oldest beyond ten.
+## A log still playing is the kept run's own, to be gone on with when that run is taken up:
+## it stays, confirmed or not, unless `runs_over`, which says a new run has begun and no run
+## but the current log's can be taken up any more. A playing log the server has whole then
+## goes too; one it has not stays to be sent. The current log is never removed.
+static func tidy(current_id: String = "", runs_over: bool = false) -> void:
 	var others: Array = []
 	var room := KEPT
 	for entry: Dictionary in _logs(true):
 		var data: Dictionary = entry.data
 		if data.id == current_id:
 			room -= 1
-		elif data.acked == data.at.n:
+		elif data.acked == data.at.n and (runs_over or data.state == "ended"):
 			_remove(entry.path)
 		else:
 			others.append(entry)

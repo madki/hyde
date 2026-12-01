@@ -332,11 +332,19 @@ func test_tidy_removes_files_too_long() -> void:
 		eq(_files(), [good.id + ".json"], "the files too long are gone"))
 
 
-func test_tidy_removes_logs_the_server_has_whole() -> void:
+func test_tidy_removes_ended_logs_the_server_has_whole_and_leaves_the_kept_runs() -> void:
 	_with_test_dir(func() -> void:
-		var whole: RunLog = _begun(51).log
+		var resting := _begun(51)
+		var whole: RunLog = resting.log
 		whole.acked = whole.at.n
 		whole.keep()
+		var over: RunLog = _begun(55).log
+		over.state = "ended"
+		over.acked = over.at.n
+		over.keep()
+		var over_unsent: RunLog = _begun(56).log
+		over_unsent.state = "ended"
+		over_unsent.keep()
 		var part: RunLog = _begun(52).log
 		part.acked = part.at.n - 1
 		part.keep()
@@ -344,10 +352,15 @@ func test_tidy_removes_logs_the_server_has_whole() -> void:
 		var current: RunLog = _begun(54).log
 		current.acked = current.at.n
 		current.keep()
-		RunLog.tidy(current.id)
-		var want := [part.id + ".json", never.id + ".json", current.id + ".json"]
+		RunLog.tidy()
+		var want := [whole.id + ".json", over_unsent.id + ".json", part.id + ".json", never.id + ".json", current.id + ".json"]
 		want.sort()
-		eq(_files(), want, "a log confirmed whole is gone, but not the current one"))
+		eq(_files(), want, "an ended log confirmed whole is gone; a playing one stays, confirmed or not")
+		eq(RunLog.take_up(_saved(resting.run), PLAYER, VERSION).id, whole.id, "so a kept run's log, confirmed whole, is gone on with")
+		RunLog.tidy(current.id, true)
+		want = [over_unsent.id + ".json", part.id + ".json", never.id + ".json", current.id + ".json"]
+		want.sort()
+		eq(_files(), want, "once a new run has begun, a playing log confirmed whole goes too, but not the current one"))
 
 
 func test_tidy_keeps_the_newest_ten() -> void:
