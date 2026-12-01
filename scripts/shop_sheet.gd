@@ -2,7 +2,8 @@ class_name ShopSheet
 extends Control
 ## The sheet a place lays its wares on: the notice's paper (ArenaNotice.draw_sheet) in the
 ## room's tone, with a header (the place's name, the purse and the salt), section headings
-## with a rule, and a Leave button fixed across the foot that names the night to come.
+## with a rule, and Leave fixed across the foot: the screen's plate (MenuPlate), which names
+## the night to come.
 ##
 ## The page gives the sheet its place and size, and lays its own wares on it as children:
 ## they lie over the paper and the writing. The sheet draws nothing of the wares.
@@ -26,19 +27,20 @@ extends Control
 ## - `set_place(name)`: the name at the header's left, in the heading face.
 ## - `set_purse(sovereigns, salt)`: at the header's right, a coin and the sovereigns, a crystal
 ##   and the doses of salt ("Salt ×2"). A number below 0 is not shown.
-## - `set_leave(next)`: the night to come, written after "Leave" on the button ("" for none).
-##   It is written smaller if it must be to fit.
+## - `set_leave(next)`: the night to come, written after "Leave" on the plate ("" for none).
 ## - `set_headings(headings)`: each {text, at, width}: the heading's top left corner and how far
 ##   its rule runs. A heading is HEADING_HEIGHT high; what it heads begins under that.
 ## - `set_dividers(lines)`: thin rules, each [from, to], to split two groups of a row.
 ## - `wares`: the box the tone's blot or lamp light lies behind. With no area it lies at the
 ##   middle of the sheet.
-## - `room()`: the part of the sheet between the header's rule and the Leave button, inside
-##   the sheet's padding.
-## - `leave_button`: the button, to give it the focus or its neighbours for the keys. It takes
-##   the focus, Enter, Space and a click, and sends `leave`.
+## - `room()`: the part of the sheet between the header's rule and the room Leave's plate
+##   keeps clear, inside the sheet's padding.
+## - `leave_button`: the plate, to give it the focus or its neighbours for the keys. It takes
+##   the focus, Enter, Space and a click, and sends `leave`. It stands in the middle of the
+##   foot, as wide as the sheet allows with its band and tails kept on the paper, and no
+##   narrower than its words; it does not take the sheet's tone.
 
-## The Leave button was pressed.
+## Leave was pressed.
 signal leave
 
 ## From the sheet's edge to its writing.
@@ -47,14 +49,12 @@ const NAME_SIZE := 26
 const PURSE_SIZE := 18
 const SMALL_SIZE := 13
 const HEADING_SIZE := 13
-const LEAVE_SIZE := 17
-## The least size the Leave button's writing is brought down to, to fit a long night's name.
-const LEAVE_LEAST_SIZE := 12
 ## How high a heading is: what it heads begins this far under the heading's top.
 const HEADING_HEIGHT := 22.0
-const LEAVE_HEIGHT := 40.0
-## Under the header's rule, and over the Leave button.
+## Under the header's rule, and over Leave's plate (more than the band it draws over it).
 const GAP := 10.0
+## From Leave's plate to the sheet's foot: its band, and 2 px.
+const LEAVE_FOOT := MenuPlate.OVERHANG.y + 2.0
 
 ## Whose sheet it is: "jekyll" or "hyde" (a key of ArenaNotice.TONES).
 @export var tone := "jekyll":
@@ -71,8 +71,8 @@ var wares := Rect2():
 		wares = value
 		_redraw()
 
-## The Leave button, for the focus and its neighbours.
-var leave_button := Button.new()
+## Leave's plate, for the focus and its neighbours.
+var leave_button := MenuPlate.new()
 
 var _place := ""
 var _sovereigns := -1
@@ -84,15 +84,12 @@ var _dividers: Array = []
 var _paper := Control.new()
 var _writing := Control.new()
 var _heavy := FontVariation.new()
-var _light := FontVariation.new()
 
 
 func _init() -> void:
 	_heavy.base_font = ThemeDB.fallback_font
 	_heavy.variation_embolden = 0.9
 	_heavy.spacing_glyph = 1
-	_light.base_font = ThemeDB.fallback_font
-	_light.variation_embolden = 0.4
 	for layer: Control in [_paper, _writing]:
 		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		layer.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -100,15 +97,9 @@ func _init() -> void:
 	_paper.clip_contents = true
 	_paper.draw.connect(_draw_paper)
 	_writing.draw.connect(_draw_writing)
-	leave_button.focus_mode = Control.FOCUS_ALL
-	leave_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
-		leave_button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	leave_button.draw.connect(_draw_leave)
+	leave_button.text = Text.say("screens.shop.leave")
 	leave_button.pressed.connect(func() -> void: leave.emit())
-	for sent: Signal in [leave_button.focus_entered, leave_button.focus_exited,
-			leave_button.mouse_entered, leave_button.mouse_exited]:
-		sent.connect(leave_button.queue_redraw)
+	leave_button.minimum_size_changed.connect(_lay_out)
 	add_child(leave_button)
 
 
@@ -134,7 +125,7 @@ func set_purse(sovereigns: int, salt: int = -1) -> void:
 ## The night to come, written after "Leave" on the button, or "" for none.
 func set_leave(next: String) -> void:
 	_next = next
-	leave_button.queue_redraw()
+	leave_button.note = next
 
 
 ## The section headings: each {text, at, width}, on the sheet.
@@ -149,7 +140,7 @@ func set_dividers(lines: Array) -> void:
 	_redraw()
 
 
-## The part of the sheet the page lays out: under the header's rule and over the Leave button.
+## The part of the sheet the page lays out: under the header's rule and over Leave's plate.
 func room() -> Rect2:
 	var top := _header_bottom() + GAP
 	return Rect2(PAD, top, size.x - 2.0 * PAD, _leave_rect().position.y - GAP - top)
@@ -159,8 +150,13 @@ func _header_bottom() -> float:
 	return PAD + _heavy.get_height(NAME_SIZE) + 6.0
 
 
+# Leave's plate, from rule to rule: as wide as the sheet allows with its band and tails on the
+# paper, no narrower than its words, in the middle of the foot.
 func _leave_rect() -> Rect2:
-	return Rect2(PAD, size.y - PAD - LEAVE_HEIGHT, size.x - 2.0 * PAD, LEAVE_HEIGHT)
+	var width := maxf(leave_button.get_combined_minimum_size().x,
+			size.x - 2.0 * (PAD + MenuPlate.OVERHANG.x))
+	var height := MenuPlate.HEIGHT
+	return Rect2((size.x - width) * 0.5, size.y - LEAVE_FOOT - height, width, height)
 
 
 func _lay_out() -> void:
@@ -174,7 +170,6 @@ func _redraw() -> void:
 	queue_redraw()
 	_paper.queue_redraw()
 	_writing.queue_redraw()
-	leave_button.queue_redraw()
 
 
 func _colours() -> Dictionary:
@@ -264,37 +259,3 @@ func _draw_purse(at: Vector2) -> void:
 		_writing.draw_string(_heavy, Vector2(x, at.y), _salt_words(), HORIZONTAL_ALIGNMENT_LEFT, -1,
 				PURSE_SIZE, Palette.SALT)
 
-
-# The Leave button: an outlined box at rest; under the pointer or with the focus it is ringed
-# in its owner's light over a wash of it, its words stand in full chalk, and a diamond marks
-# it before its word.
-func _draw_leave() -> void:
-	var colours := _colours()
-	var lit := leave_button.has_focus() or leave_button.is_hovered()
-	var rect := Rect2(Vector2.ZERO, leave_button.size)
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(Palette.OUTLINE, 0.45).blend(Color(colours.button, 0.14)) if lit else Color(Palette.OUTLINE, 0.45)
-	box.border_color = colours.button if lit else colours.edge
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(3)
-	leave_button.draw_style_box(box, rect)
-	var word: Color = colours.words
-	var rest: Color = colours.words if lit else colours.faint
-	var after := "" if _next.is_empty() else "  ·  " + _next
-	var marker := 20.0
-	var room_for_words := rect.size.x - 2.0 * 12.0 - marker
-	var font_size := LEAVE_SIZE
-	while font_size > LEAVE_LEAST_SIZE and _width(_heavy, Text.say("screens.shop.leave"), font_size) + _width(_light, after, font_size) > room_for_words:
-		font_size -= 1
-	var leave_width := _width(_heavy, Text.say("screens.shop.leave"), font_size)
-	var width := minf(leave_width + _width(_light, after, font_size), room_for_words)
-	var x := (rect.size.x - width - marker) * 0.5 + marker
-	var base := rect.get_center().y + (_heavy.get_ascent(font_size) - _heavy.get_descent(font_size)) * 0.5
-	if lit:
-		var c := Vector2(x - marker + 6.0, rect.get_center().y)
-		leave_button.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -6), c + Vector2(6, 0),
-				c + Vector2(0, 6), c + Vector2(-6, 0)]), colours.button)
-	leave_button.draw_string(_heavy, Vector2(x, base), Text.say("screens.shop.leave"), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, word)
-	if not after.is_empty():
-		leave_button.draw_string(_light, Vector2(x + leave_width, base), after, HORIZONTAL_ALIGNMENT_LEFT,
-				width - leave_width, font_size, rest)
