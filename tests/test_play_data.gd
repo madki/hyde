@@ -13,10 +13,24 @@ class Wire:
 	var calls: Array = []
 
 	func send(method: String, url: String, body: String, _timeout: float, done: Callable) -> void:
-		calls.append({"method": method, "url": url, "body": body, "done": done})
+		calls.append({"method": method, "url": url, "body": body, "done": done, "answered": false})
 
 	func answer(status: int, text: String = "", index: int = -1) -> void:
+		calls[index].answered = true
 		calls[index].done.call(status, text)
+
+	# Answers every log not yet answered as the server does: `rows` holds what it keeps, by
+	# id. A log is kept when it is new, or is not shorter than the one kept and that one has
+	# not ended; the answer is the count of moves of the one kept.
+	func serve(rows: Dictionary) -> void:
+		for i in calls.size():
+			if calls[i].method != "PUT" or calls[i].answered:
+				continue
+			var sent: Dictionary = JSON.parse_string(calls[i].body)
+			var row: Variant = rows.get(sent.id)
+			if row == null or (int(sent.at.n) >= int(row.at.n) and row.state != "ended"):
+				rows[sent.id] = sent
+			answer(200, "{\"ok\": true, \"n\": %d}" % int(rows[sent.id].at.n), i)
 
 	func count(method: String) -> int:
 		var n := 0
@@ -296,3 +310,121 @@ func test_a_new_run_made_while_the_switch_is_off_has_no_log() -> void:
 		ok(not run.heard.is_valid(), "the run is not heard")
 		eq([wire.count("PUT"), _files(RunLog.dir)], [0, []], "nothing is sent or written")
 		ok(not FileAccess.file_exists(PLAY_DATA.player_path), "no player's id is made"))
+
+
+func _leave(layer: Node, what: int = Node.NOTIFICATION_APPLICATION_FOCUS_OUT) -> void:
+	layer._left_at = -INF
+	layer.notification(what)
+
+
+func test_a_player_leaving_sends_the_moves_not_yet_sent_at_once() -> void:
+	_with_open_layer(func(layer: Node, wire: Wire) -> void:
+		var rows := {}
+		var run := Rules.new_run(layer.changes(), 5)
+		layer.began(run)
+		layer.rested(run)
+		_step(layer)
+		_leave(layer)
+		wire.serve(rows)
+		_leave(layer)
+		_step(layer)
+		eq(wire.count("PUT"), 1, "nothing is sent when every move is sent or on its way")
+		Rules.play(run, Rules.best(run).ids)
+		_leave(layer)
+		eq(wire.count("PUT"), 2, "a move not yet sent goes at once when the focus is lost")
+		eq([wire.last_log().moves.size(), int(wire.last_log().at.n), int(wire.last_log().at.seed)], [1, 1, run.seed], "marked where the run stands")
+		ok(RulesReplay.play(wire.last_log()).ok, "and it plays again")
+		eq(RunLog.kept(layer._log.id).moves.size(), 0, "the file is not written between rests")
+		wire.serve(rows)
+		Rules.play(run, Rules.best(run).ids)
+		layer.notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+		eq(wire.count("PUT"), 2, "not twice in five seconds")
+		for what: int in [Node.NOTIFICATION_WM_CLOSE_REQUEST, Node.NOTIFICATION_APPLICATION_PAUSED, Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+			_leave(layer, what)
+			wire.serve(rows)
+			_move(run)
+		eq(wire.count("PUT"), 5, "the window's focus, a pause and a close each send")
+		_switch(false)
+		_move(run)
+		_leave(layer)
+		eq(wire.count("PUT"), 5, "nothing with the switch off")
+		eq(_files(RunLog.dir), [], "and no file"))
+	_with_layer(func(layer: Node) -> void:
+		var run := Rules.new_run({}, 5)
+		layer.began(run)
+		_leave(layer)
+		ok(not run.heard.is_valid() and _files(RunLog.dir).is_empty(), "nothing when the layer is not active"))
+
+
+# A sitting that ends with moves sent past the save: the log, its save as text, and what the
+# server keeps.
+func _sitting_cut_short(layer: Node, wire: Wire, rows: Dictionary) -> Dictionary:
+	var run := Rules.new_run(layer.changes(), 5)
+	layer.began(run)
+	layer.rested(run)
+	_step(layer)
+	wire.serve(rows)
+	Rules.play(run, Rules.best(run).ids)
+	layer.rested(run)
+	var save := Rules.to_json(run)
+	Rules.discard(run, run.hand.slice(0, 2))
+	Rules.discard(run, run.hand.slice(0, 2))
+	_leave(layer)
+	wire.serve(rows)
+	var id: String = layer._log.id
+	eq([int(rows[id].at.n), RunLog.kept(id).moves.size()], [3, 1], "the server holds three moves, the save's log one")
+	return {"id": id, "player": layer._log.player, "save": save}
+
+
+func test_a_run_taken_up_behind_the_server_and_played_another_way_follows_under_a_new_log() -> void:
+	_with_open_layer(func(layer: Node, wire: Wire) -> void:
+		var rows := {}
+		var first := _sitting_cut_short(layer, wire, rows)
+		# The next sitting, from the save.
+		var again := Wire.new()
+		layer.open(again.send)
+		var run := Rules.from_json(first.save)
+		layer.took_up(run)
+		layer.rested(run)
+		_step(layer)
+		eq([layer._log.id, again.last_log().moves.size()], [first.id, 1], "the same log is sent, as long as the save")
+		again.serve(rows)
+		eq(int(rows[first.id].at.n), 3, "the server keeps the longer one")
+		# Another way than before, and at rest still shorter than what the server holds.
+		Rules.discard(run, run.hand.slice(3, 4))
+		layer.rested(run)
+		_step(layer)
+		again.serve(rows)
+		var id: String = layer._log.id
+		ok(id != first.id and rows.has(id), "a new log is sent")
+		eq([rows[id].after, rows[id].player, rows[id].base is Dictionary], [first.id, first.player, true], "that follows the old one from where the run stands, with the same player")
+		ok(not FileAccess.file_exists(RunLog.dir.path_join(first.id + ".json")), "the old log's file is gone")
+		_move(run)
+		layer.rested(run)
+		layer.sender.step(PLAY_DATA._now() + RunSender.SEND_AFTER + 1.0)
+		again.serve(rows)
+		ok(int(rows[id].at.n) > 0 and int(rows[id].at.seed) == run.seed, "the server has the run as it stands")
+		ok(RulesReplay.play(rows[id]).ok, "in a log that plays again")
+		ok(RulesReplay.play(rows[first.id]).ok, "and the old one plays again to where it was left"))
+
+
+func test_a_run_taken_up_behind_the_server_that_catches_up_goes_on_under_its_log() -> void:
+	_with_open_layer(func(layer: Node, wire: Wire) -> void:
+		var rows := {}
+		var first := _sitting_cut_short(layer, wire, rows)
+		var again := Wire.new()
+		layer.open(again.send)
+		var run := Rules.from_json(first.save)
+		layer.took_up(run)
+		layer.rested(run)
+		# Two moves in the place of the two the server holds, made before the next rest.
+		_move(run)
+		_move(run)
+		_step(layer)
+		again.serve(rows)
+		layer.rested(run)
+		layer.sender.step(PLAY_DATA._now() + RunSender.SEND_AFTER + 1.0)
+		again.serve(rows)
+		eq(layer._log.id, first.id, "the same log goes on")
+		ok(int(rows[first.id].at.seed) == run.seed and int(rows[first.id].at.n) >= 3, "the server takes it in place of the one it held")
+		ok(RulesReplay.play(rows[first.id]).ok, "and it plays again"))

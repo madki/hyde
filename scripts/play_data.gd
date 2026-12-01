@@ -21,6 +21,14 @@ extends Node
 ## from the run as it stands. The rule changes are asked for either way: that question
 ## carries the game's version and nothing else.
 ##
+## When the window loses its focus, or the game is paused or asked to close (on the Web, a
+## tab hidden or left), a log with moves the server has not confirmed is marked where the run
+## stands and sent at once, once in five seconds at the most. Nothing waits for the answer
+## and the log's file is not written then: the file follows the run's save, at rest. So the
+## server may hold moves past the save. A run taken up from that save and played on another
+## way goes on under the same log once it is as long as the one the server holds; if it comes
+## to rest shorter, a new log begins from where it stands, following the old one.
+##
 ## For a proof and for a test, `--play-data` on the command line makes the layer active in a
 ## build that is not exported, and under the bench too; it then prints each answer of the
 ## server. With `--play-data-dir=user://<folder>` beside it, the logs and the player's id are
@@ -36,6 +44,8 @@ const SEAM := "play-data"
 const SEAM_DIR := "play-data-dir"
 ## The longest answer of the server that is read, in bytes.
 const MAX_ANSWER := 8192
+## The least seconds between two sends made because the player is leaving.
+const LEAVE_EVERY := 5.0
 
 # The two requests: one for the rule changes, one for the logs.
 const _CONFIG := 0
@@ -69,6 +79,10 @@ var _last_phase := ""
 # run was made with.
 var _given := {}
 var _given_id := ""
+# When a send was last made due because the player was leaving.
+var _left_at := -INF
+# How many moves the log had when it was last made due at once: those need no second word.
+var _urged := -1
 # The player's id, "" until a log begins.
 var _player := ""
 # The HTTPRequest nodes, and what each is to call with its answer.
@@ -88,6 +102,12 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	sender.step(_now())
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST:
+			_leaving()
 
 
 ## Whether the layer may ask, send and write: the server has an address, and either the seam
@@ -196,8 +216,11 @@ func rested(run: RulesRun) -> void:
 		took_up(run)
 		if _log == null:
 			return
+	_follow_if_behind(run)
 	_log.mark(run, _seconds())
 	_log.keep()
+	if run.phase != _last_phase:
+		_urged = _log.moves.size()
 	sender.note(_now(), run.phase != _last_phase)
 	_last_phase = run.phase
 
@@ -209,6 +232,7 @@ func ended(run: RulesRun) -> void:
 		return
 	if _log.state == "ended":
 		return
+	_follow_if_behind(run)
 	_log.mark(run, _seconds())
 	_log.keep()
 	sender.note(_now(), true)
@@ -229,7 +253,50 @@ func _hold(record: RunLog, run: RulesRun) -> void:
 	_secs_before = record.secs
 	_since = _now()
 	_last_phase = ""
+	_urged = -1
 	sender.current = record
+
+
+# The player may be leaving: a log with moves the server has not confirmed is marked where
+# the run stands and sent at once. No file is written, and nothing waits. A run that has just
+# ended is left to `ended`, which follows its save being cleared.
+func _leaving() -> void:
+	if not _live or not _sending or _log == null or _log_run == null or _log.dead:
+		return
+	# A log with no move yet is sent at its first rest, and that is soon enough.
+	if _log_run.ending != null or maxi(maxi(_log.acked, _urged), 0) >= _log.moves.size():
+		return
+	var now := _now()
+	if now - _left_at < LEAVE_EVERY:
+		return
+	_left_at = now
+	_urged = _log.moves.size()
+	_log.mark(_log_run, _seconds())
+	sender.note(now, true)
+	sender.step(now)
+
+
+# The server holds more moves of this log than the run has made: moves sent as the player
+# left, past the save the run was taken up from, and the run has gone another way since. The
+# server would not take this log until it is as long, so a new one begins from the run as
+# it stands, following the old one, with the same player.
+func _follow_if_behind(run: RulesRun) -> void:
+	if _log.acked <= _log.moves.size():
+		return
+	var old := _log
+	var seconds := _seconds()
+	# The old log's file goes first: it may stand where the run stands, and would be gone on with.
+	RunLog.remove(old.id)
+	var record := RunLog.take_up(run, "", GameVersion.text())
+	if record == null:
+		return
+	if record.base != null and record.moves.is_empty():
+		record.player = old.player
+		record.after = old.id
+		record.config = old.config
+		record.changes = old.changes.duplicate(true)
+		record.secs = seconds
+	_hold(record, run)
 
 
 # The log that is played is let go of, and its run is heard no more. Its file stays.
@@ -374,6 +441,6 @@ func _on_answer(result: int, code: int, _headers: PackedStringArray, body: Packe
 # Gives an answer to whoever asked, if it is still there to hear it.
 func _answer(slot: int, done: Callable, status: int, text: String) -> void:
 	if _trace and slot >= 0:
-		print("PlayData: %s -> %d %s" % [_asked[slot], status, text.left(200)])
+		print("PlayData %.1fs: %s -> %d %s" % [_now(), _asked[slot], status, text.left(200)])
 	if done.is_valid():
 		done.call(status, text)
