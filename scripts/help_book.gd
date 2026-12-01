@@ -252,6 +252,8 @@ func _light_colour() -> Color:
 func _show_page() -> void:
 	_clear_picture()
 	match String(HelpPages.PAGES[_page - 1].picture):
+		"board":
+			_build_board()
 		"round":
 			_build_round()
 		"men":
@@ -419,6 +421,123 @@ func _symbols(gauges: Dictionary, paper: int, ink: int) -> ArenaSymbols:
 	part.set_dials(_dials)
 	part.show_table({"symbols": symbols, "line": {"paper": paper, "ink": ink}})
 	return part
+
+
+# ---------- the table, small ----------
+
+## The deal the small table shows, and how much of its page the ink covers for each man.
+const BOARD_SEED := 7
+const BOARD_INK := {false: 18.0, true: 42.0}
+## Where the small table lies in the picture, from the picture's top.
+const BOARD_TOP := 96.0
+const BOARD_LABEL := 18
+
+# The table drawn small from its own parts (the page, its border, the round's numbers, the
+# gauges and the line, the hand and the two controls), as it stands partway through a round,
+# with its parts named on pencil lines.
+func _build_board() -> void:
+	var run := _board_run()
+	var best := Rules.best(run)
+	var table := RulesView.table(run, best.get("ids", []))
+	var zoom := PIC.size.x / TABLE_PAGE.x
+	var at := Vector2(PIC.position.x, PIC.position.y + BOARD_TOP)
+	var page := Control.new()
+	var paper := TextureRect.new()
+	paper.material = load("res://shaders/arena_paper_material.tres")
+	paper.texture = load("res://art/arena/paper_mask.png")
+	paper.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	paper.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var border := ArenaBorder.new()
+	border.material = LINE_MATERIAL
+	border.rules = ArenaLayout.rules(TABLE_PAGE)
+	var ink := ArenaInk.new()
+	ink.paper = paper
+	var numbers: ArenaNumbers = load("res://scenes/arena_numbers.tscn").instantiate()
+	numbers.debug_keys = false
+	var symbols: ArenaSymbols = load("res://scenes/arena_symbols.tscn").instantiate()
+	var hand := ArenaHand.new()
+	hand.enabled = false
+	var controls := ArenaControls.new()
+	for part: Node in [paper, border, ink, numbers, symbols, hand, controls]:
+		if part is Control:
+			(part as Control).set_anchors_preset(Control.PRESET_FULL_RECT)
+		page.add_child(part)
+	page.size = TABLE_PAGE
+	_zoomed(page, Rect2(Vector2.ZERO, TABLE_PAGE), Vector2.ZERO, zoom, at)
+	ink.set_ink(BOARD_INK[_hyde], 40.0, not _hyde)
+	ink.snap_to_stance()
+	symbols.set_dials(run.dials)
+	symbols.show_table(table)
+	numbers.show_table(table)
+	controls.hold_tallies(numbers)
+	controls.show_table(table, best.get("ids", []).size())
+	controls.rise(false)
+	hand.show_table(table)
+	hand.snap()
+	_board_quiet(page)
+	_board_labels(at, zoom)
+
+
+# A run of the game's own rules partway through its first round: two cards played, one
+# discard spent, the gauges as SAMPLE_GAUGES. As Hyde, the draught has been drunk.
+func _board_run() -> RulesRun:
+	var run := Rules.new_run({}, BOARD_SEED)
+	run.dials = _dials
+	if _hyde:
+		Rules.drink(run)
+	else:
+		run.restraint = mini(SAMPLE_RESTRAINT, Rules.limit(run) - 1)
+	for sym: String in SAMPLE_GAUGES:
+		var g: Array = SAMPLE_GAUGES[sym]
+		run.habit[sym] = g[0]
+		run.craving[sym] = g[1]
+		run.temper[sym] = g[2]
+	run.plays = maxi(run.plays - 2, 1)
+	run.discards = maxi(run.discards - 1, 0)
+	run.score = int(Rules.target(run) * 0.4 / 10.0) * 10
+	return run
+
+
+# The small table takes no pointer: nothing on it lifts, lights or opens a note.
+func _board_quiet(node: Node) -> void:
+	if node is Control:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in node.get_children():
+		_board_quiet(child)
+
+
+# The five names, each with its pencil line to the part it names. A line is given in the
+# table page's coordinates (ArenaLayout), from the name's end to the part.
+func _board_labels(at: Vector2, zoom: float) -> void:
+	var on := func(point: Vector2) -> Vector2: return at + point * zoom
+	var top := PIC.position.y + 4.0
+	var foot := at.y + TABLE_PAGE.y * zoom + 30.0
+	var goal := ArenaLayout.goal(TABLE_PAGE)
+	var line := ArenaLayout.balance(TABLE_PAGE)
+	var restraint := ArenaLayout.restraint(TABLE_PAGE)
+	var hand := ArenaLayout.hand(TABLE_PAGE)
+	var play := ArenaLayout.controls_play(TABLE_PAGE)
+	var discard := ArenaLayout.controls_discard(TABLE_PAGE)
+	# [key, where the name's box lies, its width, how it is set, the line's points]
+	var names := [
+		["restraint", Vector2(PIC.position.x, top), 140.0, HORIZONTAL_ALIGNMENT_LEFT,
+				[Vector2(PIC.position.x + 30.0, top + 26.0), on.call(Vector2(28.0, restraint.position.y + 30.0)),
+				on.call(Vector2(restraint.position.x + 8.0, restraint.position.y + 30.0))]],
+		["score", Vector2(PIC.position.x + 124.0, top), 200.0, HORIZONTAL_ALIGNMENT_CENTER,
+				[Vector2(PIC.position.x + 224.0, top + 26.0), on.call(Vector2(goal.get_center().x, goal.position.y + 4.0))]],
+		["dominance", Vector2(PIC.end.x - 140.0, top), 140.0, HORIZONTAL_ALIGNMENT_RIGHT,
+				[Vector2(PIC.end.x - 60.0, top + 26.0), on.call(Vector2(line.end.x - 20.0, line.get_center().y))]],
+		["hand", Vector2(PIC.position.x, foot), 160.0, HORIZONTAL_ALIGNMENT_LEFT,
+				[Vector2(PIC.position.x + 40.0, foot - 4.0), on.call(Vector2(hand.position.x + 120.0, hand.end.y - 20.0))]],
+		["tallies", Vector2(PIC.end.x - 260.0, foot), 260.0, HORIZONTAL_ALIGNMENT_RIGHT,
+				[Vector2(PIC.end.x - 130.0, foot - 4.0), on.call(Vector2(discard.end.x - 16.0, discard.end.y - 6.0))]],
+	]
+	for name: Array in names:
+		_say(Text.say("help.picture.board." + String(name[0])), name[1], BOARD_LABEL, Palette.CHALK, true, name[3], name[2])
+		_stroke(PackedVector2Array(name[4]), _light_colour(), 1.6)
+	# The plays left are PLAY's tally: the line to the discards' forks to it.
+	var fork: Vector2 = names[4][4][0]
+	_stroke(PackedVector2Array([fork, on.call(Vector2(play.end.x - 16.0, play.end.y - 6.0))]), _light_colour(), 1.6)
 
 
 # ---------- the five pictures ----------
