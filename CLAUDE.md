@@ -86,5 +86,8 @@ licence file), keep fragment shaders cheap.
 
 ## Style
 
+- Menus, settings and every button outside the arena are drawn with `MenuStyle`
+  (`scripts/menu_style.gd`): its colours, faces and marks, not styled by hand.
+
 Typed GDScript, tabs, `snake_case` files/functions/variables, `PascalCase`
 classes and nodes. Scenes stay thin; behaviour lives in scripts.

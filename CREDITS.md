@@ -24,8 +24,8 @@ the game build.
 
 Art is public domain (CC0), Creative Commons Attribution (CC BY 4.0, credited below), or
 generated procedurally in code (shaders, particles, drawn primitives), or drawn for this game
-(the cards' pictures, below); the font is under the
-Apache License 2.0, with its licence file beside it. There are two exceptions,
+(the cards' pictures, below); the fonts are under the
+Apache License 2.0 or the SIL Open Font License 1.1, each with its licence file beside it. There are two exceptions,
 both noted under the table: the figure of Jekyll, rendered from a bought model, and most of
 the game's sounds, made from a licensed sound library. No AI-generated image or audio assets.
 
@@ -55,6 +55,7 @@ Every third-party asset must be listed here before it is committed.
 | Mad Corvin - AS3 'The Alienist' (model, modified) | `studio/figures/hyde.res` | Nicu.Scarlat | <https://skfb.ly/outWx> | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | Old paper7 (scan of a sheet of old paper, modified) | `art/arena/paper_mask.png` | Digital Yard Sale | <https://commons.wikimedia.org/wiki/File:Old_paper7.jpg> | Public domain |
 | Homemade Apple (font) | `fonts/HomemadeApple-Regular.ttf` | Font Diner | <https://github.com/google/fonts/tree/main/apache/homemadeapple> | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) (`fonts/Apache-2.0.txt`) |
+| Libre Baskerville (font, upright and italic, each with a weight axis from regular to bold; the menus' face) | `fonts/LibreBaskerville.ttf`, `fonts/LibreBaskerville-Italic.ttf` (renamed from `LibreBaskerville[wght].ttf` and `LibreBaskerville-Italic[wght].ttf`) | Impallari Type (The Libre Baskerville Project Authors) | <https://github.com/google/fonts/tree/main/ofl/librebaskerville> | [SIL Open Font License 1.1](https://openfontlicense.org) (`fonts/OFL-LibreBaskerville.txt`) |
 | EB Garamond (font, upright and italic; the second half of the title's name and the small text under it are baked from it into `art/bg/title_wordmark.png` by `studio/wordmark_bake.gd`, and the font files are not part of the game build) | `studio/fonts/EBGaramond.ttf`, `studio/fonts/EBGaramond-Italic.ttf` | Georg Duffner, Octavio Pardo (The EB Garamond Project Authors) | <https://github.com/google/fonts/tree/main/ofl/ebgaramond> | [SIL Open Font License 1.1](https://openfontlicense.org) (`studio/fonts/OFL-EBGaramond.txt`) |
 | Almendra Display (font; the first half of the title's name is baked from it into `art/bg/title_wordmark.png` by `studio/wordmark_bake.gd`, its strokes thickened, and the font file is not part of the game build) | `studio/fonts/AlmendraDisplay-Regular.ttf` | Ana Sanfelippo | <https://github.com/google/fonts/tree/main/ofl/almendradisplay> | [SIL Open Font License 1.1](https://openfontlicense.org) (`studio/fonts/OFL-AlmendraDisplay.txt`) |
 | Echoes (music, modified: made a seamless loop, converted to OGG) | `audio/music/music_jekyll.ogg` | Scott Buckley | <https://www.scottbuckley.com.au/library/echoes/> | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
