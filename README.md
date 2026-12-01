@@ -75,6 +75,22 @@ types go into LFS on `git add` with nothing more to do.
 - Web: `tools/export_web.sh`, then `tools/serve_web.sh` and open <http://localhost:8060>
   (needs the Godot 4.7.2 web export templates installed).
 
+## Play data
+
+An exported build of the game sends how each run went to the game's own server, to help
+balance it. What is sent: the game's version, the run's seed and rule numbers, the moves
+played, how long the run took, and a random id for the player and one for the run, both made
+on the machine. Nothing personal is sent: no name, no address, nothing typed, and nothing
+about the machine but its kind (Web, Windows and so on).
+
+The rule numbers a new run begins with come from the same server, so that the balance can be
+changed without a new build; when it does not answer, the game's own numbers are used. That
+question carries the game's version and nothing else, and nothing in the game waits for it.
+
+To turn sending off, switch off **Send play data** in Settings: nothing more is sent, and
+the runs' logs and the player's id kept on the machine are removed. Run from the editor or
+from the command-line tools here, the game sends nothing and asks nothing.
+
 ## Development setup (optional)
 
 The game needs nothing beyond Godot. For AI-assisted development with Claude

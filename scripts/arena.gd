@@ -179,6 +179,7 @@ func do_move(move: String, result: Dictionary) -> void:
 	t.sync()
 	# The run is at rest: it is kept, so that a game closed now can be taken up from here.
 	RunSave.keep(_run, ArenaStory.told(_run))
+	PlayData.rested(_run)
 	_busy = false
 	_hand.enabled = true
 	_controls.rise()
@@ -326,7 +327,8 @@ func _take_run() -> void:
 	RunSave.clear()
 	SceneFlow.resumed = false
 	SceneFlow.resumed_story = []
-	_run = Rules.new_run({}, int(Shot.arg("seed")) if Shot.has_arg("seed") else null)
+	_run = Rules.new_run(PlayData.changes(), int(Shot.arg("seed")) if Shot.has_arg("seed") else null)
+	PlayData.began(_run)
 	ArenaBench.apply_set(_run)
 	SceneFlow.run = _run
 	_opening = _run.events
@@ -431,11 +433,13 @@ func _go_on() -> void:
 	if _run.phase == "end":
 		# The run is over: nothing is kept of it.
 		RunSave.clear()
+		PlayData.ended(_run)
 		# The ending screen has the run: no new run begins under it.
 		if SceneFlow.ended == _run:
 			return
 		# No ending screen took it: a new run begins on a clean page.
-		_run = Rules.new_run()
+		_run = Rules.new_run(PlayData.changes())
+		PlayData.began(_run)
 		SceneFlow.run = _run
 		t.run = _run
 		Sfx.hyde = _run.stance == "hyde"
@@ -465,6 +469,7 @@ func _go_to_place(events: Array) -> void:
 	await ArenaStory.dawn(t)
 	# The run is at rest at the place: it is kept as it arrives there.
 	RunSave.keep(_run, ArenaStory.told(_run))
+	PlayData.rested(_run)
 	SceneFlow.go_to_place()
 
 
