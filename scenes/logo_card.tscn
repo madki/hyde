@@ -1,0 +1,20 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/logo_card.gd" id="1"]
+[ext_resource type="Shader" path="res://shaders/logo_card.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://art/logo/logo_card.png" id="3"]
+[ext_resource type="Texture2D" path="res://art/bg/noise.png" id="4"]
+
+[sub_resource type="ShaderMaterial" id="1"]
+shader = ExtResource("2")
+shader_parameter/sheet = ExtResource("3")
+shader_parameter/noise_tex = ExtResource("4")
+
+[node name="LogoCard" type="ColorRect"]
+material = SubResource("1")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
