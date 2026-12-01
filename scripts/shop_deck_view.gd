@@ -146,7 +146,7 @@ func open(cards: Array, hyde_has_table: bool, picker: bool, heading: String, lea
 		card.rng_seed = int(entry.get("id", 0)) * 7 + 3
 		card.show_face(entry.get("key", ""), entry.get("ink", false) or (entry.get("t", "") == "factor" and hyde_has_table),
 				entry.get("name", ""), int(entry.get("chips", 0)), entry.get("text", ""),
-				int(entry.get("base", -1)), int(entry.get("gauge", -1)))
+				int(entry.get("base", -1)), int(entry.get("gauge", -1)), int(entry.get("craving", -1)))
 		if picker:
 			var can := bool(entry.get("ok", true))
 			card.dimmed = not can

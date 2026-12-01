@@ -423,7 +423,7 @@ func set_gauge(new_gauge: int) -> void:
 ## gauge.
 func set_craving(new_craving: int) -> void:
 	craving = new_craving
-	_pips.visible = not face_down and craving >= 0
+	_pips.visible = not face_down and ink and craving >= 0
 	_pips.queue_redraw()
 
 
@@ -495,7 +495,7 @@ func _refresh() -> void:
 	_glow_lines.set_shader_parameter("glow_colour", _light())
 	_disc.visible = not face_down
 	_disc.queue_redraw()
-	_pips.visible = not face_down and craving >= 0
+	_pips.visible = not face_down and ink and craving >= 0
 	_pips.queue_redraw()
 	_text.visible = not face_down and text != ""
 	_band.visible = _text.visible

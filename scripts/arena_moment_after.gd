@@ -134,6 +134,8 @@ static func _breed(t: ArenaTable, e: Dictionary) -> void:
 		await t.play(t.symbols.rollover.bind(sym, e.habit)))
 	grown(t, sym, "habit", ArenaCaptions.grows("rollover", RulesConfig.root_label(sym)))
 	var copy := t.card_data(e.id)
+	# The copy's pips are empty, as the gauge's are just after the rollover.
+	copy.craving = 0
 	ArenaMomentShift.hyde_joins(t)
 	t.moments.join_deck([copy], ArenaCaptions.joins("rollover", [copy.name]), t.symbols.sketch_place(sym), true,
 			ArenaMomentShift.joins_notice.bind(t, "rollover", 1, RulesConfig.root_label(sym)))
