@@ -287,6 +287,13 @@ static func _emit(run: RulesRun, e: Dictionary) -> void:
 	run.events.append(e)
 
 
+# Tells the run's listener, if it has one, of a move that was made: its name, then its
+# arguments after the run.
+static func _hear(run: RulesRun, entry: Array) -> void:
+	if run.heard.is_valid():
+		run.heard.call(entry)
+
+
 ## Begins the round `run.night` and `run.round` point at: shuffles the whole deck, deals, and
 ## applies what comes before the first play (night 4's forced shift, walking in full).
 ## Returns {ok, events}.
@@ -535,6 +542,7 @@ static func drink(run: RulesRun) -> Dictionary:
 	var ev := _arrive(run, "drink")
 	ev.brought = _bring_roots(run)
 	run.log.append(ev)
+	_hear(run, ["drink"])
 	return {"ok": true, "ev": ev, "events": events}
 
 
@@ -554,6 +562,7 @@ static func take_salt(run: RulesRun) -> Dictionary:
 	run.stored = 0
 	ev.brought = _bring_roots(run)
 	run.log.append(ev)
+	_hear(run, ["take_salt"])
 	return {"ok": true, "ev": ev, "events": events}
 
 
@@ -680,6 +689,8 @@ static func _play(run: RulesRun, ids: Array, bare: bool) -> Dictionary:
 	run.log.append(entry)
 	_settle(run, st, int(ev.score), str(ev.name), held, out)
 	out.phase = run.phase
+	if run.heard.is_valid():
+		_hear(run, ["play", ids.duplicate()])
 	return out
 
 
@@ -714,6 +725,7 @@ static func discard(run: RulesRun, ids: Array) -> Dictionary:
 	_to_discards(run, ids, "discard")
 	refill(run)
 	run.log.append({"t": "discard", "n": ids.size()})
+	_hear(run, ["discard", ids.duplicate()])
 	return {"ok": true, "events": events}
 
 
@@ -755,6 +767,7 @@ static func pass_play(run: RulesRun) -> Dictionary:
 			"notes": [Text.say("rules.log.nothing")]})
 	_settle(run, st, 0, RulesConfig.hand_name("pass"), run.hand.duplicate(), out)
 	out.phase = run.phase
+	_hear(run, ["pass_play"])
 	return out
 
 
@@ -842,6 +855,7 @@ static func give_up(run: RulesRun) -> Dictionary:
 	if run.phase != "play":
 		return {"ok": false, "reason": Text.say("rules.why.not_now")}
 	_end_round(run, {"how": "lost", "reason": "gaveup"})
+	_hear(run, ["give_up"])
 	return {"ok": true}
 
 
@@ -929,6 +943,7 @@ static func continue_result(run: RulesRun, pick: Variant = null) -> Dictionary:
 		_begin(run)
 		_enter_dawn(run)
 		events.append_array(run.events)
+	_hear(run, ["continue_result", pick])
 	return {"ok": true, "events": events}
 
 
@@ -1086,6 +1101,7 @@ static func alley_habit(run: RulesRun, sym: String) -> Dictionary:
 		return {"ok": false, "reason": can.why}
 	run.habit[sym] += run.dials.alley_habit
 	run.alley.habit = sym
+	_hear(run, ["alley_habit", sym])
 	return {"ok": true}
 
 
@@ -1109,6 +1125,7 @@ static func alley_instrument(run: RulesRun, key: String) -> Dictionary:
 		return {"ok": false, "reason": can.why}
 	run.instruments.append(key)
 	run.alley.inst = key
+	_hear(run, ["alley_instrument", key])
 	return {"ok": true}
 
 
@@ -1130,6 +1147,7 @@ static func alley_salt(run: RulesRun) -> Dictionary:
 	run.salt += 1
 	run.doses_bought += 1
 	run.alley.bought += 1
+	_hear(run, ["alley_salt"])
 	return {"ok": true}
 
 
@@ -1137,7 +1155,9 @@ static func alley_salt(run: RulesRun) -> Dictionary:
 static func alley_leave(run: RulesRun) -> Dictionary:
 	if run.phase != "alley":
 		return {"ok": false, "reason": Text.say("rules.why.not_now")}
-	return {"ok": true, "events": _next_night(run)}
+	var events := _next_night(run)
+	_hear(run, ["alley_leave"])
+	return {"ok": true, "events": events}
 
 
 # ---------- the laboratory ----------
@@ -1163,6 +1183,7 @@ static func buy_card(run: RulesRun, index: int) -> Dictionary:
 	run.sov -= int(o.price)
 	o.sold = true
 	run.cards.append(make_card(run, o.key, false))
+	_hear(run, ["buy_card", index])
 	return {"ok": true}
 
 
@@ -1189,6 +1210,7 @@ static func buy_instrument(run: RulesRun, index: int) -> Dictionary:
 	run.sov -= int(o.price)
 	o.sold = true
 	run.instruments.append(o.key)
+	_hear(run, ["buy_instrument", index])
 	return {"ok": true}
 
 
@@ -1199,6 +1221,7 @@ static func drop_instrument(run: RulesRun, key: String) -> Dictionary:
 	if not has_inst(run, key):
 		return {"ok": false, "reason": Text.say("rules.why.not_held")}
 	run.instruments.erase(key)
+	_hear(run, ["drop_instrument", key])
 	return {"ok": true}
 
 
@@ -1210,6 +1233,7 @@ static func buy_salt(run: RulesRun) -> Dictionary:
 	run.sov -= salt_cost(run, "lab")
 	run.salt += 1
 	run.doses_bought += 1
+	_hear(run, ["buy_salt"])
 	return {"ok": true}
 
 
@@ -1239,6 +1263,7 @@ static func strike(run: RulesRun, id: int) -> Dictionary:
 	run.sov -= strike_price(c)
 	run.cards.erase(c)
 	run.stats.struck += 1
+	_hear(run, ["strike", id])
 	return {"ok": true}
 
 
@@ -1246,4 +1271,6 @@ static func strike(run: RulesRun, id: int) -> Dictionary:
 static func leave_lab(run: RulesRun) -> Dictionary:
 	if run.phase != "lab":
 		return {"ok": false, "reason": Text.say("rules.why.not_now")}
-	return {"ok": true, "events": _next_night(run)}
+	var events := _next_night(run)
+	_hear(run, ["leave_lab"])
+	return {"ok": true, "events": events}
