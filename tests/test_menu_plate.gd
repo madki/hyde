@@ -110,3 +110,14 @@ func test_tails_change_at_once_with_flashes_reduced() -> void:
 	eq(plate.tail_reach(), MenuPlate.TAIL_HELD, "and at 8 px at once when held")
 	ArenaPace.reduce_flashes = was
 	plate.free()
+
+
+func test_a_plate_has_its_band_unless_told_otherwise() -> void:
+	var plate := _plate()
+	ok(plate.banded, "a plate is banded by default")
+	plate.banded = false
+	plate.notification(Control.NOTIFICATION_MOUSE_ENTER)
+	_click(plate, true)
+	eq(plate.state(), MenuPlate.State.HELD, "with no band it is still held while the button is down")
+	eq(plate.tail_reach(), MenuPlate.TAIL_HELD, "and shows it by its tails drawn in")
+	plate.free()

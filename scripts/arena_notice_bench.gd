@@ -12,6 +12,7 @@ extends Control
 ## For a screenshot: `tools/shot.sh /abs/out.png res://scenes/arena_notice_bench.tscn`, with
 ## `--show=<hyde|jekyll|change|ring|plain|most|salt>` for the notice (hyde by default),
 ## `--hyde` for his page under it, `--ink=<percent>` for how much of the page his ink takes,
+## `--plate=<chosen|held>` for the look of a plain note's plate (at rest by default),
 ## and `--wait=<seconds>` for when the still is taken after the notice is asked for (0.5 by
 ## default: it has come in).
 ##
@@ -48,6 +49,9 @@ func _ready() -> void:
 		return
 	if Shot.has_arg("shot"):
 		_show(Shot.arg("show") if Shot.has_arg("show") else "hyde")
+		var looks := {"chosen": MenuPlate.State.CHOSEN, "held": MenuPlate.State.HELD}
+		if looks.has(Shot.arg("plate")):
+			_notice.plate().pin_state(looks[Shot.arg("plate")])
 		await get_tree().create_timer(float(Shot.arg("wait")) if Shot.has_arg("wait") else 0.5).timeout
 	Shot.run_if_requested(self)
 
@@ -80,7 +84,7 @@ func _what(which: String) -> Dictionary:
 		"hyde":
 			return {
 				"title": "Hyde arrives",
-				"lines": ["His four Roots join your deck.", "An Ink Root scores only while he has the table."],
+				"lines": ["His four Vices join your deck.", "A Vice scores only while he has the table."],
 				"cards": [_root("lamp", true), _root("heart", true), _root("mirror", true), _root("lamp", true)],
 				"tone": "hyde",
 			}
@@ -93,7 +97,7 @@ func _what(which: String) -> Dictionary:
 			}
 		"change":
 			return {
-				"title": "He stains a Root",
+				"title": "He stains a Virtue",
 				"lines": ["Reason becomes Madness: his to play, and no longer yours."],
 				"cards": [_root("heart", false)],
 				"after": [_root("heart", true)],
@@ -102,7 +106,7 @@ func _what(which: String) -> Dictionary:
 		"ring":
 			return {
 				"title": "The draught",
-				"lines": ["Drink it and Hyde takes the table.", "The first drink brings his four Roots into your deck."],
+				"lines": ["Drink it and Hyde takes the table.", "The first drink brings his four Vices into your deck."],
 				"tone": "plain",
 				"at": _means.get_global_transform() * ArenaLayout.draught(_means.size),
 			}
@@ -115,7 +119,7 @@ func _what(which: String) -> Dictionary:
 			}
 		"most":
 			return {
-				"title": "Five Roots turn back at dawn",
+				"title": "Five Vices turn back at dawn",
 				"lines": ["A first line.", "A second line, which is long enough to say what a third would otherwise have to.", "A third line."],
 				"cards": [_root("lamp", true), _root("heart", true), _root("mirror", true), _root("lamp", true), _root("heart", true)],
 				"after": [_root("lamp", false), _root("heart", false), _root("mirror", false), _root("lamp", false), _root("heart", false)],
@@ -221,6 +225,29 @@ func _check() -> void:
 		await _send(code)
 		await _wait(ArenaNotice.OUT + 0.15)
 		say.call(not _notice.showing, "%s dismisses it" % ("a click" if code == KEY_NONE else "Enter"))
+
+	# A plain note answers as a dialog does, though its button is the plate.
+	for code: Key in [KEY_NONE, KEY_SPACE, KEY_ENTER]:
+		var name: String = {KEY_NONE: "a click", KEY_SPACE: "Space", KEY_ENTER: "Enter"}[code]
+		_show("ring")
+		await _wait(0.1)
+		say.call(_notice.plate().visible and not _notice.plate().banded,
+				"a plain note shows the plate, with no band")
+		await _send(code)
+		await _wait(0.05)
+		say.call(_notice.showing and _notice.modulate.a > 0.0,
+				"%s in a note's first %.2f s does not dismiss it" % [name, ArenaNotice.DEAF])
+		await _wait(ArenaNotice.DEAF)
+		await _send(code)
+		say.call(_notice.plate().state() == MenuPlate.State.HELD, "%s shows the plate held" % name)
+		await _wait(ArenaNotice.OUT + 0.15)
+		say.call(not _notice.showing, "%s dismisses a note" % name)
+	_show("jekyll")
+	await _wait(0.1)
+	say.call(not _notice.plate().visible, "a dialog has no plate")
+	await _wait(ArenaNotice.DEAF)
+	await _send(KEY_SPACE)
+	await _wait(ArenaNotice.OUT + 0.15)
 
 	ArenaPace.wait_for_me = false
 	var began := Time.get_ticks_msec()
