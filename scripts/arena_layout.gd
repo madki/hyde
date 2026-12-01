@@ -129,11 +129,6 @@ static func pile_discard(page: Vector2) -> Rect2:
 	return Rect2(hand(page).end.x + PILE_GAP, page.y - 144.0, PILE.x, PILE.y)
 
 
-## "Take none", at a reward: under the lower rule, in the hand's zone, which is empty then.
-static func reward_none(page: Vector2) -> Rect2:
-	return _centred(page, foot_rule(page) + 16.0, Vector2(150.0, 44.0))
-
-
 ## PLAY, with the plays left as a tally at its right end: the left of the pair of buttons
 ## under the hand, which is centred on the page's middle.
 static func controls_play(page: Vector2) -> Rect2:
@@ -210,7 +205,6 @@ static func zones(page: Vector2) -> Dictionary:
 		"caption": caption(page),
 		"stage": stage(page),
 		"hand": hand(page),
-		"reward_none": reward_none(page),
 		"pile_draw": pile_draw(page),
 		"pile_discard": pile_discard(page),
 		"controls_play": controls_play(page),
