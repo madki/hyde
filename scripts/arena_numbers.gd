@@ -175,6 +175,7 @@ var _discards_most := 0.0
 ## (a pressed button). The controls set them as their buttons change (`set_tally_look`).
 var _tally_colours: Array[Color] = [Palette.CHALK, Palette.CHALK]
 var _tally_drops: Array[float] = [0.0, 0.0]
+var _tally_leans: Array[bool] = [false, false]
 ## Before a drink: this many drops outlined, as the restraint would be stored. Before a dose
 ## of salt: the stored drops struck through.
 var _ghost_drops := 0
@@ -793,12 +794,14 @@ func _tally_left(i: int) -> float:
 
 
 ## How the tally of plays (0) or of discards (1) is drawn: its colour, whose alpha is how
-## strongly the whole tally shows, and how far down it is pushed, in pixels.
-func set_tally_look(i: int, colour: Color, drop: float) -> void:
-	if _tally_colours[i] == colour and _tally_drops[i] == drop:
+## strongly the whole tally shows, how far down it is pushed, in pixels, and whether it leans
+## forward with its button (ChalkButton.SLANT).
+func set_tally_look(i: int, colour: Color, drop: float, lean := false) -> void:
+	if _tally_colours[i] == colour and _tally_drops[i] == drop and _tally_leans[i] == lean:
 		return
 	_tally_colours[i] = colour
 	_tally_drops[i] = drop
+	_tally_leans[i] = lean
 	_tally_items[i].modulate.a = colour.a
 	_tally_items[i].queue_redraw()
 
@@ -856,6 +859,12 @@ func _draw_tally(i: int) -> void:
 	var pencil := Pencil.new(rng_seed + 1 + i)
 	pencil.colour = _tally_colours[i]
 	_tally(pencil, _tally_left(i), _tally_top(i), _plays if i == 0 else _discards)
+	if _tally_leans[i]:
+		# Its top shifted right round the middle of its height, as its button's box is.
+		var middle := _tally_top(i) + TALLY_HIGH * 0.5
+		var s := ChalkButton.SLANT
+		_tally_items[i].draw_set_transform_matrix(Transform2D(Vector2(1.0, 0.0), Vector2(-s, 1.0),
+				Vector2(s * middle, 0.0)))
 	pencil.draw(_tally_items[i])
 
 

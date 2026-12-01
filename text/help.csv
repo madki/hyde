@@ -44,4 +44,7 @@ help.picture.line.holds,Virtues ahead: the line holds.,Page 5's picture: over th
 help.picture.line.lost,Vices ahead when a round ends: the run is lost.,Page 5's picture: over the line with Vices ahead,80 chars
 help.picture.line.night,"A night: rounds 1 and 2, the scene, then dawn where the man at the table is.",Page 5's picture: over the night's road,80 chars
 help.foot.page,Page {page} of {pages},"At the foot of every page, on the left",80 chars
-help.foot.keys,The arrow keys turn the page. Esc closes.,"At the foot of every page, on the right",80 chars
+help.foot.keys,The arrow keys turn; Esc closes.,"At the foot of every page, on the right, between Close and Next",36 chars
+help.back,Back,"At the foot of every page, the tag that turns a page back",10 chars
+help.next,Next,"At the foot of every page, the tag that turns a page on",10 chars
+help.close,Close,"At the foot of every page, the plate that closes the book",14 chars

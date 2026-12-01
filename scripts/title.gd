@@ -155,6 +155,8 @@ func _open_settings_for_still() -> void:
 		Settings.set_reduce_flashes(true)
 	_panel.select(_rows.find(ROW_SETTINGS))
 	var sheet := SettingsSheet.open(self)
+	if Shot.has_arg("web"):
+		sheet.show_web_rows()
 	if not Shot.arg("settings").is_empty():
 		sheet.select(int(Shot.arg("settings")))
 
@@ -180,7 +182,8 @@ func _show_rows(first: Array[String], keep: bool = true) -> void:
 	_rows = rows
 	var given: Array = []
 	for key in rows:
-		given.append({text = Text.say(key)})
+		# The first is the way on: Press SHIFT, then Begin or Resume.
+		given.append({text = Text.say(key), forward = given.is_empty()})
 	_panel.set_rows(given, keep)
 
 

@@ -52,13 +52,16 @@ const SCROLL_KEYS: Array[Key] = [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_PAGE
 const CREAM := Palette.CHALK
 const DIM := Palette.CHALK_3
 
+## The close mark's square box, in pixels.
+const CLOSE := 36.0
+
 var t: ArenaTable
 
 var _shade := ColorRect.new()
 ## Headings, rule and close mark: they come and go with the shade.
 var _chrome := Control.new()
 var _rule := ColorRect.new()
-var _close_mark := Button.new()
+var _close_mark := ChalkButton.new()
 var _flight := Control.new()
 var _sections: Array[_Section] = []
 var _active := 0
@@ -85,17 +88,14 @@ func _init() -> void:
 	_rule.color = Color(Palette.RULE, 0.9)
 	_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_close_mark.text = "×"
-	_close_mark.focus_mode = Control.FOCUS_NONE
 	_close_mark.tooltip_text = Text.say("hover.tooltip.close")
-	_close_mark.add_theme_font_override("font", font)
 	_close_mark.add_theme_font_size_override("font_size", 26)
-	_close_mark.add_theme_color_override("font_color", Palette.CHALK_2)
-	_close_mark.add_theme_color_override("font_hover_color", CREAM)
-	_close_mark.add_theme_color_override("font_pressed_color", CREAM)
-	_close_mark.add_theme_color_override("font_outline_color", Color(Palette.OUTLINE, 0.9))
-	_close_mark.add_theme_constant_override("outline_size", 5)
-	for state: String in ["normal", "hover", "pressed", "focus"]:
-		_close_mark.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	ArenaControls.dress_dark(_close_mark)
+	# The mark is centred in its square box: no inset for a word.
+	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		var box := _close_mark.get_theme_stylebox(state) as StyleBoxFlat
+		box.content_margin_left = 0.0
+		box.content_margin_right = 0.0
 	_close_mark.pressed.connect(close)
 	_flight.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_flight.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -125,6 +125,7 @@ func open(which: String) -> void:
 	_going = false
 	_clear_flight()
 	_active = 1 if which == "discards" else 0
+	_close_mark.lean(t.hyde())
 	var run := t.run
 	# Shuffled anew each time it is looked at: the pile's own order is never shown. The
 	# shuffle is the view's, not the run's.
@@ -341,7 +342,7 @@ func _light() -> void:
 
 
 # Two halves of the page, the draw pile's at the left; the headings over them, the rule
-# between, and the close mark at the top right.
+# between, and the close mark at the right, under the corner's tags.
 func _lay_out() -> void:
 	var margin := ArenaLayout.MARGIN
 	var width := minf(size.x, ArenaLayout.FRAME_MAX) - margin * 2.0
@@ -361,8 +362,10 @@ func _lay_out() -> void:
 		section.lay_out()
 	_rule.position = Vector2(left + half + between * 0.5 - 1.0, top - 34.0)
 	_rule.size = Vector2(2.0, foot - top + 34.0)
-	_close_mark.size = Vector2(40.0, 40.0)
-	_close_mark.position = Vector2(size.x - margin * 0.5 - 40.0, 10.0)
+	# The close mark stands in the gutter right of the discards, under the corner's tags.
+	var gutter := size.x - left - width
+	_close_mark.size = Vector2(CLOSE, CLOSE)
+	_close_mark.position = Vector2(left + width + (gutter - CLOSE) * 0.5, top - 8.0)
 
 
 func _process(delta: float) -> void:

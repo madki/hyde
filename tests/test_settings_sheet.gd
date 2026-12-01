@@ -100,3 +100,14 @@ func test_quit_game_comes_before_close_and_quits() -> void:
 	_key(sheet, KEY_ESCAPE)
 	screen.free()
 	settings.free()
+
+
+func test_a_still_of_the_webs_rows_leaves_out_quit_game_and_the_game_can_still_quit() -> void:
+	var screen := Control.new()
+	var sheet := SettingsSheet.open(screen)
+	sheet.show_web_rows()
+	eq(sheet.row_at(6), SettingsSheet.Row.CLOSE, "Close is the seventh row")
+	eq(sheet.row_at(7), -1, "and nothing after it")
+	ok(SettingsSheet.can_quit(), "a desktop build can quit all the same")
+	sheet.close()
+	screen.free()

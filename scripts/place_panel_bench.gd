@@ -14,7 +14,8 @@ extends Control
 ## - `--again`: the rows are given a second time, as after a purchase.
 ## - `--keys=ddue`: keys pressed as a player would, in turn: d Down, u Up, e Enter,
 ##   x Escape. `--wheel=3`: the mouse wheel turned that many steps down (negative: up) over
-##   the panel. `--point=200,300`: the pointer moved there, and `--click` a click there.
+##   the panel. `--point=200,300`: the pointer moved there, and `--click` a click there
+##   (`--hold`: pressed and not let go, to see a held row).
 ## - `--narrow`: the panel at its least width; `--loose`: rows as far apart as the title's.
 
 const NOTE := "Up and Down to choose, Enter to take"
@@ -169,6 +170,10 @@ func _play_input() -> void:
 		key.keycode = KEYS[letter]
 		key.pressed = true
 		Input.parse_input_event(key)
+		# Let go too: Enter takes a row as it is let go.
+		var up := key.duplicate() as InputEventKey
+		up.pressed = false
+		Input.parse_input_event(up)
 	var point := _panel.position + Vector2(_panel.size.x * 0.5, _panel.size.y * 0.6)
 	var given := Shot.arg("point").split(",")
 	if given.size() == 2:
@@ -190,3 +195,8 @@ func _play_input() -> void:
 		button.position = point
 		button.global_position = point
 		Input.parse_input_event(button)
+		if pressed == MOUSE_BUTTON_LEFT and not Shot.has_arg("hold"):
+			# A click is let go over the same row; `--hold` keeps it down, to see a held row.
+			var up := button.duplicate() as InputEventMouseButton
+			up.pressed = false
+			Input.parse_input_event(up)

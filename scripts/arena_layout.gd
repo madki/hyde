@@ -50,7 +50,7 @@ static func goal(page: Vector2) -> Rect2:
 
 ## The sovereigns.
 static func sovereigns(page: Vector2) -> Rect2:
-	return _from_right(page, MARGIN, 44.0, Vector2(80.0, 44.0))
+	return _from_right(page, MARGIN, 54.0, Vector2(80.0, 36.0))
 
 
 ## The scene's twist, between the goal and the sovereigns.
@@ -85,13 +85,6 @@ static func instruments(page: Vector2, rows: int = 1) -> Rect2:
 ## The salt.
 static func salt(page: Vector2) -> Rect2:
 	return _from_right(page, MARGIN, 306.0, Vector2(230.0, 44.0))
-
-
-# --- The edges ----------------------------------------------------------------------------
-
-## A place on the right edge, on the window's own edge: the help's "?" lies under it.
-static func tab_right(page: Vector2) -> Rect2:
-	return Rect2(page.x - 34.0, 140.0, 34.0, 110.0)
 
 
 # --- The centre, from the top down --------------------------------------------------------
@@ -212,7 +205,6 @@ static func zones(page: Vector2) -> Dictionary:
 		"draught": draught(page),
 		"instruments": instruments(page),
 		"salt": salt(page),
-		"tab_right": tab_right(page),
 		"balance": balance(page),
 		"readout": readout(page),
 		"caption": caption(page),
