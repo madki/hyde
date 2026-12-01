@@ -85,3 +85,5 @@ notices.run_over,{ending}.  The run is over: press a key for a new one.,The run 
 notices.a,a {name},"A card's name with its article, before a consonant, as in “a Piety”",24 chars
 notices.an,an {name},"A card's name with its article, before a vowel, as in “an Impulse”",24 chars
 notices.count,{n} {name},"More than one card of a name, as in “two Corruption”",24 chars
+notices.notice.skip,Skip all,"The tag beside Continue on a first night's note: no more notes are shown",14 chars
+notices.notice.skip_hint,click or Space continues · Esc skips every note,"Under the buttons of a first night's note, in place of the notice's hint",48 chars

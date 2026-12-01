@@ -6,6 +6,9 @@ class_name ArenaFirsts
 ## (by a click meant to hurry the move before it) is owed once more, and is then kept as shown
 ## however soon it is dismissed. It is not shown again at the very next move.
 ##
+## Every note has a Skip tag beside its button (ArenaNotice's `skip`): pressed, or Esc, and
+## every note counts as shown (`skip_all`), this one and those still to come.
+##
 ## The notes are in NOTES, one entry for each note, in the order they are weighed:
 ##
 ## - `key`: the name it is remembered by. Two entries with one key are two wordings of one
@@ -14,8 +17,9 @@ class_name ArenaFirsts
 ## - `rings`: the zone of the page (ArenaLayout.zones) the notice rings.
 ## - `urgent`: the player cannot play on well without it. See the pacing below.
 ##
-## The words are rows of text/teach.csv: `teach.<key>.title`, `teach.<key>.1`, `.2`, and for a
-## note with two wordings `teach.<key>.<when>.title` and its lines (see `words`). A name in
+## The words are rows of text/teach.csv: `teach.<key>.title` and `teach.<key>.1` (one line,
+## kept short; a `.2` would be shown under it), and for a note with two wordings
+## `teach.<key>.<when>.title` and its line (see `words`). A name in
 ## braces is filled in from the run (see `values`), so a number is never written there.
 ##
 ## The arena calls `show_due` when a move has been played back. Pacing, so that a first round
@@ -94,7 +98,10 @@ static func show_due(t: ArenaTable, events: Array) -> void:
 	var what := sheet(note, table, t.run.dials, t.arena.size)
 	t.beats.add_choice(func() -> void: await notice.show_notice(what))
 	await t.beats.run()
-	dismissed(note.key, notice.shown_for)
+	if notice.skipped:
+		skip_all()
+	else:
+		dismissed(note.key, notice.shown_for)
 
 
 ## The note to show after a move with these `events` has left `table` as it is, or an empty
@@ -181,7 +188,8 @@ static func sheet(note: Dictionary, table: Dictionary, dials: RulesDials, page: 
 	while TranslationServer.translate("teach." + part + str(n)) != "teach." + part + str(n):
 		lines.append(Text.say("teach." + part + str(n), filled))
 		n += 1
-	var what := {"title": Text.say("teach." + part + "title", filled), "lines": lines, "tone": "plain"}
+	var what := {"title": Text.say("teach." + part + "title", filled), "lines": lines, "tone": "plain",
+			"skip": true, "hint": Text.say("notices.notice.skip_hint")}
 	var zones := ArenaLayout.zones(page)
 	if zones.has(note.get("rings", "")):
 		what.at = zones[note.rings]
@@ -244,6 +252,15 @@ static func seen() -> Dictionary:
 ## Remembers that the note `key` has been shown.
 static func mark(key: String) -> void:
 	seen()[key] = true
+	_save()
+
+
+## The player has skipped the notes: every one counts as shown, as if each had been read.
+static func skip_all() -> void:
+	for note: Dictionary in NOTES:
+		seen()[note.key] = true
+	_unread = {}
+	_again = ""
 	_save()
 
 

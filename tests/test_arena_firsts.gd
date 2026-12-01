@@ -34,13 +34,14 @@ func test_the_table_of_notes_is_well_formed() -> void:
 		keys[note.key] = true
 		ok(zones.has(note.rings), "%s rings a zone of the page" % note.key)
 		var what := ArenaFirsts.sheet(note, table, run.dials, Vector2(1152.0, 648.0))
-		ok(what.lines.size() in [1, 2], "%s has one line or two" % note.key)
+		eq(what.lines.size(), 1, "%s has one line" % note.key)
+		ok(what.get("skip", false), "%s can be skipped" % note.key)
 		eq(what.tone, "plain", "%s is a plain notice" % note.key)
 		ok(what.at == zones[note.rings], "%s is rung where its zone lies" % note.key)
 		for text: String in [what.title] + what.lines:
 			ok(not text.strip_edges().is_empty(), "%s: no empty line" % note.key)
 			ok(not "{" in text and not "}" in text, "%s: every name in braces is filled in: %s" % [note.key, text])
-			ok(text.length() <= 150, "%s: a line of %d letters is too long" % [note.key, text.length()])
+			ok(text.length() <= 110, "%s: a line of %d letters is too long" % [note.key, text.length()])
 	eq(keys.keys(), KEYS, "the notes, in their order")
 
 
@@ -50,10 +51,10 @@ func test_the_numbers_in_the_words_are_the_runs() -> void:
 	var by_key := {}
 	for note: Dictionary in ArenaFirsts.NOTES:
 		by_key[note.key] = ArenaFirsts.sheet(note, table, run.dials, Vector2(1152.0, 648.0))
-	ok("your 6 plays" in by_key.goal.lines[1], "the goal's note counts the run's plays")
-	ok(ArenaMomentRound.thousands(int(table.target)) in by_key.goal.lines[1], "and names the round's target")
-	ok("Fill all 7" in by_key.restraint.lines[1], "restraint's note has the run's limit")
-	ok("3 Scale a drop" in by_key.stored.lines[1], "the stored restraint's note has its pay")
+	ok("in 6 plays" in by_key.goal.lines[0], "the goal's note counts the run's plays")
+	ok(ArenaMomentRound.thousands(int(table.target)) in by_key.goal.lines[0], "and names the round's target")
+	ok("Fill all 7" in by_key.restraint.lines[0], "restraint's note has the run's limit")
+	ok("3 Scale a drop" in by_key.stored.lines[0], "the stored restraint's note has its pay")
 
 
 func test_what_is_owed_at_the_first_deal_and_the_first_plays() -> void:
@@ -162,6 +163,21 @@ func test_a_note_is_shown_once_kept_and_can_be_cleared() -> void:
 		ArenaFirsts.forget_loaded()
 		eq(ArenaFirsts.seen(), {}, "cleared: nothing is kept")
 		eq(ArenaFirsts.take(table, run.events).key, "goal", "and the goal is shown again"))
+
+
+func test_skipped_notes_all_count_as_shown_and_can_be_cleared() -> void:
+	_with_own_file(func() -> void:
+		var run := _first_deal()
+		var table := RulesView.table(run)
+		eq(ArenaFirsts.offer(table, run.events).key, "goal", "the goal is offered")
+		ArenaFirsts.skip_all()
+		for key: String in KEYS:
+			ok(ArenaFirsts.seen().has(key), "skipped: %s counts as shown" % key)
+		eq(ArenaFirsts.offer(table, []), {}, "so no note is offered after")
+		ArenaFirsts.forget_loaded()
+		eq(ArenaFirsts.seen().size(), KEYS.size(), "and that is kept for a later run")
+		ArenaFirsts.clear()
+		eq(ArenaFirsts.offer(table, run.events).key, "goal", "cleared: the notes are shown again"))
 
 
 func test_a_note_dismissed_unread_is_owed_again() -> void:
