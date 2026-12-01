@@ -114,8 +114,7 @@ class Tag:
 			_boxes[state] = _chalk.get_theme_stylebox(state)
 		_word = _chalk.get_theme_color("font_color")
 		_word_lit = _chalk.get_theme_color("font_hover_color")
-		size = Vector2(maxf(CHALK_BOX.x, _chalk.get_minimum_size().x), CHALK_BOX.y)
-		_chalk.size = size
+		_fit()
 		add_child(_chalk)
 		_show()
 
@@ -123,6 +122,22 @@ class Tag:
 	func lean(on: bool) -> void:
 		if _chalk != null:
 			_chalk.lean(on)
+			_fit()
+
+	## How far the drawn box reaches past the tag's right edge: a leaning top corner's shift.
+	func reach() -> float:
+		if _chalk == null:
+			return 0.0
+		var corners := _chalk.corners(Rect2(Vector2.ZERO, size))
+		var furthest := 0.0
+		for corner: Vector2 in corners:
+			furthest = maxf(furthest, corner.x)
+		return furthest - size.x
+
+	# The tag and its button as wide as the word in its present face needs (Hyde's is heavier).
+	func _fit() -> void:
+		size = Vector2(maxf(CHALK_BOX.x, _chalk.get_minimum_size().x), CHALK_BOX.y)
+		_chalk.size = size
 
 	func _show() -> void:
 		if _chalk != null:
@@ -170,16 +185,19 @@ func chalk() -> void:
 func lean(on: bool) -> void:
 	for tag: Tag in _tags:
 		tag.lean(on)
+	_lay_out()
 
 
-# Help, then Settings at the right; the drawn tag or button EDGE from the top and right edges.
+# Help, then Settings at the right; the drawn tag or button EDGE from the top and right edges,
+# a leaning button's from its furthest corner.
 func _lay_out() -> void:
 	var width := _tags[0].size.x + GAP + _tags[1].size.x
 	_tags[1].position = Vector2(width - _tags[1].size.x, 0.0)
 	var high := _tags[0].size.y
 	var out := EDGE - (HIT - HEIGHT) * 0.5 if high == HIT else EDGE
-	offset_left = -EDGE - width
-	offset_right = -EDGE
+	var right := EDGE + _tags[1].reach()
+	offset_left = -right - width
+	offset_right = -right
 	offset_top = out
 	offset_bottom = out + high
 
