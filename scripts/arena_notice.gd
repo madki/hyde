@@ -329,6 +329,8 @@ func _build() -> void:
 	_cards = _make_cards(_what.get("cards", []))
 	_after = _make_cards(_what.get("after", []))
 	_dress_button()
+	# A new notice's plate answers the pointer again (a press before pinned it held).
+	_plate.pin_state(-1)
 	_ring = _what.get("at", Rect2())
 
 
@@ -364,7 +366,6 @@ func _dress_button() -> void:
 	var plain: bool = _tone.button.a == 0.0
 	_button.visible = not plain
 	_plate.visible = plain
-	_plate.pin_state(-1)
 	if plain:
 		return
 	ArenaControls.dress_filled(_button, _tone.button)

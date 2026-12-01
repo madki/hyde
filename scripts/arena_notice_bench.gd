@@ -240,6 +240,10 @@ func _check() -> void:
 		await _wait(ArenaNotice.DEAF)
 		await _send(code)
 		say.call(_notice.plate().state() == MenuPlate.State.HELD, "%s shows the plate held" % name)
+		_notice.lean(true)
+		_notice.lean(false)
+		say.call(_notice.plate().state() == MenuPlate.State.HELD,
+				"a change of who has the table while it leaves keeps the plate held")
 		await _wait(ArenaNotice.OUT + 0.15)
 		say.call(not _notice.showing, "%s dismisses a note" % name)
 	_show("jekyll")
