@@ -217,8 +217,18 @@ func test_on_the_arena_the_pair_is_two_chalk_buttons_that_lean_with_the_table() 
 	_pair.lean(true)
 	ok(help.leaning and settings.leaning, "leaning while Hyde has it")
 	ok((help.get_theme_stylebox("hover") as StyleBoxFlat).skew.x > 0.0, "boxes and all")
+	# Leaning, Settings' furthest corner (its heavier word may widen it) keeps EDGE from the right.
+	var tag: CornerTags.Tag = _pair._tags[1]
+	var furthest := -INF
+	for corner: Vector2 in settings.corners(Rect2(tag.position, tag.size)):
+		furthest = maxf(furthest, corner.x)
+	ok(tag.reach() > 0.0, "the leaning top corner reaches past the box")
+	eq(_pair.offset_left + furthest, _pair.offset_right + tag.reach(), "the pair is laid by it")
+	eq(_pair.offset_right + tag.reach(), -CornerTags.EDGE, "EDGE from the right edge")
+	eq(settings.size.x, tag.size.x, "the button no wider than its tag")
 	_pair.lean(false)
 	ok(not help.leaning and not settings.leaning, "upright again")
+	eq(_pair.offset_right, -CornerTags.EDGE, "and laid as before")
 	# The same keys and clicks as the tags.
 	_pair.opened.connect(func(sheet: SettingsSheet) -> void: _sheet = sheet)
 	ok(_click(1), "a click on Settings is the pair's")
