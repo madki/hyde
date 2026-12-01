@@ -2,9 +2,10 @@ extends "res://tests/case.gd"
 ## The corner's pair over a screen that takes Escape itself, as the table does (Escape puts the
 ## held cards back): F2 opens the settings sheet, Escape closes it and leaves the cards held;
 ## with the sheet closed, Escape is the screen's again. F1 opens the help book, and while it is
-## open the pair lets F1 pass to it. The tests have no running tree, so a key is given as the
-## window gives it: to the open sheet's input, else to the pair's, else to the screen's
-## unhandled input. (The table itself is not made here: a new one gives up the
+## open F1 closes it. While a book is open, the pair's own or the screen's, Settings (by F2 or
+## a click) closes it and opens the sheet, and Help closes it. The tests have no running tree,
+## so a key is given as the window gives it: to the open sheet's input, else to the pair's,
+## else to the screen's unhandled input. (The table itself is not made here: a new one gives up the
 ## kept run.)
 
 
@@ -68,7 +69,7 @@ func test_f2_opens_the_sheet_and_escape_closes_it_with_the_cards_still_held() ->
 	_screen.free()
 
 
-func test_f1_opens_the_help_book_and_then_lets_f1_pass_to_it() -> void:
+func test_f1_opens_the_help_book_and_f1_closes_it() -> void:
 	_screen = Screen.new()
 	_pair = CornerTags.add_to(_screen, Palette.JEKYLL)
 	var book: HelpBook = _screen.get_child(0)
@@ -79,8 +80,8 @@ func test_f1_opens_the_help_book_and_then_lets_f1_pass_to_it() -> void:
 	key.pressed = true
 	ok(_pair.take_key(key), "F1 is the pair's")
 	ok(book.is_open(), "and opens the book")
-	ok(not _pair.take_key(key), "with the book open, F1 is left to the book")
-	book.close()
+	ok(_pair.take_key(key), "with the book open, F1 is the pair's too")
+	ok(not book.is_open(), "and closes the book")
 	key.keycode = KEY_F2
 	ok(_pair.take_key(key), "F2 is the pair's")
 	key.keycode = KEY_F1
@@ -101,4 +102,70 @@ func test_the_screens_own_book_is_opened_instead() -> void:
 	eq(_screen.get_child_count(), 1, "no book of the pair's")
 	ok(_pair.open_help(), "Help opens the screen's own book")
 	eq(asked[0], 1, "once")
+	_screen.free()
+
+
+# A click on the pair's tag (0 Help, 1 Settings): a press and a release over it. True if the
+# pair took both.
+func _click(tag: int) -> bool:
+	var at: Vector2 = _pair._tags[tag].get_global_rect().get_center()
+	var took := true
+	for pressed: bool in [true, false]:
+		var button := InputEventMouseButton.new()
+		button.button_index = MOUSE_BUTTON_LEFT
+		button.pressed = pressed
+		button.position = at
+		took = _pair.take_click(button) and took
+	return took
+
+
+func _close_sheets() -> void:
+	for sheet: Node in _screen.find_children("", "SettingsSheet", true, false):
+		sheet.close()
+
+
+# Settings over an open book, by F2 and by a click, and Help over it: the same whichever
+# book it is.
+func _check_over_the_book(book: HelpBook, which: String) -> void:
+	ok(_pair.open_help() and book.is_open(), which + ": Help opens the book")
+	_press(KEY_F2)
+	ok(not book.is_open(), which + ": F2 closes the book")
+	ok(SettingsSheet.is_open(), which + ": and opens the sheet")
+	_close_sheets()
+	ok(_pair.open_help() and book.is_open(), which + ": the book again")
+	ok(_click(1), which + ": a click on Settings is the pair's")
+	ok(not book.is_open(), which + ": and closes the book")
+	ok(SettingsSheet.is_open(), which + ": and opens the sheet")
+	_close_sheets()
+	ok(not SettingsSheet.is_open(), which + ": the sheet is closed")
+	ok(_pair.open_help() and book.is_open(), which + ": the book once more")
+	ok(_click(0), which + ": a click on Help is the pair's")
+	ok(not book.is_open(), which + ": and closes the book")
+	ok(not SettingsSheet.is_open(), which + ": and opens no sheet")
+	ok(_pair.open_help() and book.is_open(), which + ": and the book a last time")
+	_press(KEY_F1)
+	ok(not book.is_open(), which + ": F1 closes it")
+
+
+func test_settings_over_the_pairs_own_book_closes_it_and_opens_the_sheet() -> void:
+	_screen = Screen.new()
+	_pair = CornerTags.add_to(_screen, Palette.JEKYLL)
+	_pair.opened.connect(func(sheet: SettingsSheet) -> void: _sheet = sheet)
+	_check_over_the_book(_screen.get_child(0), "the pair's book")
+	_screen.free()
+
+
+func test_settings_over_the_screens_own_book_closes_it_and_opens_the_sheet() -> void:
+	# As in the arena: the book lies deeper in the screen, and the screen opens it.
+	_screen = Screen.new()
+	var views := Control.new()
+	var book := HelpBook.new()
+	views.add_child(book)
+	_screen.add_child(views)
+	_pair = CornerTags.add_to(_screen, Palette.JEKYLL, false, null,
+			func() -> bool:
+				book.open()
+				return true)
+	_pair.opened.connect(func(sheet: SettingsSheet) -> void: _sheet = sheet)
+	_check_over_the_book(book, "the screen's book")
 	_screen.free()

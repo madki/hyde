@@ -77,7 +77,6 @@ var leave_button := MenuPlate.new()
 var _place := ""
 var _sovereigns := -1
 var _salt := -1
-var _next := ""
 var _headings: Array = []
 var _dividers: Array = []
 ## The paper, which keeps the blot inside its edge, and the writing over it.
@@ -124,7 +123,6 @@ func set_purse(sovereigns: int, salt: int = -1) -> void:
 
 ## The night to come, written after "Leave" on the button, or "" for none.
 func set_leave(next: String) -> void:
-	_next = next
 	leave_button.note = next
 
 
