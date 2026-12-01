@@ -5,6 +5,8 @@ screens.title.begin,Begin,"The title menu, to start a new run",14 chars
 screens.title.help,How to play,"The title menu, opens the help book",14 chars
 screens.title.settings,Settings,"The title menu, opens the settings",14 chars
 screens.title.quit,Quit,"The title menu on a desktop, quits the game",14 chars
+screens.corner.help,Help,"The tag in the corner of the table, the shops and the ending that opens the help book",10 chars
+screens.corner.settings,Settings,"The tag in the corner of the table, the shops and the ending that opens the settings",10 chars
 screens.settings.heading,Settings,"The settings sheet, its heading",30 chars
 screens.settings.music,Music,"The settings sheet, the music volume row",14 chars
 screens.settings.effects,Effects,"The settings sheet, the sound effects volume row",14 chars

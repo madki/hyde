@@ -128,7 +128,7 @@ func _ready() -> void:
 	var presses := Presses.new()
 	presses.on_press = _on_press
 	add_child(presses)
-	SettingsCog.add_to(self, Palette.CHALK, SURVIVOR[id])
+	CornerTags.add_to(self, SURVIVOR[id], SURVIVOR[id] == Palette.HYDE, run.dials if run else null)
 	_letter.completed.connect(_on_letter_whole)
 	if Shot.has_arg("shot"):
 		_begin()

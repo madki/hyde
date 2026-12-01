@@ -38,12 +38,12 @@ const STRIKE_HEADING := "screens.lab.strike.heading"
 const STRIKE_LEAD := "screens.lab.strike.lead"
 const LINE_SIZE := 12
 ## Under the row of the dawn's line and the rack.
-const RACK_GAP := 6.0
+const RACK_GAP := 2.0
 ## The room the rack's words take, at the rack's left.
 const HELD_WORDS := 84.0
 ## Under the deck's strip, and under the row of cards.
-const STRIP_GAP := 12.0
-const ROW_GAP := 22.0
+const STRIP_GAP := 6.0
+const ROW_GAP := 12.0
 ## The room kept between the instruments' group and the service's, for the rule.
 const DIVIDER_ROOM := 20.0
 ## The most room between two small slots.
@@ -85,7 +85,7 @@ func _ready() -> void:
 	_sheet.tone = "jekyll"
 	_sheet.set_place(Text.say(HEADING))
 	_sheet.leave.connect(_leave)
-	SettingsCog.add_to(self, Palette.JEKYLL, Palette.JEKYLL, _sheet)
+	CornerTags.add_to(self, Palette.JEKYLL, false, _run.dials if _run else null)
 	var place: Variant = RulesView.place(_run) if _run != null else null
 	if place == null:
 		_sheet.leave_button.grab_focus()
