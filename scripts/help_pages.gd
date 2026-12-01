@@ -49,6 +49,10 @@ static func page_for(table: Dictionary, gauge_last: bool) -> int:
 	return 1
 
 
+## The row that counts a round's discards: with one a round its `.one` row is said.
+const DISCARDS_ROW := "help.2.3"
+
+
 ## The heading of page `number`.
 static func title(number: int) -> String:
 	return Text.say("help." + str(number) + ".title")
@@ -61,7 +65,8 @@ static func words(number: int, dials: RulesDials) -> Array[String]:
 	var out: Array[String] = []
 	var key := "help." + str(number) + "." + str(out.size() + 1)
 	while TranslationServer.translate(key) != key:
-		out.append(Text.say(key, filled))
+		# One discard a round is said without its number.
+		out.append(Text.say(key + ".one" if key == DISCARDS_ROW and dials.discards == 1 else key, filled))
 		key = "help." + str(number) + "." + str(out.size() + 1)
 	return out
 

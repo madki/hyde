@@ -13,6 +13,8 @@ notices.controls.no_plays,No plays left.,The pointer rests on PLAY when the roun
 notices.controls.choose_hand,Choose cards for a hand.,The pointer rests on PLAY with no cards chosen,60 chars
 notices.controls.no_discards,No discards left.,The pointer rests on DISCARD when the round has no discards left,60 chars
 notices.controls.choose_discard,Choose cards to discard.,The pointer rests on DISCARD with no cards chosen,60 chars
+notices.controls.discard_one,Discard one card at a time.,The pointer rests on DISCARD with more than one card chosen when a discard takes only one,60 chars
+notices.controls.discard_most,Discard up to {max} cards.,The pointer rests on DISCARD with more cards chosen than a discard takes,60 chars
 notices.pop.mult,+{mult} Scale,A play is scored: the Scale a step adds rises over the card,24 chars
 notices.pop.hunted,(hunted),A play is scored: beside the hand's name when it is a hunted hand,24 chars
 notices.pop.temper,+{chips} Control,A play is scored: the Impact a Virtue's Control adds rise over the card,24 chars

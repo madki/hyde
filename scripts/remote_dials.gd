@@ -18,6 +18,14 @@ const LIMITS := {
 	"salt_rise": [0, 3],
 	"unused_play_pay": [0, 3],
 	"alley_markup": [0, 5],
+	"plays": [3, 6],
+	# DISCARD has room for five tally marks beside its word, and the Hearth adds one.
+	"discards": [1, 4],
+	"max_discard": [1, 5],
+	"habit_chips": [0, 40],
+	"habit_mult": [1, 6],
+	"temper_chips": [0, 40],
+	"temper_mult": [0, 4],
 }
 
 

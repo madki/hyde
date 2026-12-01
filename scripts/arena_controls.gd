@@ -49,6 +49,10 @@ var _warning := Label.new()
 var _numbers: ArenaNumbers
 ## What the rules say: Pass is offered; why PLAY and DISCARD cannot be pressed ("" if they can).
 var _passing := false
+## The most cards one discard takes: the rules' dial `max_discard`. With more chosen DISCARD
+## is off and says why. 0: no limit is known.
+var max_discard := 0
+
 var _play_why := Text.say("notices.not_now")
 var _discard_why := Text.say("notices.not_now")
 ## The chosen play would make him break out.
@@ -134,6 +138,9 @@ func show_table(table: Dictionary, chosen: int) -> void:
 		_discard_why = Text.say("notices.controls.no_discards")
 	elif chosen < 1:
 		_discard_why = Text.say("notices.controls.choose_discard")
+	elif max_discard > 0 and chosen > max_discard:
+		_discard_why = Text.say("notices.controls.discard_one") if max_discard == 1 \
+				else Text.say("notices.controls.discard_most", {"max": max_discard})
 	_discard.tooltip_text = _discard_why
 	_apply()
 

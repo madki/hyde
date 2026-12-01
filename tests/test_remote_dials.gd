@@ -52,7 +52,7 @@ func test_a_wrong_text_gives_no_changes() -> void:
 		"changes that are a number": _text(1),
 		"changes that are null": _text(null),
 		"an unknown name": _text({"no_such_number": 1}),
-		"a number that is the game's but not in the table": _text({"plays": 5}),
+		"a number that is the game's but not in the table": _text({"hand_size": 9}),
 		"another of them": _text({"round_pay": 4}),
 		"a value that is a string": _text({"salt_start": "5"}),
 		"a value that is true": _text({"salt_start": true}),

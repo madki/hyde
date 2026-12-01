@@ -13,6 +13,13 @@ class_name ArenaBench
 ##   `plays`, `discards`, `score`, `sov`, `salt`, `stance`, `hyde_arrived` (0 or 1), and
 ##   `night` and `round` (from 0), which begin that round anew; `craving_lamp`, `habit_heart`,
 ##   `temper_mirror` and so on for a gauge; `inst:<key>` to hold an instrument (once for each).
+## - `--dials=<name>:<value>,...`: numbers of the rules (RulesDials) the new run is made with,
+##   over any the server gave: `plays:6,discards:1`. For a still of the table at a number's
+##   least or most. A name or a value the rules do not take is reported and left out.
+## - `--gauge=<symbol>[/<part>]`: for a still, the note of that gauge open when the moves are
+##   over, as under the pointer: `heart/habit`, `lamp/temper`, or the meter without a part.
+## - `--book[=<page>]`: for a still, the help book open over the table when the moves are over,
+##   at the page that fits the moment or turned to that page.
 ## - `--hand=<card>,...`: the cards of the first hand, in place of those dealt: `lamp`,
 ##   `heart`, `mirror` for a Paper Root, with `*` after it for its Ink twin, and `cup`, `eye`,
 ##   `lock`, `pen`, `cane` for a Factor. A card the deck lacks is added to it.
@@ -66,6 +73,15 @@ static func run_if_requested(arena: Node) -> void:
 		await tree.create_timer(at).timeout
 	else:
 		await _idle(arena, true)
+	if Shot.has_arg("gauge"):
+		var gauge := Shot.arg("gauge")
+		arena.t.symbols.hover_part(gauge.get_slice("/", 0), gauge.get_slice("/", 1) if "/" in gauge else "craving")
+	if Shot.has_arg("book"):
+		# The corner's own `--book` asks while the deal is played back, and is refused.
+		(arena.find_children("", "ArenaViews", false, false).front() as ArenaViews).open_help()
+		for book: HelpBook in arena.find_children("", "HelpBook", true, false):
+			if book.is_open() and Shot.arg("book") != "":
+				book.turn(int(Shot.arg("book")) - book.page())
 	if Shot.has_arg("time"):
 		print("the last move took %.2f s" % ((Time.get_ticks_msec() - began) / 1000.0))
 	if Shot.has_arg("quit"):
@@ -123,6 +139,18 @@ static func _deal_hand(run: RulesRun) -> void:
 		{"t": "shuffle", "ids": run.draw + run.hand},
 		{"t": "drawn", "why": "deal", "ids": run.hand.duplicate()},
 	]
+
+
+## The changes a new run is made with: `changes` as they are, or with those of `--dials` over
+## them when the argument is given.
+static func with_dials(changes: Dictionary) -> Dictionary:
+	if not Shot.has_arg("dials"):
+		return changes
+	var out := changes.duplicate()
+	for part in Shot.arg("dials").split(",", false):
+		var value := part.get_slice(":", 1)
+		out[part.get_slice(":", 0)] = float(value) if value.contains(".") else int(value)
+	return out
 
 
 static func _change(run: RulesRun, name: String, value: String) -> void:
@@ -251,7 +279,7 @@ static func _selftest(arena: Node) -> void:
 			arena.take_salt()
 		elif (roll < 0.4 or not Rules.has_play(run)) and run.discards > 0:
 			move = "discard"
-			var n := rng.randi_range(1, mini(3, run.hand.size()))
+			var n := rng.randi_range(1, mini(mini(3, run.dials.max_discard), run.hand.size()))
 			for k in n:
 				t.hand.toggle_at(rng.randi_range(0, run.hand.size() - 1))
 			if t.hand.chosen().is_empty():

@@ -13,6 +13,7 @@ help.2.title,A play,"Page 2: how a play scores, the discards and the rescue; the
 help.2.1,Choose up to {max_play} cards and press PLAY.,"Page 2, paragraph 1",
 help.2.2,A play scores Impact × Scale. Impact is what the hand and its cards are worth; Scale multiplies it.,"Page 2, paragraph 2",
 help.2.3,"DISCARD swaps chosen cards for new ones from your deck, {discards} times a round.","Page 2, paragraph 3",
+help.2.3.one,"DISCARD swaps chosen cards for new ones from your deck, once a round.","Page 2, paragraph 3, when a round has one discard",
 help.2.4,"If the last play falls short, Hyde rescues the round and turns Virtues you hold to Vices.","Page 2, paragraph 4",
 help.picture.round.sum,{sum} = {chips} Impact,Under the best hand laid out on page 2: the Impact added up,80 chars
 help.picture.round.score,{chips} Impact × {mult} Scale = {score},Under the sum on page 2: what the hand scores,80 chars

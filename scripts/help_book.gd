@@ -18,6 +18,8 @@ extends Control
 ##
 ##   tools/shot.sh /abs/out.png res://scenes/help_book.tscn --page=3 --hyde
 ##
+## With `--dials=<name>:<value>,...` (see ArenaBench) the page is of a run with those numbers.
+##
 ## It works out no rule: every name and number comes from RulesConfig and the run's numbers.
 
 ## The book has been closed.
@@ -158,7 +160,8 @@ func _ready() -> void:
 	_lay_out()
 	if get_tree().current_scene == self:
 		# Run on its own: one page, for a still.
-		open(int(Shot.arg("page")) if Shot.has_arg("page") else 1, Shot.has_arg("hyde"))
+		open(int(Shot.arg("page")) if Shot.has_arg("page") else 1, Shot.has_arg("hyde"),
+				RulesDials.make(ArenaBench.with_dials({})) if Shot.has_arg("dials") else null)
 		if Shot.has_arg("words"):
 			print_pages()
 		match Shot.arg("chosen"):
@@ -562,8 +565,8 @@ func _board_run() -> RulesRun:
 		run.habit[sym] = g[0]
 		run.craving[sym] = g[1]
 		run.temper[sym] = g[2]
-	run.plays = maxi(run.plays - 2, 1)
-	run.discards = maxi(run.discards - 1, 0)
+	run.plays = maxi(_dials.plays - 2, 1)
+	run.discards = maxi(_dials.discards - 1, 0)
 	run.score = int(Rules.target(run) * 0.4 / 10.0) * 10
 	return run
 

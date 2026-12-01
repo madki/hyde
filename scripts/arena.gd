@@ -73,6 +73,7 @@ func _ready() -> void:
 	_ink.set_ink(ink_percent, ink_volatility, _run.stance == "jekyll")
 	_ink.snap_to_stance()
 	_hand.max_chosen = _run.dials.max_play
+	_controls.max_discard = _run.dials.max_discard
 	_hand.enabled = false
 	_hand.chosen_changed.connect(_on_choice)
 	_controls.lower(false)
@@ -327,7 +328,7 @@ func _take_run() -> void:
 	RunSave.clear()
 	SceneFlow.resumed = false
 	SceneFlow.resumed_story = []
-	_run = Rules.new_run(PlayData.changes(), int(Shot.arg("seed")) if Shot.has_arg("seed") else null)
+	_run = Rules.new_run(ArenaBench.with_dials(PlayData.changes()), int(Shot.arg("seed")) if Shot.has_arg("seed") else null)
 	PlayData.began(_run)
 	ArenaBench.apply_set(_run)
 	SceneFlow.run = _run
@@ -438,10 +439,15 @@ func _go_on() -> void:
 		if SceneFlow.ended == _run:
 			return
 		# No ending screen took it: a new run begins on a clean page.
-		_run = Rules.new_run(PlayData.changes())
+		_run = Rules.new_run(ArenaBench.with_dials(PlayData.changes()))
 		PlayData.began(_run)
 		SceneFlow.run = _run
 		t.run = _run
+		# The new run's numbers may not be the last one's: what shows them is given them anew.
+		_hand.max_chosen = _run.dials.max_play
+		_controls.max_discard = _run.dials.max_discard
+		_symbols.set_dials(_run.dials)
+		_means.set_dials(_run.dials)
 		Sfx.hyde = _run.stance == "hyde"
 		t.offered = []
 		t.picked = null

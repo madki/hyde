@@ -169,6 +169,7 @@ const CORE_TIME := 0.6
 ## How many instruments are laid at most: the rules' limit, which a bench may raise.
 var max_held := RulesConfig.MAX_INSTRUMENTS
 
+# The game's own numbers until a table is shown with the run's (`show_table`, `set_dials`).
 var _dials: RulesDials = RulesDials.new()
 var _draught := {"ok": false, "why": "", "cost": "first"}
 var _salt := {"doses": 0, "ok": false, "why": ""}
@@ -235,6 +236,12 @@ func _ready() -> void:
 
 
 # --- Setting it at once ---------------------------------------------------------------------
+
+
+## The numbers the run plays by (`run.dials`), for the instruments' words: for a run that
+## begins while the table stands.
+func set_dials(dials: RulesDials) -> void:
+	_dials = dials
 
 
 ## Shows the draught, the salt and the instruments of a table, as RulesView.table() gives it,
