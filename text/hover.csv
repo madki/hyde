@@ -23,7 +23,7 @@ hover.restraint.mark,HYDE!,Written by hand over the restraint track's last step,
 hover.restraint.holds,Restraint holds {limit} this round. At the last step he breaks out.,The pointer rests on the restraint track,90 chars
 hover.restraint.holds_balance,"Restraint holds {limit} this round, with the Iron Window. At the last step he breaks out.","The restraint's note, while the Iron Window is held",90 chars
 hover.restraint.scene,In this night's scene it holds {limit}.,"The restraint's note, when the night's scene holds a different number",90 chars
-hover.restraint.stored,{stored} stored: +{mult} mult on his first hand.,"The restraint's note, while restraint is stored",90 chars
+hover.restraint.stored,{stored} stored: +{mult} Scale on his first hand.,"The restraint's note, while restraint is stored",90 chars
 hover.draught.word,DRAUGHT,Written beside the flask,24 chars
 hover.draught.corked,corked,"Written after DRAUGHT, while it cannot be drunk",24 chars
 hover.draught.cost.first,He arrives: {n} Vices join,"Under DRAUGHT, before Hyde has first arrived",30 chars
@@ -45,39 +45,39 @@ hover.goal.last.2,"turn to Vices one by one, each doubling what the play scored,
 hover.goal.last.3,"is reached; the round then pays nothing. If even all of them fall short, the run is lost.","The score's note at the last play, its third line",90 chars
 hover.twist.coming,IN THE SCENE · {twist},"Top band, in a night's rounds: the twist its scene will have",30 chars
 hover.twist.now,TWIST · {twist},"Top band, in the night's scene: over the twist's wording",30 chars
-hover.line.paper_count,VIRTUES {n},"The line's banner, at its left end, when the count is not one",24 chars
-hover.line.paper_count.one,VIRTUE {n},"The line's banner, at its left end, when the count is one",24 chars
-hover.line.ink_count,{n} VICES,"The line's banner, at its right end, when the count is not one",24 chars
-hover.line.ink_count.one,{n} VICE,"The line's banner, at its right end, when the count is one",24 chars
-hover.line.roots.one_one,"{paper} Virtue against {ink} Vice, in the whole deck.",The pointer rests on the line: one Virtue and one Vice,90 chars
-hover.line.roots.one_many,"{paper} Virtue against {ink} Vices, in the whole deck.","The line's note: one Virtue, Vices not one",90 chars
-hover.line.roots.many_one,"{paper} Virtues against {ink} Vice, in the whole deck.","The line's note: Virtues not one, one Vice",90 chars
-hover.line.roots.many_many,"{paper} Virtues against {ink} Vices, in the whole deck.",The line's note: neither count is one,90 chars
-hover.line.shared,"The bar is shared between them, Virtues from the left, Vices from the right.","The line's note, always",90 chars
-hover.line.middle,"Past the mark at its middle, Vices are ahead.","The line's note, always",90 chars
-hover.line.ink_ahead,"Vices are ahead now. If they still are when this round ends, the run is lost.","The line's note, while Vices are ahead",90 chars
-hover.line.if_ahead,"If Vices are ahead when a round ends, the run is lost.","The line's note, while Vices are not ahead",90 chars
-hover.line.level,They are level: one more Vice puts the Vices ahead.,"The line's note, while the counts are level",90 chars
+hover.line.paper_count,VIRTUES {n},"Dominance's banner, at its left end, when the count is not one",24 chars
+hover.line.paper_count.one,VIRTUE {n},"Dominance's banner, at its left end, when the count is one",24 chars
+hover.line.ink_count,{n} VICES,"Dominance's banner, at its right end, when the count is not one",24 chars
+hover.line.ink_count.one,{n} VICE,"Dominance's banner, at its right end, when the count is one",24 chars
+hover.line.roots.one_one,"{paper} Virtue against {ink} Vice, in the whole deck.",The pointer rests on Dominance: one Virtue and one Vice,90 chars
+hover.line.roots.one_many,"{paper} Virtue against {ink} Vices, in the whole deck.","Dominance's note: one Virtue, Vices not one",90 chars
+hover.line.roots.many_one,"{paper} Virtues against {ink} Vice, in the whole deck.","Dominance's note: Virtues not one, one Vice",90 chars
+hover.line.roots.many_many,"{paper} Virtues against {ink} Vices, in the whole deck.",Dominance's note: neither count is one,90 chars
+hover.line.shared,"The bar is shared between them, Virtues from the left, Vices from the right.","Dominance's note, always",90 chars
+hover.line.middle,"Past the mark at its middle, Vices are ahead.","Dominance's note, always",90 chars
+hover.line.ink_ahead,"Vices are ahead now. If they still are when this round ends, the run is lost.","Dominance's note, while Vices are ahead",90 chars
+hover.line.if_ahead,"If Vices are ahead when a round ends, the run is lost.","Dominance's note, while Vices are not ahead",90 chars
+hover.line.level,They are level: one more Vice puts the Vices ahead.,"Dominance's note, while the counts are level",90 chars
 hover.gauge.craving,Craving {n},Beside a gauge: its Craving,24 chars
 hover.gauge.habit,Habit {n},"Beside a gauge: its Habit, when it pays or changes",24 chars
-hover.gauge.temper,Temper {n},"Beside a gauge: its Temper, when it pays or changes",24 chars
+hover.gauge.temper,Control {n},"Beside a gauge: its Control, when it pays or changes",24 chars
 hover.gauge.roll,Habit {n}  +1 {ink},"On a slip at a gauge's end, when a play would turn Craving into Habit",30 chars
-hover.gauge_note.temper,{turn} ({paper} with {ink}) turns Craving into Temper.,"A gauge's Temper note, under what the Virtue scores: how Temper is earned",90 chars
+hover.gauge_note.temper,{turn} ({paper} with {ink}) turns Craving into Control.,"A gauge's Control note, under what the Virtue scores: how Control is earned",90 chars
 hover.gauge_note.habit,"At {cap} Craving becomes a Habit, and a new {ink} joins the deck.","A gauge's Habit note, under what the Vice scores: how Habit is earned",90 chars
-hover.gauge_note.per_pip,+{chips} per pip on each {ink},"A gauge's meter note, under its pips: the chips each pip of Craving adds",40 chars
+hover.gauge_note.per_pip,+{chips} per pip on each {ink},"A gauge's meter note, under its pips: the Impact each pip of Craving adds",40 chars
 hover.gauge_note.at_cap,at {cap},"A gauge's meter note, over the arrow from the pips to a Habit tally",12 chars
 hover.gauge_note.rise,Craving rises as Hyde plays {ink} in any hand from {rise} up.,"A gauge's meter note, its last line: how Craving rises",90 chars
-hover.readout.hunted,hunted: mult halved,"After the hand's name in the readout, when the hunted twist halves its mult",30 chars
-hover.card.face.jekyll,Jekyll,"A Common Trait's note: over the face on the left, the card as it is on Jekyll's table",12 chars
-hover.card.face.hyde,Hyde,"A Common Trait's note: over the face on the right, the card as it is on Hyde's table",12 chars
-hover.score.craving,+{chips} Craving,"A Virtue's or Vice's note, its first line, for a Vice: the chips its Craving adds",24 chars
-hover.score.mult.temper,once a play,"A Virtue's or Vice's note, its second line, after the mult a Temper pays (+6 mult)",40 chars
-hover.score.mult.habit,for every {root} in play,"A Virtue's or Vice's note, its second line, after the mult a Habit pays (+1 mult)",40 chars
-hover.score.total,Total Chips: {chips},"A Virtue's or Vice's note, its third line: what its chips come to",24 chars
+hover.readout.hunted,hunted: Scale halved,"After the hand's name in the readout, when the hunted twist halves its Scale",30 chars
+hover.card.face.jekyll,Jekyll,"A Factor's note: over the face on the left, the card as it is on Jekyll's table",12 chars
+hover.card.face.hyde,Hyde,"A Factor's note: over the face on the right, the card as it is on Hyde's table",12 chars
+hover.score.craving,+{chips} Craving,"A Virtue's or Vice's note, its first line, for a Vice: the Impact its Craving adds",24 chars
+hover.score.mult.temper,once a play,"A Virtue's or Vice's note, its second line, after the Scale a Control pays (+6 Scale)",40 chars
+hover.score.mult.habit,for every {root} in play,"A Virtue's or Vice's note, its second line, after the Scale a Habit pays (+1 Scale)",40 chars
+hover.score.total,Total Impact: {chips},"A Virtue's or Vice's note, its third line: what its Impact comes to",24 chars
 hover.tag.turning,turning +{n},At a card's foot: a Vice the chosen play turns back to its Virtue,24 chars
 hover.tag.best,best,At a card's foot: the card that scores best in the chosen play,24 chars
 hover.tag.turns,turns +{n},"At a card's foot: a Vice Jekyll could turn back, with the Craving it would add",24 chars
-hover.tag.line,{n} · line,"At a card's foot, at the last play: the Virtue at risk that would tip the line",24 chars
+hover.tag.line,{n} · Dominance,"At a card's foot, at the last play: the Virtue at risk that would tip Dominance",24 chars
 hover.tag.at_risk,at risk {n},"At a card's foot, at the last play: a Virtue he would take, in order",24 chars
 hover.last_play.risk,"Last play. If it falls short, he takes these.","The caption at the last play, when Virtues are at risk",90 chars
 hover.last_play.plain,Last play.,"The caption at the last play, when no Virtue is at risk",90 chars
