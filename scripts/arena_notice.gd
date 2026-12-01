@@ -35,6 +35,13 @@ extends Control
 ## - `at` (Rect2): a part of the page, in the page's coordinates (`node.get_global_rect()`).
 ##   It is left unshaded with a ring round it, the sheet moves aside so as not to cover it, and
 ##   a line runs from the sheet to the ring. Meant for a plain note; it works with any tone.
+## - `choice` (bool): the player must pick, and something else answers (ArenaReward). The
+##   cards take the pointer (`card_at`, and `lift` to show the one under it), the button is not
+##   filled (none is the one to press first) and sends `button_pressed`, and neither a click
+##   elsewhere, Space nor Enter dismisses it. It never leaves by itself: `dismiss` ends it.
+##   It is shown even with `pass_at_once` on, since whatever answers it must still answer.
+## - `button` (String): the button's word, in place of "Continue".
+## - `hint` (String): the words under the button, in place of "click or press Space".
 ##
 ## While a notice is shown `showing` is true. After it, `centres` still holds where the middle
 ## of each card lay, in the page's coordinates (the `cards` first, then the `after`), for a
@@ -56,6 +63,8 @@ extends Control
 
 ## The notice has been dismissed and has left.
 signal dismissed
+## The button of a `choice` was pressed, once presses count (`can_press`).
+signal button_pressed
 
 ## The sheet's width when its cards need no more, and the room inside its edge.
 const WIDTH := 640.0
@@ -90,6 +99,8 @@ const DEAF := 0.35
 const HOLD := 1.6
 ## How far under its place the sheet starts when it comes in, in pixels.
 const RISE := 10.0
+## How far a choice's card under the pointer is lifted, in pixels.
+const LIFT := 8.0
 const SHADE := Color(Palette.NIGHT_1, 0.78)
 ## The ring round `at`: how far outside the rect it runs, its width, and its colour (whatever
 ## the tone; the line from the sheet to it is the same).
@@ -158,6 +169,11 @@ var _arrow := PackedVector2Array()
 var _began := -1
 var _drawn := false
 var _leaving := false
+## True while the notice shown is a `choice`; the place of its card lifted, or -1; and where
+## each of its cards lies before it is lifted, on the sheet.
+var _choice := false
+var _lifted := -1
+var _laid: Array[Vector2] = []
 var _move: Tween
 var _leave_alone: Tween
 
@@ -187,6 +203,10 @@ func _init() -> void:
 		_sheet.add_child(label)
 	_button.text = Text.say("notices.notice.continue")
 	_button.add_theme_font_size_override("font_size", LINE_SIZE)
+	_button.focus_mode = Control.FOCUS_NONE
+	_button.pressed.connect(func() -> void:
+		if _choice and can_press():
+			button_pressed.emit())
 	_sheet.add_child(_button)
 	# The plate shows the press; the notice takes every press itself (`_input`), so the plate
 	# takes no focus and never presses on its own.
@@ -211,7 +231,7 @@ func _process(_delta: float) -> void:
 ## has dismissed it and it has left. Await it. Called while another notice is shown, it waits
 ## for that one first.
 func show_notice(what: Dictionary) -> void:
-	if pass_at_once:
+	if pass_at_once and not what.get("choice", false):
 		return
 	while showing:
 		await dismissed
@@ -233,7 +253,7 @@ func show_notice(what: Dictionary) -> void:
 	_move = create_tween().set_parallel()
 	_move.tween_property(self, "modulate:a", 1.0, IN)
 	_move.tween_property(_holder, "position", _rest.position, IN).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	if not ArenaPace.wait_for_me:
+	if not ArenaPace.wait_for_me and not _choice:
 		_leave_alone = create_tween()
 		_leave_alone.tween_interval(HOLD)
 		_leave_alone.tween_callback(dismiss)
@@ -272,6 +292,49 @@ func sheet_rect() -> Rect2:
 	return get_global_transform() * _rest
 
 
+## True while a `choice` is shown and not leaving.
+func is_choice() -> bool:
+	return showing and _choice and not _leaving
+
+
+## True once a press counts: the notice has been drawn, DEAF seconds have gone, and it is not
+## leaving.
+func can_press() -> bool:
+	return showing and not _leaving and _began >= 0 and Time.get_ticks_msec() - _began >= int(DEAF * 1000.0)
+
+
+## The place of a choice's card at `point` (in the page's coordinates), or -1. The card lifted
+## keeps the pointer over where it lay as well, so that lifting it does not let the pointer go.
+func card_at(point: Vector2) -> int:
+	if not is_choice():
+		return -1
+	var order: Array = range(_cards.size())
+	if _lifted >= 0:
+		order.push_front(_lifted)
+	for i: int in order:
+		var rect := _cards[i].get_global_rect()
+		if i == _lifted:
+			rect = rect.merge(rect.grow_side(SIDE_BOTTOM, LIFT))
+		if rect.has_point(point):
+			return i
+	return -1
+
+
+## Lifts a choice's card at `index` LIFT pixels and brings it to the front; the others lie as
+## they were laid. -1 lifts none.
+func lift(index: int) -> void:
+	_lifted = index if index >= 0 and index < _cards.size() else -1
+	for i in mini(_cards.size(), _laid.size()):
+		_cards[i].position = _laid[i] - Vector2(0.0, LIFT if i == _lifted else 0.0)
+	if _lifted >= 0:
+		_sheet.move_child(_cards[_lifted], -1)
+
+
+## The button's place on the page, in the page's coordinates.
+func button_rect() -> Rect2:
+	return _button.get_global_rect()
+
+
 func _input(event: InputEvent) -> void:
 	if not showing:
 		return
@@ -294,8 +357,15 @@ func _input(event: InputEvent) -> void:
 		pressed = true
 	else:
 		return # the pointer may move: the button under it lights
+	if _choice:
+		# A choice is answered elsewhere: only a click on its button, once presses count, is
+		# let through to the button.
+		if button and pressed and can_press() and _button.get_global_rect().has_point(button.position):
+			return
+		get_viewport().set_input_as_handled()
+		return
 	get_viewport().set_input_as_handled()
-	if pressed and not _leaving and _began >= 0 and Time.get_ticks_msec() - _began >= int(DEAF * 1000.0):
+	if pressed and can_press():
 		if _plate.visible:
 			_plate.pin_state(MenuPlate.State.HELD)
 		if not Sfx.play("notice_go"):
@@ -312,9 +382,13 @@ func _build() -> void:
 		push_warning("a notice has no tone '%s': it is shown plain." % _tone_name)
 		_tone_name = "plain"
 	_tone = TONES[_tone_name]
+	_choice = bool(_what.get("choice", false))
+	_lifted = -1
 	_title.text = _what.get("title", "")
 	_title.add_theme_color_override("font_color", _tone.title)
 	_hint.add_theme_color_override("font_color", _tone.faint)
+	_hint.text = _what.get("hint", Text.say("notices.notice.hint"))
+	_button.text = _what.get("button", Text.say("notices.notice.continue"))
 	_dress_hint()
 	var lines: Array = _what.get("lines", [])
 	for text: String in lines.slice(0, MOST_LINES):
@@ -352,6 +426,8 @@ func _clear() -> void:
 	_lines.clear()
 	_cards.clear()
 	_after.clear()
+	_laid.clear()
+	_lifted = -1
 
 
 func _dress_label(label: Label) -> void:
@@ -368,7 +444,11 @@ func _dress_button() -> void:
 	_plate.visible = plain
 	if plain:
 		return
-	ArenaControls.dress_filled(_button, _tone.button)
+	if _choice:
+		# No answer of a choice is the one to press first: its button is not filled.
+		ArenaControls.dress_dark(_button)
+	else:
+		ArenaControls.dress_filled(_button, _tone.button)
 	_button.lean(_leaning)
 
 
@@ -498,6 +578,7 @@ func _lay_out() -> void:
 	centres.clear()
 	for card: ArenaCard in _cards + _after:
 		centres.append(get_global_transform() * (_rest.position + card.position + card.pivot_offset))
+	lift(_lifted)
 	_holder.queue_redraw()
 	_sheet.queue_redraw()
 	queue_redraw()
@@ -514,6 +595,10 @@ func _lay_row(cards: Array[ArenaCard], from: Vector2, card_scale: float) -> void
 		var middle := from + Vector2(i * (extent.x + CARD_GAP) + extent.x * 0.5, extent.y * 0.5)
 		cards[i].scale = Vector2(card_scale, card_scale)
 		cards[i].position = middle - cards[i].pivot_offset
+	if cards == _cards:
+		_laid.clear()
+		for card in cards:
+			_laid.append(card.position)
 
 
 func _height(label: Label, font: Font, font_size: int, width: float) -> float:
