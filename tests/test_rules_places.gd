@@ -95,7 +95,7 @@ func test_laboratory() -> void:
 	eq(p.cards.map(func(o: Dictionary) -> Array: return [o.index, o.key, o.price, o.sold]),
 			run.shop.cards.map(func(o: Dictionary) -> Array: return [run.shop.cards.find(o), o.key, o.price, false]), "the shelf's cards, in order")
 	var pen: Dictionary = p.cards[2]
-	eq([pen.key, pen.t, pen.name, pen.text, pen.ok], ["pen", "factor", "Balance", "Adds 2 mult for each different Virtue in the play.", true], "Balance, and what it does")
+	eq([pen.key, pen.t, pen.name, pen.text, pen.ok], ["pen", "factor", "Balance", "Adds 2 Scale for each different Virtue in the play.", true], "Balance, and what it does")
 	var root: Dictionary = p.cards[0]
 	eq([root.t, root.name, root.text], ["root", RulesConfig.root_paper(root.key), ""], "a Paper Root has a name and no text")
 	eq(p.instruments.map(func(o: Dictionary) -> Array: return [o.index, o.key, o.name, o.price, o.sold, o.ok]),
@@ -109,7 +109,7 @@ func test_laboratory() -> void:
 	var cup: Dictionary = p.strike.filter(func(o: Dictionary) -> bool: return o.key == "cup")[0]
 	eq([ink.key, ink.t, ink.name, ink.text, ink.price], ["heart", "root", "Madness", "", 8], "his Root: 8")
 	eq([paper.key, paper.name, paper.price], ["lamp", "Piety", 4], "a Paper Root: 4")
-	eq([cup.t, cup.ink, cup.name, cup.text, cup.price], ["factor", false, "Temperance", "Adds 2 mult.", 4], "a Factor: 4, with what it does")
+	eq([cup.t, cup.ink, cup.name, cup.text, cup.price], ["factor", false, "Temperance", "Adds 2 Scale.", 4], "a Factor: 4, with what it does")
 	ok(_oks(p.strike).all(func(x: bool) -> bool: return x), "all can be struck with 40 sovereigns")
 
 
@@ -131,7 +131,7 @@ func test_laboratory_refusals() -> void:
 	p = _agrees(run, "a full rack")
 	eq([p.slots_free, _whys(p.instruments)], [0, ["3 instruments held. Drop one first.", "3 instruments held. Drop one first."]], "a full rack: no instrument can be bought")
 	eq(p.held.map(func(o: Dictionary) -> Array: return [o.key, o.name, o.text]),
-			[["hcane", "Heavy Boot", "Spread Ruin gains 4 mult when he plays it."], ["cheque", "Cheque book", "Each of his hands from Indulge Vice up pays 1 sovereign."], ["spirit", "Hearth", "One more discard a round."]], "the instruments held, with what they do")
+			[["hcane", "Heavy Boot", "Spread Ruin gains 4 Scale when he plays it."], ["cheque", "Cheque book", "Each of his hands from Indulge Vice up pays 1 sovereign."], ["spirit", "Hearth", "One more discard a round."]], "the instruments held, with what they do")
 	Rules.drop_instrument(run, "hcane")
 	p = _agrees(run, "one dropped")
 	eq([p.slots_free, _oks(p.instruments), p.held.size()], [1, [true, true], 2], "one dropped: a slot is free")
@@ -160,7 +160,7 @@ func test_back_alley() -> void:
 	eq(p.habit.map(func(o: Dictionary) -> Array: return [o.sym, o.name, o.habit, o.adds, o.taken, o.ok]),
 			[["lamp", "Corruption", 0, 1, false, true], ["heart", "Madness", 0, 1, false, true], ["mirror", "Brutality", 0, 1, false, true]], "a Habit on any Root of his")
 	eq(p.instruments.map(func(o: Dictionary) -> Array: return [o.key, o.name, o.text, o.taken, o.ok]),
-			[["hcane", "Heavy Boot", "Spread Ruin gains 4 mult when he plays it.", false, true], ["cheque", "Cheque book", "Each of his hands from Indulge Vice up pays 1 sovereign.", false, true]], "his two instruments")
+			[["hcane", "Heavy Boot", "Spread Ruin gains 4 Scale when he plays it.", false, true], ["cheque", "Cheque book", "Each of his hands from Indulge Vice up pays 1 sovereign.", false, true]], "his two instruments")
 	eq(p.taken, {"habit": "", "instrument": ""}, "nothing taken yet")
 	# The Habit, once.
 	Rules.alley_habit(run, "heart")
@@ -250,15 +250,15 @@ func test_texts_have_the_runs_numbers() -> void:
 	Rules.continue_result(run)
 	run.instruments = ["balance", "hcane"]
 	var p := _agrees(run, "changed numbers, the laboratory")
-	eq(p.held.map(func(o: Dictionary) -> String: return o.text), ["Restraint holds 2 more.", "Spread Ruin gains 6 mult when he plays it."], "the instruments' texts")
-	eq(p.strike.filter(func(o: Dictionary) -> bool: return o.key == "cup")[0].text, "Adds 3 mult.", "a Factor's text, in Jekyll's words")
+	eq(p.held.map(func(o: Dictionary) -> String: return o.text), ["Restraint holds 2 more.", "Spread Ruin gains 6 Scale when he plays it."], "the instruments' texts")
+	eq(p.strike.filter(func(o: Dictionary) -> bool: return o.key == "cup")[0].text, "Adds 3 Scale.", "a Factor's text, in Jekyll's words")
 	run = at(fresh({"balance_bonus": 2, "hcane_mult": 6, "cheer_mult": 3, "glee_chips": 25, "alley_habit": 2, "alley_markup": 4}, 23), 0, 2)
 	Rules.drink(run)
 	win_scene(run)
 	Rules.continue_result(run)
 	run.sov = 20
 	p = _agrees(run, "changed numbers, the back alley")
-	eq([p.instruments[0].text, p.habit[0].adds, p.salt.price], ["Spread Ruin gains 6 mult when he plays it.", 2, 7], "his instrument's text, the Habit and the price")
+	eq([p.instruments[0].text, p.habit[0].adds, p.salt.price], ["Spread Ruin gains 6 Scale when he plays it.", 2, 7], "his instrument's text, the Habit and the price")
 	Rules.alley_habit(run, "lamp")
 	eq(RulesView.place(run).habit[0].habit, 2, "the Habit taken")
 	for o: Dictionary in p.instruments + p.held:

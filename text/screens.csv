@@ -55,8 +55,8 @@ screens.alley.dawn.unlocks,Dawn {no}. The laboratory may sell {unlocks} now.,"Th
 screens.alley.dawn.both,Dawn {no} brought two more {brings}. The laboratory may sell {unlocks} now.,"The back alley, beside the cards, when the dawn brought both",80 chars
 screens.alley.habit.heading,"A Habit, free","The back alley, beside the cards, no Habit pointed at",30 chars
 screens.alley.habit.heading.on,Habit on the {root},"The back alley, beside the cards, a Habit pointed at",30 chars
-screens.alley.habit.text,"One, on one of his Vices. Each point of Habit makes every Vice of that symbol worth {chips} more chips, and gives {mult} mult for each one he plays.","The back alley, beside the cards, no Habit pointed at and none taken",80 chars
-screens.alley.habit.text.on,"{habit} now, {adds} more here. Each point makes every {name} worth {chips} more chips, and gives {mult} mult for each one he plays.","The back alley, beside the cards, a Habit pointed at",80 chars
+screens.alley.habit.text,"One, on one of his Vices. Each point of Habit makes every Vice of that symbol worth {chips} more Impact, and gives {mult} Scale for each one he plays.","The back alley, beside the cards, no Habit pointed at and none taken",80 chars
+screens.alley.habit.text.on,"{habit} now, {adds} more here. Each point makes every {name} worth {chips} more Impact, and gives {mult} Scale for each one he plays.","The back alley, beside the cards, a Habit pointed at",80 chars
 screens.alley.habit.taken,"Taken, on the {root}.","The back alley, beside the cards, once the Habit is taken",80 chars
 screens.alley.habit.none,No Habit to take: none of his Vices is in the deck.,"The back alley, beside the cards, when he has no Vice in the deck",80 chars
 screens.alley.taken,taken,"The back alley, the slot of the free thing taken",14 chars
@@ -96,8 +96,8 @@ screens.ending.where.scene,"Night {night} of {nights}, the Scene","The ending, t
 screens.ending.best,"Best hand: {name}, {score}","The ending, a fact: the best hand of the run",80 chars
 screens.ending.hands,"Hands played: {jekyll} as Jekyll, {hyde} as Hyde","The ending, a fact: the hands played as each man",80 chars
 screens.ending.draughts,"Draughts: {drinks}, salts: {salts}","The ending, a fact: the draughts and salts taken",80 chars
-screens.ending.line,"The line at the end: Virtues {paper}, Vices {ink}","The ending, a fact: the line when the run ended",80 chars
-screens.ending.lost.line,His Vices outnumbered your Virtues: {ink} against {paper},"The ending of a loss to the line, its last fact",80 chars
+screens.ending.line,"Dominance at the end: Virtues {paper}, Vices {ink}","The ending, a fact: Dominance when the run ended",80 chars
+screens.ending.lost.line,His Vices outnumbered your Virtues: {ink} against {paper},"The ending of a loss to Dominance, its last fact",80 chars
 screens.ending.lost.short,Short of the target: {score} against {target},"The ending of a loss short of the target, its last fact",80 chars
 screens.ending.lost.gaveup,Given up,"The ending of a run given up, its last fact",80 chars
 screens.ending.close,Close the journal,"The ending, the button that goes back to the title",14 chars

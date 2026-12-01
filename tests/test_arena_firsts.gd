@@ -53,7 +53,7 @@ func test_the_numbers_in_the_words_are_the_runs() -> void:
 	ok("your 6 plays" in by_key.goal.lines[1], "the goal's note counts the run's plays")
 	ok(ArenaMomentRound.thousands(int(table.target)) in by_key.goal.lines[1], "and names the round's target")
 	ok("Fill all 7" in by_key.restraint.lines[1], "restraint's note has the run's limit")
-	ok("3 mult a drop" in by_key.stored.lines[1], "the stored restraint's note has its pay")
+	ok("3 Scale a drop" in by_key.stored.lines[1], "the stored restraint's note has its pay")
 
 
 func test_what_is_owed_at_the_first_deal_and_the_first_plays() -> void:
