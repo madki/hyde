@@ -21,7 +21,7 @@ static var dir := "user://runlogs"
 const VERSION := 1
 ## A log over this many characters hears no more moves.
 const FULL_CHARS := 150000
-## A file over this many characters is not read as a log.
+## A file over this many bytes is not read as a log.
 const FILE_CHARS := 200000
 ## How many logs tidy leaves in the folder.
 const KEPT := 10
@@ -85,20 +85,24 @@ static func begin(run: RulesRun, player_id: String, game_version: String, config
 static func take_up(run: RulesRun, player_id: String, game_version: String) -> RunLog:
 	if run == null:
 		return _new_log(null, player_id, game_version)
+	# The newest file first, and no file read past the log that is gone on with: the run's own
+	# log is nearly always the newest.
+	var files: Array = []
+	for path: String in _paths():
+		files.append([FileAccess.get_modified_time(path), path])
+	files.sort_custom(func(a: Array, b: Array) -> bool:
+		return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
 	var found: Dictionary = {}
-	var found_time := -1
 	var before: Dictionary = {}
-	var before_time := -1
-	for entry: Dictionary in _logs():
-		var data: Dictionary = entry.data
-		if data.state != "playing" or data.seed != run.seed0:
+	for entry: Array in files:
+		var data := _read(entry[1])
+		if data.is_empty() or data.state != "playing" or data.seed != run.seed0:
 			continue
-		if entry.time > before_time:
+		if before.is_empty():
 			before = data
-			before_time = entry.time
-		if entry.time > found_time and _goes_on(data, run, game_version):
+		if _goes_on(data, run, game_version):
 			found = data
-			found_time = entry.time
+			break
 	var record: RunLog
 	if not found.is_empty():
 		record = _from(found)
@@ -111,7 +115,7 @@ static func take_up(run: RulesRun, player_id: String, game_version: String) -> R
 		if not before.is_empty():
 			record.after = before.id
 			record.config = before.config
-			record.changes = before.changes
+			record.changes = _whole(before.changes)
 			record.secs = before.secs
 		record._measure()
 	run.heard = record.hear
@@ -287,10 +291,10 @@ static func _from(data: Dictionary) -> RunLog:
 	record.platform = data.platform
 	record.seed = data.seed
 	record.config = data.config
-	record.changes = data.changes
-	record.base = data.base
+	record.changes = _whole(data.changes)
+	record.base = _whole(data.base)
 	record.after = data.after
-	record.moves = data.moves
+	record.moves = _whole(data.moves)
 	record.at = data.at
 	record.state = data.state
 	record.ending = data.ending
@@ -346,29 +350,33 @@ static func _logs(clearing: bool = false) -> Array:
 	return logs
 
 
-# The data of the log in a file, whole numbers as ints, `full`, `acked` and `acked_ended`
-# always there. {} for a file that cannot be read, is too long, or is not a log named as its
+# The data of the log in a file, whole numbers as ints but in its moves, base and changes,
+# `full`, `acked` and `acked_ended` always there. {} for a file that cannot be read, is too long, or is not a log named as its
 # file is.
 static func _read(path: String) -> Dictionary:
 	if not path.ends_with(".json"):
 		return {}
+	# Judged by its length before it is opened: a file too long is never read.
+	var length := FileAccess.get_size(path)
+	if length <= 0 or length > FILE_CHARS:
+		return {}
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return {}
-	# A character is four bytes at most.
-	if file.get_length() > FILE_CHARS * 4:
-		return {}
-	var bytes := file.get_buffer(file.get_length())
+	var bytes := file.get_buffer(length)
 	file.close()
-	if not _is_utf8(bytes):
-		return {}
-	var text := bytes.get_string_from_utf8()
-	if text == "" or text.length() > FILE_CHARS:
+	var text := _text(bytes)
+	if text == "":
 		return {}
 	var json := JSON.new()
 	if json.parse(text) != OK or not json.data is Dictionary:
 		return {}
-	var data: Dictionary = _whole(json.data)
+	# The moves, the base and the changes are left as JSON gives them: _from makes their whole
+	# numbers ints for the one log that is gone on with, as going through them all is slow.
+	var data: Dictionary = json.data
+	for key: Variant in data:
+		if key != "moves" and key != "base" and key != "changes":
+			data[key] = _whole(data[key])
 	if data.get("v") is not int or data.v != VERSION:
 		return {}
 	for key: String in ["id", "player", "version", "platform", "config", "after", "state"]:
@@ -405,6 +413,16 @@ static func _read(path: String) -> Dictionary:
 # Whether the text is 32 hex digits.
 static func _is_id(text: String) -> bool:
 	return text.length() == 32 and text.is_valid_hex_number() and not text.begins_with("-") and not text.begins_with("+")
+
+
+# The bytes as text, "" when they are not text in UTF-8. A log is nearly always plain ASCII,
+# which is told without looking at each byte: read as one character a byte, it is as long in
+# UTF-8 as it was.
+static func _text(bytes: PackedByteArray) -> String:
+	var plain := bytes.get_string_from_ascii()
+	if plain.to_utf8_buffer().size() == bytes.size() and plain.length() == bytes.size():
+		return plain
+	return bytes.get_string_from_utf8() if _is_utf8(bytes) else ""
 
 
 # Whether the bytes are text in UTF-8, so that reading them as text prints no error.

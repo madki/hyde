@@ -320,6 +320,11 @@ func test_tidy_removes_files_too_long() -> void:
 		var huge := RunLog.begin(Rules.new_run({}, 44), PLAYER, VERSION)
 		huge.version = "x".repeat(RunLog.FILE_CHARS * 4)
 		huge.keep()
+		# A log with words outside ASCII is still a log.
+		var words := RunLog.begin(Rules.new_run({}, 45), PLAYER, "1.0.0+\u00e9t\u00e9\u2014\U01f600")
+		words.keep()
+		eq(RunLog.take_up(Rules.new_run({}, 45), OTHER, VERSION).after, words.id, "a log with words outside ASCII is read")
+		DirAccess.remove_absolute(RunLog.dir.path_join(words.id + ".json"))
 		eq(_files().size(), 3, "the folder before")
 		var record := RunLog.take_up(Rules.new_run({}, 43), OTHER, VERSION)
 		eq(record.after, "", "a file too long is not read as a log")
@@ -442,3 +447,44 @@ func test_a_folder_that_cannot_be_used_is_only_a_warning() -> void:
 		none.mark(null, 3)
 		ok(none.body() != "", "a log of no run is still a log")
 		ok(RunLog.take_up(null, PLAYER, VERSION) != null, "taking up no run gives a log"))
+
+
+# Ten logs of one run in the folder, each of about `chars` characters and standing where the
+# run stands. Returns the run.
+func _ten_logs(chars: int) -> RulesRun:
+	var run := Rules.new_run({}, 99)
+	for i in 10:
+		var record := RunLog.begin(run, PLAYER, VERSION)
+		while record._chars < chars:
+			record.hear(["play", [10, 11, 12, 13, 14]])
+		record.mark(run, 1)
+		record.keep()
+	return run
+
+
+# The milliseconds it takes to take the run up, to take up a run that has no log there, and to
+# tidy the folder, in that order.
+func _timed(run: RulesRun) -> Array:
+	var t0 := Time.get_ticks_usec()
+	var record := RunLog.take_up(run, PLAYER, VERSION)
+	var t1 := Time.get_ticks_usec()
+	RunLog.tidy(record.id)
+	var t2 := Time.get_ticks_usec()
+	ok(record.base == null and record.at.n > 0, "the run is taken up with one of the ten")
+	eq(_files().size(), 10, "the ten are left")
+	# A run that none of the ten is the log of: every file is read.
+	var t3 := Time.get_ticks_usec()
+	var other := RunLog.take_up(Rules.new_run({}, 98), PLAYER, VERSION)
+	var t4 := Time.get_ticks_usec()
+	ok(other.base != null and other.after == "", "a run of another seed begins a new log")
+	return [(t1 - t0) / 1000.0, (t4 - t3) / 1000.0, (t2 - t1) / 1000.0]
+
+
+func test_reading_the_folder_is_quick() -> void:
+	_with_test_dir(func() -> void:
+		var usual := _timed(_ten_logs(15000))
+		print("  ten logs of 15,000 characters: take_up %.1f ms, take_up with no log its own %.1f ms, tidy %.1f ms" % usual)
+		ok(usual.max() < 100.0, "ten usual logs are read in under 100 ms each way"))
+	_with_test_dir(func() -> void:
+		var long := _timed(_ten_logs(RunLog.FULL_CHARS - 1000))
+		print("  ten logs of 149,000 characters: take_up %.1f ms, take_up with no log its own %.1f ms, tidy %.1f ms" % long))
