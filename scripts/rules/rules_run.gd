@@ -78,6 +78,11 @@ var stats: Dictionary = {
 ## returns it.
 var events: Array = []
 
+## Called with each move the rules make on this run, once it is made: an array, the name of
+## the Rules function, then its arguments after the run (see Rules). Not saved, and not
+## carried by copy or copy_fast: what is played on a copy is not played on the run.
+var heard: Callable = Callable()
+
 
 ## Where each card was last found in `cards`, by id. Not saved, and only a hint: card_of
 ## checks it, so `cards` may be changed freely.
@@ -171,7 +176,7 @@ func card_of(id: int) -> RulesCard:
 # rebuilt as the run is played.
 func _name_saved() -> void:
 	for p: Dictionary in get_property_list():
-		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and p.name != "events" and p.name != "_card_at":
+		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and p.name != "events" and p.name != "heard" and p.name != "_card_at":
 			_saved.append(p.name)
 			_is_saved[p.name] = true
 
