@@ -56,9 +56,9 @@ class_name RulesView
 ## - `restraint`: {meter, limit, scene_limit, stored}: this round's limit and the scene's.
 ## - `symbols`: for each symbol {craving, habit, temper, paper, ink, paper_chips, ink_chips}:
 ##   the gauges, how many of each Root the deck holds, and what one is worth now.
-## - `hand`: for each card {id, t, key, ink, name, chips, base, gauge, text, playable, turnable}: what a
-##   Factor does, whether the man at the table can play the card, and for an Ink Root
-##   whether Jekyll can turn it now.
+## - `hand`: for each card {id, t, key, ink, name, chips, base, gauge, craving, craving_pips, text,
+##   playable, turnable} (see entry()): what a Factor does, whether the man at the table can
+##   play the card, and for an Ink Root whether Jekyll can turn it now.
 ## - `can_pass`: {ok, why}.
 ## - `night`: {no, title, round, scene, target, targets, twist, twist_text, twist_now,
 ##   dawn: {brings, brings_name, unlocks, unlocks_name, place, last, ends}}: the scene's
@@ -118,10 +118,12 @@ static func table(run: RulesRun, chosen: Array = []) -> Dictionary:
 
 
 ## A card's face as the man at the table (`stance`) reads it: {id, t, key, ink, name, chips,
-## base, gauge, text}, an entry of table().hand without `playable` and `turnable`. The chips
-## are what it is worth now; `base` is what it is worth by itself (a Root's base chips, a
-## Factor's chips), and `gauge` the gauge a Root's worth grows with (a Paper Root's Temper, an
-## Ink Root's Habit), -1 for a Factor. `text` is what a Factor does ("" for a Root).
+## base, gauge, craving, craving_pips, text}, an entry of table().hand without `playable` and
+## `turnable`. The chips are what it is worth now; `base` is what it is worth by itself (a
+## Root's base chips, a Factor's chips), and `gauge` the gauge a Root's worth grows with (a
+## Paper Root's Temper, an Ink Root's Habit), -1 for a Factor. `craving` is an Ink Root's
+## symbol's Craving, -1 for a Paper Root and a Factor, and `craving_pips` how many pips that
+## Craving can fill before it rolls over. `text` is what a Factor does ("" for a Root).
 static func entry(run: RulesRun, c: RulesCard, stance: String) -> Dictionary:
 	var factor := c.is_factor()
 	var gauge := -1
@@ -131,6 +133,7 @@ static func entry(run: RulesRun, c: RulesCard, stance: String) -> Dictionary:
 		"id": c.id, "t": c.t, "key": c.key(), "ink": c.is_ink(),
 		"name": Rules.name_of(c, stance), "chips": Rules.chips_of(run, c),
 		"base": run.dials.factor_chips if factor else run.dials.root_chips, "gauge": gauge,
+		"craving": run.craving[c.sym] if c.is_ink() else -1, "craving_pips": run.dials.craving_cap - 1,
 		"text": RulesConfig.factor_text(c.kind, stance, run.dials) if factor else "",
 	}
 

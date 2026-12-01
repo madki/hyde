@@ -167,7 +167,7 @@ func test_hand() -> void:
 	var h := deal(run, "P:lamp I:lamp I:heart F:cup P:mirror P:mirror F:lock F:eye")
 	var v := RulesView.table(run)
 	eq(v.hand.size(), 8, "every card of the hand")
-	eq(_hand_card(v, h[0].id), {"id": h[0].id, "t": "root", "key": "lamp", "ink": false, "name": "Piety", "chips": 30, "base": 15, "gauge": 1, "text": "", "playable": true, "turnable": false}, "a Paper Root as Jekyll")
+	eq(_hand_card(v, h[0].id), {"id": h[0].id, "t": "root", "key": "lamp", "ink": false, "name": "Piety", "chips": 30, "base": 15, "gauge": 1, "craving": -1, "craving_pips": run.dials.craving_cap - 1, "text": "", "playable": true, "turnable": false}, "a Paper Root as Jekyll")
 	eq([_hand_card(v, h[1].id).playable, _hand_card(v, h[1].id).turnable], [true, true], "a Corruption beside a Piety can be turned")
 	eq([_hand_card(v, h[2].id).playable, _hand_card(v, h[2].id).turnable, _hand_card(v, h[2].id).name], [false, false, "Madness"], "a Madness with no Reason cannot")
 	eq([_hand_card(v, h[3].id).name, _hand_card(v, h[3].id).playable, _hand_card(v, h[3].id).key, _hand_card(v, h[3].id).text], ["Temperance", true, "cup", "Adds 2 mult."], "a Factor, under Jekyll's name, and what it does")
@@ -175,6 +175,10 @@ func test_hand() -> void:
 	v = RulesView.table(run)
 	eq([_hand_card(v, h[2].id).base, _hand_card(v, h[2].id).gauge, _hand_card(v, h[1].id).gauge], [15, 2, 0], "an Ink Root's gauge is its Habit, 0 included")
 	eq([_hand_card(v, h[3].id).base, _hand_card(v, h[3].id).gauge], [run.dials.factor_chips, -1], "a Factor has its chips and no gauge")
+	run.craving.heart = 1
+	v = RulesView.table(run)
+	eq([_hand_card(v, h[2].id).craving, _hand_card(v, h[1].id).craving, _hand_card(v, h[0].id).craving, _hand_card(v, h[3].id).craving], [1, 0, -1, -1], "an Ink Root shows its symbol's Craving, 0 included; a Paper Root and a Factor none")
+	eq(_hand_card(v, h[2].id).craving_pips, run.dials.craving_cap - 1, "as many pips as Craving can fill before it rolls over")
 	eq(v.can_pass.ok, false, "a card can be played, so no pass")
 	run.stance = "hyde"
 	v = RulesView.table(run)
