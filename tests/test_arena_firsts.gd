@@ -35,7 +35,6 @@ func test_the_table_of_notes_is_well_formed() -> void:
 		ok(zones.has(note.rings), "%s rings a zone of the page" % note.key)
 		var what := ArenaFirsts.sheet(note, table, run.dials, Vector2(1152.0, 648.0))
 		eq(what.lines.size(), 1, "%s has one line" % note.key)
-		ok(what.get("skip", false), "%s can be skipped" % note.key)
 		eq(what.tone, "plain", "%s is a plain notice" % note.key)
 		ok(what.at == zones[note.rings], "%s is rung where its zone lies" % note.key)
 		for text: String in [what.title] + what.lines:
@@ -163,21 +162,6 @@ func test_a_note_is_shown_once_kept_and_can_be_cleared() -> void:
 		ArenaFirsts.forget_loaded()
 		eq(ArenaFirsts.seen(), {}, "cleared: nothing is kept")
 		eq(ArenaFirsts.take(table, run.events).key, "goal", "and the goal is shown again"))
-
-
-func test_skipped_notes_all_count_as_shown_and_can_be_cleared() -> void:
-	_with_own_file(func() -> void:
-		var run := _first_deal()
-		var table := RulesView.table(run)
-		eq(ArenaFirsts.offer(table, run.events).key, "goal", "the goal is offered")
-		ArenaFirsts.skip_all()
-		for key: String in KEYS:
-			ok(ArenaFirsts.seen().has(key), "skipped: %s counts as shown" % key)
-		eq(ArenaFirsts.offer(table, []), {}, "so no note is offered after")
-		ArenaFirsts.forget_loaded()
-		eq(ArenaFirsts.seen().size(), KEYS.size(), "and that is kept for a later run")
-		ArenaFirsts.clear()
-		eq(ArenaFirsts.offer(table, run.events).key, "goal", "cleared: the notes are shown again"))
 
 
 func test_a_note_dismissed_unread_is_owed_again() -> void:

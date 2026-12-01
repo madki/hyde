@@ -42,9 +42,6 @@ extends Control
 ##   It is shown even with `pass_at_once` on, since whatever answers it must still answer.
 ## - `button` (String): the button's word, in place of "Continue".
 ## - `hint` (String): the words under the button, in place of "click or press Space".
-## - `skip` (bool): a Skip tag (CornerTags.Tag) lies right of the button. A click on it, or
-##   Esc, dismisses the notice as any press does, and `skipped` is then true: whoever showed
-##   it shows no more of its kind (ArenaFirsts). Not for a `choice`.
 ##
 ## While a notice is shown `showing` is true. After it, `centres` still holds where the middle
 ## of each card lay, in the page's coordinates (the `cards` first, then the `after`), for a
@@ -142,8 +139,6 @@ var centres: Array[Vector2] = []
 ## How long the last notice was on the page, in seconds, from the frame after it was first
 ## drawn until it was dismissed: 0 while one is shown, and for one that was never drawn.
 var shown_for := 0.0
-## True when the last notice was dismissed by its Skip tag or Esc (`skip`).
-var skipped := false
 
 var _what: Dictionary = {}
 var _tone: Dictionary = TONES.plain
@@ -158,8 +153,6 @@ var _after: Array[ArenaCard] = []
 var _button := ChalkButton.new()
 ## A plain note's button in the chalk button's place.
 var _plate := MenuPlate.new()
-## The Skip tag of a notice with `skip`; hidden on every other.
-var _skip := CornerTags.Tag.new("notices.notice.skip")
 ## True while Hyde has the table: the chalk button leans (`lean`).
 var _leaning := false
 var _hint := Label.new()
@@ -221,9 +214,6 @@ func _init() -> void:
 	_plate.banded = false
 	_plate.focus_mode = Control.FOCUS_NONE
 	_sheet.add_child(_plate)
-	# The tag lights under the pointer by itself; its press too is the notice's to take.
-	_skip.visible = false
-	_sheet.add_child(_skip)
 
 
 func _ready() -> void:
@@ -252,7 +242,6 @@ func show_notice(what: Dictionary) -> void:
 	_began = -1
 	_drawn = false
 	shown_for = 0.0
-	skipped = false
 	set_process(true)
 	_lay_out()
 	visible = true
@@ -368,12 +357,6 @@ func _input(event: InputEvent) -> void:
 		pressed = true
 	else:
 		return # the pointer may move: the button under it lights
-	var skips := false
-	if _skip.visible:
-		if key:
-			skips = not key.echo and key.keycode == KEY_ESCAPE
-		else:
-			skips = pressed and _skip.get_global_rect().has_point(button.position if button else touch.position)
 	if _choice:
 		# A choice is answered elsewhere: only a click on its button, once presses count, is
 		# let through to the button.
@@ -382,11 +365,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	get_viewport().set_input_as_handled()
-	if (pressed or skips) and can_press():
-		skipped = skips
-		if skips:
-			_skip.held = true
-		elif _plate.visible:
+	if pressed and can_press():
+		if _plate.visible:
 			_plate.pin_state(MenuPlate.State.HELD)
 		if not Sfx.play("notice_go"):
 			Sfx.play("button", 1.0, 0.7)
@@ -426,8 +406,6 @@ func _build() -> void:
 	_dress_button()
 	# A new notice's plate answers the pointer again (a press before pinned it held).
 	_plate.pin_state(-1)
-	_skip.visible = bool(_what.get("skip", false)) and not _choice
-	_skip.held = false
 	_ring = _what.get("at", Rect2())
 
 
@@ -590,8 +568,6 @@ func _lay_out() -> void:
 		y += 14.0
 		_button.position = Vector2((width - BUTTON.x) * 0.5, y)
 		_button.size = BUTTON
-	# The Skip tag: on the button's row, at the sheet's right, clear of the plate's tails.
-	_skip.position = Vector2(width - PAD - _skip.size.x, y + (button_height - _skip.size.y) * 0.5)
 	y += button_height + 6.0
 	_hint.position = Vector2(PAD, y)
 	_hint.size = Vector2(inner, hint_height)
