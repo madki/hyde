@@ -4,6 +4,11 @@ help.1.1,"You play as Jekyll, and at times as Hyde. Survive {nights} nights.","P
 help.1.2,"A night is {rounds} rounds, then dawn: the laboratory as Jekyll, the back alley as Hyde.","Page 1, paragraph 2",
 help.1.3,A round is won by reaching its target in {plays} plays.,"Page 1, paragraph 3",
 help.1.4,The run is lost if Vices outnumber Virtues in your deck when a round ends.,"Page 1, paragraph 4",
+help.picture.board.score,score and target,Page 1's picture of the table: over the round's score and target,30 chars
+help.picture.board.restraint,restraint,Page 1's picture of the table: over its restraint gauge,30 chars
+help.picture.board.dominance,Dominance,Page 1's picture of the table: over the banner of Virtues against Vices,30 chars
+help.picture.board.hand,the hand,Page 1's picture of the table: under the hand of cards,30 chars
+help.picture.board.tallies,plays and discards left,Page 1's picture of the table: under the tallies on PLAY and DISCARD,30 chars
 help.2.title,A play,"Page 2: how a play scores, the discards and the rescue; the page's heading",60 words (page)
 help.2.1,Choose up to {max_play} cards and press PLAY.,"Page 2, paragraph 1",
 help.2.2,A play scores Impact × Scale. Impact is what the hand and its cards are worth; Scale multiplies it.,"Page 2, paragraph 2",
