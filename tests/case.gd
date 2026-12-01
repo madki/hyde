@@ -108,7 +108,7 @@ static func _fits(c: RulesCard, spec: String) -> bool:
 
 ## The numbers the tests of the rules were written to: the tests check how the rules work, and
 ## these keep their worked sums and recorded runs standing when the game's own numbers are tuned.
-const WRITTEN_TO := {"temper_mult": 2, "salt_from": 2, "draught_from": 1, "first_night_scale": 1.0}
+const WRITTEN_TO := {"temper_mult": 2, "habit_mult": 1, "earlier_targets": 1, "salt_from": 2, "draught_from": 1, "first_night_scale": 1.0}
 
 
 ## `dials` over the numbers the tests were written to.
