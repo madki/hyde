@@ -13,14 +13,14 @@ notices.controls.no_plays,No plays left.,The pointer rests on PLAY when the roun
 notices.controls.choose_hand,Choose cards for a hand.,The pointer rests on PLAY with no cards chosen,60 chars
 notices.controls.no_discards,No discards left.,The pointer rests on DISCARD when the round has no discards left,60 chars
 notices.controls.choose_discard,Choose cards to discard.,The pointer rests on DISCARD with no cards chosen,60 chars
-notices.pop.mult,+{mult} mult,A play is scored: the mult a step adds rises over the card,24 chars
+notices.pop.mult,+{mult} Scale,A play is scored: the Scale a step adds rises over the card,24 chars
 notices.pop.hunted,(hunted),A play is scored: beside the hand's name when it is a hunted hand,24 chars
-notices.pop.temper,+{chips} Temper,A play is scored: the chips a Virtue's Temper adds rise over the card,24 chars
-notices.pop.habit,+{chips} Habit,A play is scored: the chips a Vice's Habit adds rise over the card,24 chars
+notices.pop.temper,+{chips} Control,A play is scored: the Impact a Virtue's Control adds rise over the card,24 chars
+notices.pop.habit,+{chips} Habit,A play is scored: the Impact a Vice's Habit adds rise over the card,24 chars
 notices.pass,Nothing to play.,Nothing in the hand can be played and no discard is left: the play is passed,90 chars
 notices.line.over,His Vices outnumber your Virtues.,A round ends and Vices outnumber Virtues: the run is lost,90 chars
-notices.line.holds,The line holds: {paper} against {ink}.,A round ends and Virtues outnumber Vices,90 chars
-notices.line.holds_even,"The line holds, even: {paper} against {ink}.",A round ends with as many Virtues as Vices,90 chars
+notices.line.holds,Virtues keep Dominance: {paper} against {ink}.,A round ends and Virtues outnumber Vices,90 chars
+notices.line.holds_even,"Virtues keep Dominance, but only level: {paper} against {ink}.",A round ends with as many Virtues as Vices,90 chars
 notices.won,Round won.,"A round is won, before the pay; written larger than other captions",90 chars
 notices.reward,"Take a card for the deck, or none.","After a round won as Jekyll, three cards are offered",90 chars
 notices.reward.none,Take none,The button under the three cards offered after a round won,14 chars
@@ -39,18 +39,18 @@ notices.arrival.first_window.1,"The window lets him in unasked, and four of his 
 notices.arrival.first_other.title,Hyde arrives,The notice of Hyde's first arrival by any other road,24 chars
 notices.arrival.first_other.1,"He is here at last, and four of his Vices come with him.",The notice of Hyde's first arrival by any other road,90 chars
 notices.ink_means,"Only Hyde plays Vices; Jekyll tames them. If they lead as a round ends, the run is lost.",The second line of every notice of his Vices joining the deck,90 chars
-notices.line.stands,"The line: Virtues {paper}, Vices {ink}.",The last line of a notice of his Vices joining the deck: the line as it will stand,90 chars
+notices.line.stands,"Dominance: Virtues {paper}, Vices {ink}.",The last line of a notice of his Vices joining the deck: Dominance as it will stand,90 chars
 notices.brings,{man} brings {names}.,"Whoever arrived brings his own cards to the hand: Jekyll his Virtues, Hyde his Vices",90 chars
 notices.brings.none,He finds none of his own to bring.,"Whoever arrived finds none of his own (Jekyll's Virtues, Hyde's Vices) to bring to the hand",90 chars
 notices.changes.stain,The draught stains {from}. It is {to} now.,A drink stains a Virtue in the hand or the piles,90 chars
 notices.changes.stain.title,A Virtue is stained,The notice of the first Virtue a drink stains,24 chars
 notices.changes.stain.1,"He drank, so {from} is {to} now.",The notice of the first Virtue a drink stains,90 chars
 notices.changes.stain.2,"He stains a Virtue where it lies, and it becomes a Vice.",The notice of the first Virtue a drink stains,90 chars
-notices.line.moves,"The line: Virtues {paper}, Vices {ink}, to Virtues {to_paper}, Vices {to_ink}.",The last line of a notice of a card changing side: the line moving,90 chars
+notices.line.moves,"Dominance: Virtues {paper}, Vices {ink}, to Virtues {to_paper}, Vices {to_ink}.",The last line of a notice of a card changing side: Dominance moving,90 chars
 notices.joins.no_paper,Nothing is left to stain. {name} joins the deck.,A drink finds no Virtue left to stain,90 chars
 notices.arrival.no_paper.title,Nothing left to stain,The notice of the first drink that finds no Virtue to stain,24 chars
 notices.arrival.no_paper.1,"The draught found no Virtue to stain, so a Vice joins.",The notice of the first drink that finds no Virtue to stain,90 chars
-notices.store,{n} restraint stored: +{mult} mult on his first hand.,The table shifts to Hyde with steps of restraint inked: they are stored,90 chars
+notices.store,{n} restraint stored: +{mult} Scale on his first hand.,The table shifts to Hyde with steps of restraint inked: they are stored,90 chars
 notices.breakout.name,He breaks out.,Written large across the page when restraint gives way,24 chars
 notices.joins.breakout,He breaks out. {names} join the deck.,A breakout brings two of his Vices into the deck,90 chars
 notices.arrival.breakout.title,He breaks out,The notice of the first breakout after Hyde has arrived,24 chars
@@ -59,11 +59,11 @@ notices.grows.rollover,Craving reached 3: {symbol} is a Habit now.,A symbol's Cr
 notices.joins.rollover,{name} joins the deck.,A Habit forms and breeds a copy of the Vice into the deck,90 chars
 notices.arrival.rollover.title,A Habit forms,The notice of the first Habit to form,24 chars
 notices.arrival.rollover.1,"Craving for the {symbol} reached 3, and the Habit breeds a copy.",The notice of the first Habit to form,90 chars
-notices.grows.turn,{name}: its Craving is turned to Temper.,Jekyll tames the Other: a symbol's Craving becomes Temper,90 chars
+notices.grows.turn,{name}: its Craving is turned to Control.,Jekyll tames the Other: a symbol's Craving becomes Control,90 chars
 notices.changes.turn,{from} is turned to {to}.,Jekyll tames the Other: a Vice is turned back to its Virtue,90 chars
 notices.changes.turn.1,{from} is {to} again.,"The notice of the first time Jekyll tames the Other, under its name",90 chars
-notices.changes.turn.gain,"Its Craving is turned to Temper: the {symbol}'s Temper rises by {gain}, to {temper}.","The notice of the first taming, when the symbol had Craving",90 chars
-notices.changes.turn.none,The {symbol} had no Craving to turn to Temper.,"The notice of the first taming, when the symbol had no Craving",90 chars
+notices.changes.turn.gain,"Its Craving is turned to Control: the {symbol}'s Control rises by {gain}, to {temper}.","The notice of the first taming, when the symbol had Craving",90 chars
+notices.changes.turn.none,The {symbol} had no Craving to turn to Control.,"The notice of the first taming, when the symbol had no Craving",90 chars
 notices.salt,The stored restraint is lost.,A dose of salt brings Jekyll back while restraint is stored,90 chars
 notices.joins.dawn,Dawn. {names} join the deck.,Dawn after a night that ended with Hyde: two of his Vices join,90 chars
 notices.arrival.dawn.title,Dawn,The notice of the first dawn that leaves his Vices in the deck,24 chars
