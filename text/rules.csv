@@ -11,31 +11,31 @@ rules.root.mirror.label,Cane,"The name of the mirror symbol, on its gauges, note
 rules.root.mirror.paper,Composure,"The name of the mirror symbol's Virtue, Jekyll's card",24 chars
 rules.root.mirror.ink,Brutality,"The name of the mirror symbol's Vice, Hyde's card",24 chars
 rules.root.mirror.domain,Body,The part of the man the mirror symbol stands for; shown nowhere yet,24 chars
-rules.factor.cup.label,Chalice,The name of the cup Common Trait's symbol,24 chars
-rules.factor.cup.paper,Temperance,The cup Common Trait's name while Jekyll has the table,24 chars
-rules.factor.cup.ink,Indulgence,The cup Common Trait's name while Hyde has the table,24 chars
-rules.factor.cup.paper_text,Adds {cheer_mult} mult.,"What the cup Common Trait does for Jekyll, on its card's note and in the shop",90 chars
-rules.factor.cup.ink_text,Adds {glee_chips} chips.,"What the cup Common Trait does for Hyde, on its card's note and in the shop",90 chars
-rules.factor.eye.label,Hourglass,The name of the eye Common Trait's symbol,24 chars
-rules.factor.eye.paper,Patience,The eye Common Trait's name while Jekyll has the table,24 chars
-rules.factor.eye.ink,Impulse,The eye Common Trait's name while Hyde has the table,24 chars
-rules.factor.eye.paper_text,Draws one more card after the hand refills.,"What the eye Common Trait does for Jekyll, on its card's note and in the shop",90 chars
-rules.factor.eye.ink_text,Draws one more card after the hand refills.,"What the eye Common Trait does for Hyde, on its card's note and in the shop",90 chars
-rules.factor.lock.label,Mask,The name of the lock Common Trait's symbol,24 chars
-rules.factor.lock.paper,Truth,The lock Common Trait's name while Jekyll has the table,24 chars
-rules.factor.lock.ink,Deceit,The lock Common Trait's name while Hyde has the table,24 chars
-rules.factor.lock.paper_text,The play adds no restraint.,"What the lock Common Trait does for Jekyll, on its card's note and in the shop",90 chars
-rules.factor.lock.ink_text,The play adds no Craving.,"What the lock Common Trait does for Hyde, on its card's note and in the shop",90 chars
-rules.factor.pen.label,Scale,The name of the pen Common Trait's symbol,24 chars
-rules.factor.pen.paper,Balance,The pen Common Trait's name while Jekyll has the table,24 chars
-rules.factor.pen.ink,Obsession,The pen Common Trait's name while Hyde has the table,24 chars
-rules.factor.pen.paper_text,Adds {pen_mult} mult for each different Virtue in the play.,"What the pen Common Trait does for Jekyll, on its card's note and in the shop",90 chars
-rules.factor.pen.ink_text,Adds {pen_mult} mult for each Vice in the largest matching set in the play.,"What the pen Common Trait does for Hyde, on its card's note and in the shop",90 chars
-rules.factor.cane.label,Key,The name of the cane Common Trait's symbol,24 chars
-rules.factor.cane.paper,Resolve,The cane Common Trait's name while Jekyll has the table,24 chars
-rules.factor.cane.ink,Surrender,The cane Common Trait's name while Hyde has the table,24 chars
-rules.factor.cane.paper_text,Scores the play's best Virtue a second time and adds {cane_mult} mult.,"What the cane Common Trait does for Jekyll, on its card's note and in the shop",90 chars
-rules.factor.cane.ink_text,"Scores the play's best Vice again, adds {cane_mult} mult and 1 Craving to its symbol.","What the cane Common Trait does for Hyde, on its card's note and in the shop",90 chars
+rules.factor.cup.label,Chalice,The name of the cup Factor's symbol,24 chars
+rules.factor.cup.paper,Temperance,The cup Factor's name while Jekyll has the table,24 chars
+rules.factor.cup.ink,Indulgence,The cup Factor's name while Hyde has the table,24 chars
+rules.factor.cup.paper_text,Adds {cheer_mult} Scale.,"What the cup Factor does for Jekyll, on its card's note and in the shop",90 chars
+rules.factor.cup.ink_text,Adds {glee_chips} Impact.,"What the cup Factor does for Hyde, on its card's note and in the shop",90 chars
+rules.factor.eye.label,Hourglass,The name of the eye Factor's symbol,24 chars
+rules.factor.eye.paper,Patience,The eye Factor's name while Jekyll has the table,24 chars
+rules.factor.eye.ink,Impulse,The eye Factor's name while Hyde has the table,24 chars
+rules.factor.eye.paper_text,Draws one more card after the hand refills.,"What the eye Factor does for Jekyll, on its card's note and in the shop",90 chars
+rules.factor.eye.ink_text,Draws one more card after the hand refills.,"What the eye Factor does for Hyde, on its card's note and in the shop",90 chars
+rules.factor.lock.label,Mask,The name of the lock Factor's symbol,24 chars
+rules.factor.lock.paper,Truth,The lock Factor's name while Jekyll has the table,24 chars
+rules.factor.lock.ink,Deceit,The lock Factor's name while Hyde has the table,24 chars
+rules.factor.lock.paper_text,The play adds no restraint.,"What the lock Factor does for Jekyll, on its card's note and in the shop",90 chars
+rules.factor.lock.ink_text,The play adds no Craving.,"What the lock Factor does for Hyde, on its card's note and in the shop",90 chars
+rules.factor.pen.label,Scales,The name of the pen Factor's symbol,24 chars
+rules.factor.pen.paper,Balance,The pen Factor's name while Jekyll has the table,24 chars
+rules.factor.pen.ink,Obsession,The pen Factor's name while Hyde has the table,24 chars
+rules.factor.pen.paper_text,Adds {pen_mult} Scale for each different Virtue in the play.,"What the pen Factor does for Jekyll, on its card's note and in the shop",90 chars
+rules.factor.pen.ink_text,Adds {pen_mult} Scale for each Vice in the largest matching set in the play.,"What the pen Factor does for Hyde, on its card's note and in the shop",90 chars
+rules.factor.cane.label,Key,The name of the cane Factor's symbol,24 chars
+rules.factor.cane.paper,Resolve,The cane Factor's name while Jekyll has the table,24 chars
+rules.factor.cane.ink,Surrender,The cane Factor's name while Hyde has the table,24 chars
+rules.factor.cane.paper_text,Scores the play's best Virtue a second time and adds {cane_mult} Scale.,"What the cane Factor does for Jekyll, on its card's note and in the shop",90 chars
+rules.factor.cane.ink_text,"Scores the play's best Vice again, adds {cane_mult} Scale and 1 Craving to its symbol.","What the cane Factor does for Hyde, on its card's note and in the shop",90 chars
 rules.hand.spark.name,Kindle Virtue,Jekyll's hand of one Virtue: its name when played and on the help page,24 chars
 rules.hand.rumination.name,Strengthen Conviction,Jekyll's hand of two alike: its name when played and on the help page,24 chars
 rules.hand.goodwork.name,Weave Harmony,Jekyll's hand of two different: its name when played and on the help page,24 chars
@@ -47,7 +47,7 @@ rules.hand.fixation.name,Stoke Compulsion,Hyde's hand of two alike: its name whe
 rules.hand.lapse.name,Sow Discord,Hyde's hand of two different: its name when played and on the help page,24 chars
 rules.hand.mania.name,Spread Ruin,Hyde's hand of three or more alike: its name when played and on the help page,24 chars
 rules.hand.turmoil.name,Unchain the Beast,Hyde's hand of all three symbols: its name when played and on the help page,24 chars
-rules.hand.thought.name,Guard the Veil,"A play of Common Traits only, with no Virtue or Vice: its name when played and on the help page",24 chars
+rules.hand.thought.name,Guard the Veil,"A play of Factors only, with no Virtue or Vice: its name when played and on the help page",24 chars
 rules.hand.pass.name,No play,The play recorded when nothing in hand could be played and the hand was passed: its name when played and on the help page,24 chars
 rules.row.one.label,One Virtue or Vice,The help page of hands: the pattern of Virtues or Vices a row's hands are made of,24 chars
 rules.row.pair.label,Two alike,The help page of hands: the pattern of Virtues or Vices a row's hands are made of,24 chars
@@ -57,16 +57,16 @@ rules.row.all.label,All three symbols,The help page of hands: the pattern of Vir
 rules.row.sub.label,A Virtue and its Vice,The help page of hands: the pattern of Virtues or Vices a row's hands are made of,24 chars
 rules.step.again,{name} again,A play's score: the best Virtue or Vice scored a second time by a Key,24 chars
 rules.step.hunted,", hunted",A play's score: put after the name of Hyde's hand when he is hunted (night 2's scene); the arena looks for it at the end of the name,24 chars
-rules.step.bonus,{name} bonus,A play's score: Hyde's chips added by Indulgence,24 chars
-rules.step.habit,Habit,A play's score: the mult a symbol's Habit adds,24 chars
-rules.step.temper,Temper,"A play's score: the mult a symbol's Temper adds, step by step",24 chars
-rules.step.temper_of,"Temper, {symbol}",A play's score: the mult a symbol's Temper adds to Jekyll's hand,24 chars
-rules.step.turning,turning {name},A play's score: the mult a Vice adds as Tame the Other turns it,24 chars
+rules.step.bonus,{name} bonus,A play's score: Hyde's Impact added by Indulgence,24 chars
+rules.step.habit,Habit,A play's score: the Scale a symbol's Habit adds,24 chars
+rules.step.temper,Control,"A play's score: the Scale a symbol's Control adds, step by step",24 chars
+rules.step.temper_of,"Control, {symbol}",A play's score: the Scale a symbol's Control adds to Jekyll's hand,24 chars
+rules.step.turning,turning {name},A play's score: the Scale a Vice adds as Tame the Other turns it,24 chars
 rules.step.burst,burst,A play's score: the step of a Vice's burst as it turns,24 chars
 rules.step.draws,draws 1 more,A play's score: what an Hourglass does; the arena looks for the first word,24 chars
 rules.step.no_restraint,no restraint,A play's score: what a Mask does for Jekyll; the arena looks for these words,24 chars
 rules.step.no_craving,no Craving,A play's score: what a Mask does for Hyde; the arena looks for these words,24 chars
-rules.step.stored,stored restraint,A play's score: the mult Hyde gets from the restraint stored,24 chars
+rules.step.stored,stored restraint,A play's score: the Scale Hyde gets from the restraint stored,24 chars
 rules.instrument.spirit.name,Hearth,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
 rules.instrument.spirit.text,One more discard a round.,"What the instrument Hearth does, on the shelf and on hover",90 chars
 rules.instrument.notebook.name,Hand Lens,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
@@ -76,13 +76,13 @@ rules.instrument.balance.text,Restraint holds {balance_bonus} more.,"What the in
 rules.instrument.saucers.name,Mirror,"The name of an instrument, the laboratory's, on the shelf and on hover",24 chars
 rules.instrument.saucers.text,Tame the Other may turn two Vices.,"What the instrument Mirror does, on the shelf and on hover",90 chars
 rules.instrument.hcane.name,Heavy Boot,"The name of an instrument, his, bought in the back alley, on the shelf and on hover",24 chars
-rules.instrument.hcane.text,Spread Ruin gains {hcane_mult} mult when he plays it.,"What the instrument Heavy Boot does, on the shelf and on hover",90 chars
+rules.instrument.hcane.text,Spread Ruin gains {hcane_mult} Scale when he plays it.,"What the instrument Heavy Boot does, on the shelf and on hover",90 chars
 rules.instrument.cheque.name,Cheque book,"The name of an instrument, his, bought in the back alley, on the shelf and on hover",24 chars
 rules.instrument.cheque.text,Each of his hands from Indulge Vice up pays 1 sovereign.,"What the instrument Cheque book does, on the shelf and on hover",90 chars
 rules.night.1.title,Story of the Door,"Night 1's title, at the top of the page and when the night opens",30 chars
 rules.night.1.twist,None.,"What night 1's scene (round 3) bends, on the night's note and its opening",90 chars
 rules.night.2.title,Search for Mr Hyde,"Night 2's title, at the top of the page and when the night opens",30 chars
-rules.night.2.twist,"Hyde is hunted: the base mult of his hands is halved, rounded up.","What night 2's scene (round 3) bends, on the night's note and its opening",90 chars
+rules.night.2.twist,"Hyde is hunted: the base Scale of his hands is halved, rounded up.","What night 2's scene (round 3) bends, on the night's note and its opening",90 chars
 rules.night.3.title,The Carew Murder Case,"Night 3's title, at the top of the page and when the night opens",30 chars
 rules.night.3.twist,Restraint holds {tight_drop} fewer.,"What night 3's scene (round 3) bends, on the night's note and its opening",90 chars
 rules.night.4.title,Incident at the Window,"Night 4's title, at the top of the page and when the night opens",30 chars
@@ -96,9 +96,9 @@ rules.why.play.paper_as_hyde,Hyde cannot play Jekyll's Virtues.,A Virtue chosen 
 rules.why.tame.one,{hand} turns one Vice.,"Tame the Other with more than one Vice, without the Mirror",60 chars
 rules.why.tame.two,{hand} turns two Vices at most.,"Tame the Other with more than two Vices, with the Mirror",60 chars
 rules.why.tame.beside,Jekyll can play {ink} only beside {paper}.,Tame the Other with a Vice whose Virtue is not in the play,60 chars
-rules.why.tame.spare.one,"{hand}: one Virtue, its Vice, one Common Trait at most.","Tame the Other with a Virtue to spare, without the Mirror",60 chars
-rules.why.tame.spare.two,"{hand}: Vices beside Virtues, one Common Trait at most.","Tame the Other with a Virtue to spare, with the Mirror",60 chars
-rules.why.tame.factors,{hand} holds one Common Trait at most.,Tame the Other with more than one Common Trait,60 chars
+rules.why.tame.spare.one,"{hand}: one Virtue, its Vice, one Factor at most.","Tame the Other with a Virtue to spare, without the Mirror",60 chars
+rules.why.tame.spare.two,"{hand}: Vices beside Virtues, one Factor at most.","Tame the Other with a Virtue to spare, with the Mirror",60 chars
+rules.why.tame.factors,{hand} holds one Factor at most.,Tame the Other with more than one Factor,60 chars
 rules.why.discard.none,No discards left.,Discard pressed with no discards left this round,60 chars
 rules.why.discard.choose,Choose cards to discard.,Discard pressed with no card chosen,60 chars
 rules.why.discard.too_many,Discard up to {max} cards.,Discard pressed with more cards chosen than a discard may take,60 chars
@@ -121,9 +121,9 @@ rules.why.sold,Sold.,A card or instrument on the shelf that is already sold,60 c
 rules.why.drop_at_dawn,Instruments are dropped at dawn.,An instrument dropped outside the laboratory or the back alley,60 chars
 rules.why.not_held,Not held.,An instrument dropped that is not held,60 chars
 rules.why.no_card,No such card.,A card struck from the deck that is not in it,60 chars
-rules.log.stored,stored restraint paid +{mult} mult,"Not shown: the engine's note on a play, kept in the run's record",80 chars
+rules.log.stored,stored restraint paid +{mult} Scale,"Not shown: the engine's note on a play, kept in the run's record",80 chars
 rules.log.habit,{ink} became a Habit and left a copy,"Not shown: the engine's note on a play, kept in the run's record",80 chars
 rules.log.cheque,{instrument} paid 1,"Not shown: the engine's note on a play, kept in the run's record",80 chars
 rules.log.turned,{ink} turned to {paper},"Not shown: the engine's note on a play, kept in the run's record",80 chars
-rules.log.turned_gain,"{ink} turned to {paper}, Temper +{gain}","Not shown: the engine's note on a play, kept in the run's record",80 chars
+rules.log.turned_gain,"{ink} turned to {paper}, Control +{gain}","Not shown: the engine's note on a play, kept in the run's record",80 chars
 rules.log.nothing,nothing in hand could be played,"Not shown: the engine's note on a play, kept in the run's record",80 chars
