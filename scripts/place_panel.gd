@@ -168,6 +168,9 @@ var _sovereigns := -1
 var _salt := -1
 var _rows: Array[Dictionary] = []
 var _selected := -1
+## The hint line at the foot stands in the middle even when the rows' words are at the left
+## (a sheet's, whose hint names its keys).
+var _note_centred := false
 ## The built-in face, for what a subclass draws of its own.
 var _font: Font = ThemeDB.fallback_font
 ## The rows are drawn on this child, which cuts them off where they scroll out of view.
@@ -709,10 +712,10 @@ func _place_plate() -> void:
 
 ## Wrapped small writing with its shadow, from its top left corner.
 func _draw_wrapped(canvas: CanvasItem, at: Vector2, text: String, style: MenuStyle.Style, colour: Color,
-		width: float) -> void:
+		width: float, centre := false) -> void:
 	var face := MenuStyle.font(style)
 	var px := MenuStyle.size(style)
-	var align := HORIZONTAL_ALIGNMENT_LEFT if _words_left else HORIZONTAL_ALIGNMENT_CENTER
+	var align := HORIZONTAL_ALIGNMENT_LEFT if _words_left and not centre else HORIZONTAL_ALIGNMENT_CENTER
 	var base := at + Vector2(0.0, face.get_ascent(px))
 	canvas.draw_multiline_string(face, base + MenuStyle.SHADOW, text, align, width, px, -1,
 			Color(Palette.OUTLINE, colour.a))
@@ -757,7 +760,7 @@ func _draw() -> void:
 	if not why.is_empty():
 		_draw_wrapped(self, Vector2(x, foot_top), why, HINT, Palette.WARN, inner)
 	elif not note.is_empty():
-		_draw_wrapped(self, Vector2(x, foot_top), note, HINT, Palette.CHALK_2, inner)
+		_draw_wrapped(self, Vector2(x, foot_top), note, HINT, Palette.CHALK_2, inner, _note_centred)
 
 
 ## What is held, from `at` (the left end, at the middle of the heading's line) to the right.
