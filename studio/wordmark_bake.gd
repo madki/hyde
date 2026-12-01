@@ -1,7 +1,7 @@
 extends Node
-## Bakes the game's name for the title street, art/bg/title_wordmark.png: the name in two faces
-## (a pen-drawn display face, then the italic of a book serif), a small line under it and a plate under that. Desktop
-## only; run it with tools/bake_wordmark.sh.
+## Bakes the game's name for the title street, art/bg/title_wordmark.png: the name as it was
+## drawn, a small line under it and a plate under that. Desktop only; run it with
+## tools/bake_wordmark.sh.
 ##
 ## The sheet holds drawing data as the figure layers' sheets do (studio/figure_data.gdshaderinc),
 ## which shaders/wordmark.gdshader lights in the game:
@@ -11,35 +11,36 @@ extends Node
 ##   B = light from the wall lanterns' side, to the right and a little below
 ##   A = how much of the pixel the letters cover; RGB are scaled by it
 ##
-## How the letters get their body: the text is drawn flat with the fonts, each pixel is given
-## its distance to the letter's edge, and that distance is raised into a rounded bevel, as if
-## the letters were cut from something thick. The slope of the bevel says which way each
-## pixel faces, and so how much of each lamp's light it catches. The faces of the letters hold
-## the key lamp's light on the left of the name and the lanterns' on the right, turning where
-## the upright cut gives way to the italic; the bevels catch whichever lamp they face, wherever
-## they are.
+## The name is not set in a font. It comes as two masks of the drawn letters, in
+## studio/wordmark/: name_cover.png, how much of each pixel the letters cover, and
+## name_facing.png, which way each facet of a letter faces (red = to the right, green = down,
+## blue = towards the eye, each from -1 at 0 to 1 at 255), with no colour of the drawing in
+## either. The light is given here: the faces of the letters hold the key lamp's light at the
+## left end of the name and the lanterns' at the right, turning from one to the other across
+## it, so the name runs from one of the street's colours to the other, whichever face it
+## shows; and every facet catches whichever lamp it faces, wherever it is.
+##
+## How the small letters get their body: the text is drawn flat with the font, each pixel is
+## given its distance to the letter's edge, and that distance is raised into a rounded bevel,
+## as if the letters were cut from something thick. The slope of the bevel says which way each
+## pixel faces, and so how much of each lamp's light it catches.
 ##
 ## Everything is worked out at twice the sheet's size and halved at the end.
 ## `--frames=/abs/dir` also writes the flat drawing and the sheet's light on black.
 
 const OUT := "res://art/bg/title_wordmark.png"
-const DISPLAY := "res://studio/fonts/AlmendraDisplay-Regular.ttf" # the name's first half
+const NAME_COVER := "res://studio/wordmark/name_cover.png"
+const NAME_FACING := "res://studio/wordmark/name_facing.png"
 const UPRIGHT := "res://studio/fonts/EBGaramond.ttf" # the small letters
-const ITALIC := "res://studio/fonts/EBGaramond-Italic.ttf"
 
 const WORK := Vector2i(2048, 1024) # twice the sheet
-const NAME_UPRIGHT := "Dvan"
-const NAME_ITALIC := "dva"
 const SAYING := "/ˈdvʌn.dvə/ · n. Two opposing natures bound in one vessel."
 const PLATE := "CASE I: JEKYLL & HYDE"
 
 # The layout, in pixels of the working size.
-const NAME_WIDTH := 1700.0
-const NAME_WEIGHT := 500 # of the italic
-const DISPLAY_SIZE := 1.0 # how large the first half is set, next to the italic
-const DISPLAY_EMBOLDEN := 0.35 # how much its thin strokes are thickened, to hold the light
+const NAME_WIDTH := 1700.0 # of the name's masks, margins and all
 const NAME_BASE := 470.0 # baselines, from the top
-const NAME_GAP := -6.0 # between the upright cut and the italic
+const NAME_BASE_IN_MASK := 0.903 # how far down the masks the name's baseline is
 const SAYING_BASE := 610.0
 const SAYING_WIDTH := 1560.0
 const PLATE_BASE := 850.0
@@ -48,37 +49,42 @@ const PLATE_SPACING := 7
 const RULE := 3.5 # thickness of the plate's lines
 
 # The body.
-const NAME_BEVEL := 15.0 # how far in from the edge the name's bevel reaches
-const SMALL_BEVEL := 2.5 # the same for the small letters
+const SMALL_BEVEL := 2.5 # how far in from the edge the small letters' bevel reaches
 const BEVEL_RISE := 1.6 # how steep the bevel is
-const TURN := 0.2 # how far each side of the join the faces' colour turns, as a share of the width
+# Where along the name's masks its colour starts to turn from the key lamp's to the lanterns',
+# and where it has turned, as shares of their width.
+const TURN_FROM := 0.2
+const TURN_TO := 0.7
+# How much of each lamp's light a face of the name holds that is turned to that lamp. The
+# lanterns' is kept under what the shader blows out to white, so their side stays in colour.
+const KEY_FACE := 0.9
+const WALL_FACE := 0.68
+const UNLIT := 0.5 # how much of that a face keeps that is turned away from its lamp
+# How much more a facet holds that faces a lamp squarely: its shine.
+const KEY_CATCH := 0.35
+const WALL_CATCH := 0.2
+const CATCH_ACROSS := 0.3 # how much of the shine is left at the far end of the name from the lamp
 # Where the light comes from: x to the right, y down, z towards the eye.
 const KEY_FROM := Vector3(-0.78, -0.36, 0.5)
 const WALL_FROM := Vector3(0.8, 0.3, 0.5)
-const FACE := 0.62 # how much light the name's faces hold
 const SMALL := 0.66 # how much of each lamp the small letters hold: both, so they are pale
 const BAND := 0.3 # how dark the band behind the plate is
 
 var _viewport: SubViewport
 var _canvas: Control
 var _upright: Font
-var _italic: Font
-var _name_font: FontVariation
-var _name_italic: FontVariation
-var _join := 0.0 # where the upright cut gives way to the italic, in working pixels
+var _name_rect: Rect2i # where the name's masks lie, in working pixels
+var _name_cover: PackedByteArray # the masks at that size, a byte a pixel
+var _name_facing: PackedByteArray # three bytes a pixel
 var _plate_width := 0.0
 
 
 func _ready() -> void:
 	_upright = load(UPRIGHT)
-	_italic = load(ITALIC)
-	for ch in SAYING + PLATE + NAME_UPRIGHT:
+	for ch in SAYING + PLATE:
 		if not _upright.has_char(ch.unicode_at(0)) and ch != "ʌ":
 			push_warning("the upright font has no '%s'" % ch)
-	_name_font = FontVariation.new()
-	_name_font.base_font = load(DISPLAY)
-	_name_font.variation_embolden = DISPLAY_EMBOLDEN
-	_name_italic = _weighted(_italic, NAME_WEIGHT)
+	_load_name()
 
 	_viewport = SubViewport.new()
 	_viewport.size = WORK
@@ -111,36 +117,30 @@ func _ready() -> void:
 				var c := sheet.get_pixel(x, y)
 				seen.set_pixel(x, y, Color(c.r, c.g, c.b))
 		seen.save_png(Shot.arg("frames").path_join("wordmark_light.png"))
-	print("the upright cut gives way to the italic at x = %.3f of the sheet" % (_join / WORK.x))
 	print("baked ", OUT)
 	get_tree().quit()
 
 
-func _weighted(font: Font, weight: int) -> FontVariation:
-	var v := FontVariation.new()
-	v.base_font = font
-	v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
-	return v
+# The name's two masks, brought to the size and place they have on the working sheet.
+func _load_name() -> void:
+	var cover := Image.load_from_file(ProjectSettings.globalize_path(NAME_COVER))
+	var facing := Image.load_from_file(ProjectSettings.globalize_path(NAME_FACING))
+	var size := Vector2i(int(NAME_WIDTH), roundi(NAME_WIDTH * cover.get_height() / cover.get_width()))
+	_name_rect = Rect2i(Vector2i(roundi((WORK.x - size.x) * 0.5),
+			roundi(NAME_BASE - NAME_BASE_IN_MASK * size.y)), size)
+	cover.convert(Image.FORMAT_L8)
+	facing.convert(Image.FORMAT_RGB8)
+	for mask: Image in [cover, facing]:
+		mask.resize(size.x, size.y, Image.INTERPOLATE_LANCZOS)
+	_name_cover = cover.get_data()
+	_name_facing = facing.get_data()
 
 
-# The flat drawing. Red = the name, green = the small letters, blue = the plate's lines.
+# The flat drawing. Green = the small letters, blue = the plate's lines.
 func _paint() -> void:
 	var c := _canvas
 	var mid := WORK.x * 0.5
-
-	# The name: sized to its width, the two cuts set close.
 	var probe := 400
-	var w := _name_font.get_string_size(NAME_UPRIGHT, HORIZONTAL_ALIGNMENT_LEFT, -1, int(probe * DISPLAY_SIZE)).x \
-			+ _name_italic.get_string_size(NAME_ITALIC, HORIZONTAL_ALIGNMENT_LEFT, -1, probe).x
-	var px := int(probe * NAME_WIDTH / w)
-	var first_px := int(px * DISPLAY_SIZE)
-	var first := _name_font.get_string_size(NAME_UPRIGHT, HORIZONTAL_ALIGNMENT_LEFT, -1, first_px).x
-	var second := _name_italic.get_string_size(NAME_ITALIC, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	var left := mid - (first + NAME_GAP + second) * 0.5
-	_join = left + first + NAME_GAP * 0.5
-	c.draw_string(_name_font, Vector2(left, NAME_BASE), NAME_UPRIGHT, HORIZONTAL_ALIGNMENT_LEFT, -1, first_px, Color.RED)
-	c.draw_string(_name_italic, Vector2(left + first + NAME_GAP, NAME_BASE), NAME_ITALIC,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color.RED)
 
 	# The small line. The font has no turned v, which is what it is: a v, turned.
 	var green := Color(0.0, 1.0, 0.0)
@@ -217,9 +217,8 @@ func _light(flat: Image) -> Image:
 	for i in w * h:
 		if cover[i] <= 0.0:
 			continue
-		var bevel := NAME_BEVEL if data[i * 4] > data[i * 4 + 1] else SMALL_BEVEL
-		var t := clampf((depth[i] + cover[i] - 0.5) / bevel, 0.0, 1.0)
-		height[i] = bevel * sqrt(1.0 - (1.0 - t) * (1.0 - t)) * BEVEL_RISE
+		var t := clampf((depth[i] + cover[i] - 0.5) / SMALL_BEVEL, 0.0, 1.0)
+		height[i] = SMALL_BEVEL * sqrt(1.0 - (1.0 - t) * (1.0 - t)) * BEVEL_RISE
 
 	var key_from := KEY_FROM.normalized()
 	var wall_from := WALL_FROM.normalized()
@@ -240,14 +239,35 @@ func _light(flat: Image) -> Image:
 			if y > band_top and y < band_bottom:
 				band = BAND * smoothstep(band_reach, band_reach - 240.0, absf(x - mid)) \
 						* smoothstep(0.0, 10.0, minf(y - band_top, band_bottom - y))
-			if a <= 0.0 and band <= 0.0:
+			var in_name := Vector2i(x, y) - _name_rect.position
+			var named := 0.0
+			if in_name.x >= 0 and in_name.y >= 0 and in_name.x < _name_rect.size.x \
+					and in_name.y < _name_rect.size.y:
+				named = _name_cover[in_name.y * _name_rect.size.x + in_name.x] / 255.0
+			if a <= 0.0 and band <= 0.0 and named <= 0.0:
 				continue
 			var shade := 0.65
 			var key := 0.0
 			var wall := 0.0
-			if a > 0.0:
-				var turn := smoothstep(_join - TURN * NAME_WIDTH, _join + TURN * NAME_WIDTH, float(x))
-				if data[i * 4 + 2] > 128 and data[i * 4 + 2] > data[i * 4]:
+			if named > 0.0:
+				# The name: faces that hold one lamp's light, more of it the more they are
+				# turned to that lamp, and facets that catch whichever lamp they face.
+				a = named
+				var at := (in_name.y * _name_rect.size.x + in_name.x) * 3
+				var n := (Vector3(_name_facing[at], _name_facing[at + 1], _name_facing[at + 2])
+						/ 127.5 - Vector3.ONE).normalized()
+				var k := maxf(n.dot(key_from), 0.0)
+				var l := maxf(n.dot(wall_from), 0.0)
+				var turn := smoothstep(TURN_FROM, TURN_TO, float(in_name.x) / _name_rect.size.x)
+				shade = 0.3 + 0.7 * clampf(-n.y * 0.6 + 0.5, 0.0, 1.0)
+				# Square roots, so the middle of the name, which holds some of both, is no
+				# dimmer than its ends.
+				key = sqrt(1.0 - turn) * KEY_FACE * lerpf(UNLIT, 1.0, smoothstep(0.1, 0.85, k)) \
+						+ smoothstep(0.7, 0.95, k) * KEY_CATCH * lerpf(1.0, CATCH_ACROSS, turn)
+				wall = sqrt(turn) * WALL_FACE * lerpf(UNLIT, 1.0, smoothstep(0.1, 0.85, l)) \
+						+ smoothstep(0.7, 0.95, l) * WALL_CATCH * lerpf(CATCH_ACROSS, 1.0, turn)
+			elif a > 0.0:
+				if data[i * 4 + 2] > 128:
 					# The plate's lines: the key lamp's colour on the left half, the lanterns' on the right.
 					var half := smoothstep(mid - 120.0, mid + 120.0, float(x))
 					key = (1.0 - half) * 0.8
@@ -258,18 +278,11 @@ func _light(flat: Image) -> Image:
 					shade = 0.3 + 0.7 * clampf(-n.y * 0.6 + 0.5, 0.0, 1.0)
 					var k := maxf(n.dot(key_from), 0.0)
 					var l := maxf(n.dot(wall_from), 0.0)
-					if data[i * 4] > data[i * 4 + 1]:
-						# The name: faces that hold one lamp's light, bevels that catch whichever they face.
-						key = (1.0 - turn) * FACE * (0.55 + 0.45 * k / key_flat) \
-								+ smoothstep(0.72, 0.95, k) * (0.45 + 0.3 * (1.0 - turn))
-						wall = turn * FACE * (0.55 + 0.45 * l / wall_flat) \
-								+ smoothstep(0.72, 0.95, l) * (0.45 + 0.3 * turn)
-					else:
-						# The small letters hold both lamps, so they read pale, a little towards
-						# the lamp of their side.
-						var half := smoothstep(mid - 700.0, mid + 700.0, float(x))
-						key = SMALL * (1.15 - 0.3 * half) * (0.7 + 0.3 * k / key_flat)
-						wall = SMALL * (0.85 + 0.3 * half) * (0.7 + 0.3 * l / wall_flat)
+					# The small letters hold both lamps, so they read pale, a little towards
+					# the lamp of their side.
+					var half := smoothstep(mid - 700.0, mid + 700.0, float(x))
+					key = SMALL * (1.15 - 0.3 * half) * (0.7 + 0.3 * k / key_flat)
+					wall = SMALL * (0.85 + 0.3 * half) * (0.7 + 0.3 * l / wall_flat)
 			# The letters lie over the band.
 			var alpha := a + (1.0 - a) * band
 			out[i * 4] = int(clampf(shade * a, 0.0, 1.0) * 255.0)

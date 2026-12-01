@@ -5,7 +5,7 @@ extends Control
 ## other, waver and gutter with the lamps, go dark with them and take the other face's colours
 ## when the street does.
 ##
-## The letters are a sheet of drawing data, art/bg/title_wordmark.png, baked from the fonts by
+## The letters are a sheet of drawing data, art/bg/title_wordmark.png, baked by
 ## tools/bake_wordmark.sh (studio/wordmark_bake.gd), and lit here by shaders/wordmark.gdshader.
 ## Nothing of the light is set here: the lamps' colours, their flicker and the look are read
 ## from the street's own material when the screen opens, and `shift`, `lamps` and `darkness`
@@ -37,6 +37,7 @@ const SHARED: Array[StringName] = [
 var _zoom := 1.0 # how much larger than the screen the street draws its picture
 var _slide := 0.0 # how far near things slide when the view leans, as a share of the picture
 var _mouse_seen := false
+var _slid := Vector2.ZERO # how far the name has slid with the lean of the view, in pixels
 ## Where the sheet lies just now: `RECT`, unless it is being moved about (`--arrange`).
 var rect := RECT:
 	set(value):
@@ -61,6 +62,7 @@ func _ready() -> void:
 	# Every frame, after the tweens have moved the street: reading it in _process would be a
 	# frame late.
 	RenderingServer.frame_pre_draw.connect(_follow)
+	add_child(WordmarkWisps.new(self))
 	if Shot.has_arg("arrange"):
 		get_parent().add_child.call_deferred(TitleArrange.new(self)) # over everything, the menu too
 
@@ -70,8 +72,35 @@ func on_screen(at: Vector2) -> Vector2:
 	return (at / Vector2(1920.0, 1080.0) - Vector2(0.5, 0.5)) * _picture_size() + size * 0.5
 
 
+## Where a place on the sheet (0..1 across and down it) is on this control, slid as the name is.
+func on_sheet(at: Vector2) -> Vector2:
+	return on_screen(rect.position + at * rect.size) + _slid
+
+
+## How large one of the sheet's pixels is on the screen.
+func sheet_pixel() -> float:
+	var mat := material as ShaderMaterial
+	var sheet := (mat.get_shader_parameter(&"sheet") if mat else null) as Texture2D
+	return (on_screen(rect.end).x - on_screen(rect.position).x) / (sheet.get_width() if sheet else 1024)
+
+
+## The light of the key lamp, or of the wall lanterns, as it falls on the name just now: its
+## colour for the face the street shows, dimmed as the lamps are and gone in the dark.
+func lamp_light(wall: bool) -> Color:
+	if not street or not material is ShaderMaterial:
+		return Color.BLACK
+	var which := "wall" if wall else "key"
+	var hue := _colour(&"jekyll_" + which).lerp(_colour(&"hyde_" + which), street.shift)
+	var power := lerpf(float(_param(&"jekyll_%s_power" % which)), float(_param(&"hyde_%s_power" % which)),
+			street.shift)
+	var light := hue * (power * street.lamps * (1.0 - street.darkness))
+	light.a = 1.0
+	return light
+
+
 func _draw() -> void:
-	var sheet := (material as ShaderMaterial).get_shader_parameter(&"sheet") as Texture2D
+	var mat := material as ShaderMaterial
+	var sheet := (mat.get_shader_parameter(&"sheet") if mat else null) as Texture2D
 	if sheet:
 		var corner := on_screen(rect.position)
 		draw_texture_rect(sheet, Rect2(corner, on_screen(rect.end) - corner), false)
@@ -95,7 +124,8 @@ func _follow() -> void:
 	if street.parallax > 0.0 and _mouse_seen and size.x > 0.0:
 		var m := (get_local_mouse_position() / size - Vector2(0.5, 0.5)) * 2.0
 		lean = m.clamp(-Vector2.ONE, Vector2.ONE) * street.parallax
-	_set_param(&"slide", -lean * (1.0 - HAZE) * _slide * _picture_size())
+	_slid = -lean * (1.0 - HAZE) * _slide * _picture_size()
+	_set_param(&"slide", _slid)
 
 
 # The size the street's whole baked picture has on the screen: it covers the screen, cropped at
@@ -119,6 +149,24 @@ func _street_param(param: StringName) -> Variant:
 	if value == null:
 		value = RenderingServer.shader_get_parameter_default(mat.shader.get_rid(), param)
 	return value
+
+
+# A parameter of the name's own material, or the shader's value where the material leaves it.
+func _param(param: StringName) -> Variant:
+	var mat := material as ShaderMaterial
+	if not mat:
+		return null
+	var value: Variant = mat.get_shader_parameter(param)
+	if value == null:
+		value = RenderingServer.shader_get_parameter_default(mat.shader.get_rid(), param)
+	return value
+
+
+func _colour(param: StringName) -> Color:
+	var value: Variant = _param(param)
+	if value is Vector3:
+		return Color(value.x, value.y, value.z)
+	return value as Color
 
 
 func _set_param(param: StringName, value: Variant) -> void:
