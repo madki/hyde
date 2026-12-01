@@ -897,6 +897,16 @@ func test_the_first_frame_of_a_sitting_with_a_full_folder_is_quick() -> void:
 	table.settle()
 	table.play_moves(ref.moves)
 	eq(table.run.to_dict(), ref.end, "and the run plays on to the same end")
+	# A new run with the folder still full.
+	var files := _tree(RunLog.dir).size()
+	t0 = Time.get_ticks_usec()
+	RunSave.clear()
+	var fresh_run := Rules.new_run(layer.changes(), SHORT)
+	layer.began(fresh_run)
+	var begun := (Time.get_ticks_usec() - t0) / 1000.0
+	print("  a new run with %d files in the folder begins in %.1f ms" % [files, begun])
+	ok(begun < 300.0, "a new run begins in under 300 ms with a full folder (%.1f)" % begun)
+	eq(fresh_run.to_dict(), Rules.new_run({}, SHORT).to_dict(), "and is the run of its seed")
 	_close_folder()
 
 
@@ -1266,7 +1276,8 @@ func test_a_new_run_begins_at_once_with_twenty_logs_waiting() -> void:
 		if server == "serve":
 			_frames(layer, wire, 60)
 			eq(out_most, 0, "the waiting logs go one at a time, each answered before the next")
-			ok(wire.rows.size() >= 21, "and the server has them all in the end (%d)" % wire.rows.size())
+			# A new run leaves the newest ten of the logs not yet sent, beside its own.
+			ok(wire.rows.size() >= RunLog.KEPT + 1, "and the server has every log that was left, and the new run's (%d)" % wire.rows.size())
 		_close_folder()
 
 
@@ -1479,11 +1490,10 @@ func test_answers_that_come_after_the_layer_is_closed_or_gone_are_dropped() -> v
 	_close_folder()
 
 
-# ---------- faults: the log of a kept run ----------
+# ---------- the log of a kept run ----------
 #
-# The three tests below fail as the layer stands. None of them hinders play or taking a run
-# up: in each the run plays on to the same end. What goes wrong is the log of a run that is
-# taken up again, and so what the server is told of that run. Each says FAULT where it fails.
+# Three ways the log of a run that is taken up again was once lost or split in two. None
+# hindered play; what went wrong was what the server was told of the run.
 
 # The first sitting of the three: the run played to its rest after `k` moves, and the game
 # closed. The log's file is then as every such file is: the server has confirmed fewer moves
@@ -1495,12 +1505,11 @@ func _closed_in_the_middle(ref: Dictionary, k: int) -> Dictionary:
 	return first
 
 
-# FAULT 1. The game is opened again and the title stands for a moment: the sender, going
+# The game is opened again and the title stands for a moment: the sender, going
 # through the kept logs, sends the kept run's own log; the player takes the run up while that
-# send is out. Its good answer is then counted against a log that is not the one played, the
-# log's id is marked as done with, and nothing of the run is sent for the rest of the sitting,
-# not even its end.
-func test_fault_a_run_taken_up_while_its_log_is_on_its_way_is_still_sent() -> void:
+# send is out. Its good answer must not be counted against the log that is played: the run is
+# sent on, to its end.
+func test_a_run_taken_up_while_its_log_is_on_its_way_is_sent_to_its_end() -> void:
 	_open_folder()
 	var ref := _ref()
 	var k: int = ref.rest_at[10]
@@ -1525,16 +1534,15 @@ func test_fault_a_run_taken_up_while_its_log_is_on_its_way_is_still_sent() -> vo
 	for id: String in wire.rows:
 		if wire.rows[id].state == "ended":
 			ended += 1
-	eq(ended, 1, "FAULT 1: the server is told of the run's end (it holds %d moves of %d, and is sent nothing more in this sitting)" % [int(wire.rows[first.id].at.n), ref.moves.size()])
+	eq(ended, 1, "the server is told of the run's end (it holds %d moves of %d)" % [int(wire.rows[first.id].at.n), ref.moves.size()])
 	_close_folder()
 
 
-# FAULT 2. The same, with the title standing long enough for the answer to come before the
-# run is taken up, as it nearly always will: the server now has the kept run's log whole, so
-# its file is removed, and the run taken up a moment later finds no log. A new one begins
-# from the run as it stands, with no word of the one it follows: the server holds the run as
-# two, the first never ended.
-func test_fault_the_kept_runs_log_is_still_there_after_the_title_has_stood_a_moment() -> void:
+# The same, with the title standing long enough for the answer to come before the run is
+# taken up, as it nearly always will: the server now has the kept run's log whole, and the
+# log must still be there to go on with, or the server holds the run as two, the first never
+# ended.
+func test_the_kept_runs_log_goes_on_after_the_title_has_stood_a_moment() -> void:
 	_open_folder()
 	var ref := _ref()
 	var k: int = ref.rest_at[10]
@@ -1545,7 +1553,7 @@ func test_fault_the_kept_runs_log_is_still_there_after_the_title_has_stood_a_mom
 	var layer := _layer(wire)
 	_frames(layer, wire, 5)
 	var table := _take_up(layer, wire, k)
-	ok(layer._log.id == first.id or layer._log.after == first.id, "FAULT 2: the run is taken up with its own log, or with one that says which it follows (the file was removed at the title: %s)" % str(not FileAccess.file_exists(_log_path(first.id))))
+	ok(layer._log.id == first.id or layer._log.after == first.id, "the run is taken up with its own log, or with one that says which it follows (the file was removed at the title: %s)" % str(not FileAccess.file_exists(_log_path(first.id))))
 	wire.tick = 7.0
 	table.play_moves(ref.moves)
 	_frames(layer, wire)
@@ -1554,15 +1562,15 @@ func test_fault_the_kept_runs_log_is_still_there_after_the_title_has_stood_a_mom
 	for id: String in wire.rows:
 		if wire.rows[id].state == "playing":
 			playing += 1
-	eq(playing, 0, "FAULT 2: no log of the run is left on the server as still being played")
+	eq(playing, 0, "no log of the run is left on the server as still being played")
 	_close_folder()
 
 
-# FAULT 3. The same loss by another road, with no frame at the title: the player looks away
+# The same by another road, with no frame at the title: the player looks away
 # while a move is still being shown, the log goes to the server with that move and is
 # confirmed before the run comes to rest, so the file kept at that rest says the server has
-# it whole. Opening the game tidies such files away, the kept run's among them.
-func test_fault_the_kept_runs_log_is_not_tidied_away_when_the_server_has_it_whole() -> void:
+# it whole. Opening the game must not tidy the kept run's log away with the others.
+func test_the_kept_runs_log_goes_on_when_the_server_already_has_it_whole() -> void:
 	_open_folder()
 	var ref := _ref()
 	var wire := Wire.new()
@@ -1585,7 +1593,7 @@ func test_fault_the_kept_runs_log_is_not_tidied_away_when_the_server_has_it_whol
 	table = _take_up(layer, wire, k)
 	ok(table != null, "the run is read back")
 	if table != null:
-		ok(layer._log.id == id or layer._log.after == id, "FAULT 3: the run is taken up with its own log, or with one that says which it follows")
+		ok(layer._log.id == id or layer._log.after == id, "the run is taken up with its own log, or with one that says which it follows")
 		table.play_moves(ref.moves)
 		eq(table.run.to_dict(), ref.end, "the run plays on to the same end")
 	_close_folder()
