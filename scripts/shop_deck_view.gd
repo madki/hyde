@@ -89,7 +89,7 @@ func _init() -> void:
 	var heavy := FontVariation.new()
 	heavy.base_font = ThemeDB.fallback_font
 	heavy.variation_embolden = 0.6
-	_shade.color = Color(Palette.NIGHT_1, 0.94)
+	_shade.color = Color(Palette.NIGHT_1, 0.93)
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_shade)
 	_room.clip_contents = true
