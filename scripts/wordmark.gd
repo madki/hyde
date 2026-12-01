@@ -5,7 +5,7 @@ extends Control
 ## other, waver and gutter with the lamps, go dark with them and take the other face's colours
 ## when the street does.
 ##
-## The letters are a sheet of drawing data, art/bg/title_wordmark.png, baked from the fonts by
+## The letters are a sheet of drawing data, art/bg/title_wordmark.png, baked by
 ## tools/bake_wordmark.sh (studio/wordmark_bake.gd), and lit here by shaders/wordmark.gdshader.
 ## Nothing of the light is set here: the lamps' colours, their flicker and the look are read
 ## from the street's own material when the screen opens, and `shift`, `lamps` and `darkness`

@@ -43,6 +43,12 @@ drawn for this game by Sumedha as well; all rights to it are with the game. `stu
 bakes the drawing into a sheet of its lines, the card's shape and the letter's body, which
 `shaders/logo_card.gdshader` colours; the drawing itself is not part of this repository.
 
+The letters of the game's name on the title (`art/bg/title_wordmark.png`) are in a style of
+lettering made for this game by Sumedha; all rights to it are with the game. Two masks taken
+from the lettering are kept in `studio/wordmark/`, the letters' outline and the way each of
+their facets faces, and `studio/wordmark_bake.gd` lights them in the street's colours; the
+picture they were taken from is not part of this repository.
+
 Every third-party asset must be listed here before it is committed.
 
 | Asset | Path | Author | Source URL | Licence |
@@ -56,8 +62,7 @@ Every third-party asset must be listed here before it is committed.
 | Old paper7 (scan of a sheet of old paper, modified) | `art/arena/paper_mask.png` | Digital Yard Sale | <https://commons.wikimedia.org/wiki/File:Old_paper7.jpg> | Public domain |
 | Homemade Apple (font) | `fonts/HomemadeApple-Regular.ttf` | Font Diner | <https://github.com/google/fonts/tree/main/apache/homemadeapple> | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) (`fonts/Apache-2.0.txt`) |
 | Libre Baskerville (font, upright and italic, each with a weight axis from regular to bold; the menus' face) | `fonts/LibreBaskerville.ttf`, `fonts/LibreBaskerville-Italic.ttf` (renamed from `LibreBaskerville[wght].ttf` and `LibreBaskerville-Italic[wght].ttf`) | Impallari Type (The Libre Baskerville Project Authors) | <https://github.com/google/fonts/tree/main/ofl/librebaskerville> | [SIL Open Font License 1.1](https://openfontlicense.org) (`fonts/OFL-LibreBaskerville.txt`) |
-| EB Garamond (font, upright and italic; the second half of the title's name and the small text under it are baked from it into `art/bg/title_wordmark.png` by `studio/wordmark_bake.gd`, and the font files are not part of the game build) | `studio/fonts/EBGaramond.ttf`, `studio/fonts/EBGaramond-Italic.ttf` | Georg Duffner, Octavio Pardo (The EB Garamond Project Authors) | <https://github.com/google/fonts/tree/main/ofl/ebgaramond> | [SIL Open Font License 1.1](https://openfontlicense.org) (`studio/fonts/OFL-EBGaramond.txt`) |
-| Almendra Display (font; the first half of the title's name is baked from it into `art/bg/title_wordmark.png` by `studio/wordmark_bake.gd`, its strokes thickened, and the font file is not part of the game build) | `studio/fonts/AlmendraDisplay-Regular.ttf` | Ana Sanfelippo | <https://github.com/google/fonts/tree/main/ofl/almendradisplay> | [SIL Open Font License 1.1](https://openfontlicense.org) (`studio/fonts/OFL-AlmendraDisplay.txt`) |
+| EB Garamond (font; the small text under the title's name is baked from it into `art/bg/title_wordmark.png` by `studio/wordmark_bake.gd`, and the font file is not part of the game build) | `studio/fonts/EBGaramond.ttf` | Georg Duffner, Octavio Pardo (The EB Garamond Project Authors) | <https://github.com/google/fonts/tree/main/ofl/ebgaramond> | [SIL Open Font License 1.1](https://openfontlicense.org) (`studio/fonts/OFL-EBGaramond.txt`) |
 | Echoes (music, modified: made a seamless loop, converted to OGG) | `audio/music/music_jekyll.ogg` | Scott Buckley | <https://www.scottbuckley.com.au/library/echoes/> | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | Division (music, modified: first 35 s only, made a seamless loop, converted to OGG) | `audio/music/music_hyde.ogg` | Kevin MacLeod (incompetech.com) | <https://incompetech.com/music/royalty-free/music.html> | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | Decoherence (music, modified: 3:20 section from 2:00, made a seamless loop, converted to OGG) | `audio/music/music_dread.ogg` | Scott Buckley | <https://www.scottbuckley.com.au/library/decoherence/> | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
