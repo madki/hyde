@@ -10,9 +10,10 @@ extends Control
 ## A screen with its own help book gives `help`, a Callable that opens it and returns true if
 ## it did; otherwise the pair lays a book of its own on the screen, under the pair, and opens
 ## that. The tags take no focus, so the screen's keys never land on them. Escape and the keys
-## of an open book or sheet are theirs: the pair lets a key or a click pass while the book is
-## open, so that the book takes it. `--settings` opens the sheet for a still, `--book` the help
-## book, and `--tag=help` (or `settings`) draws that tag as under the pointer.
+## of an open book or sheet are theirs. While a book is open, either book, Help (or F1) closes
+## it, and Settings (or F2) closes it and opens the sheet. `--settings` opens the sheet for a
+## still (`--web` with it shows the Web's rows), `--book` the help book, and `--tag=help` (or
+## `settings`) draws that tag as under the pointer.
 
 ## The sheet has been opened from its tag or by F2.
 signal opened(sheet: SettingsSheet)
@@ -125,17 +126,21 @@ func _init() -> void:
 func _ready() -> void:
 	# For a still: the sheet or the book open over the screen, or a tag as under the pointer.
 	if Shot.has_arg("settings"):
-		open_sheet.call_deferred()
+		_open_sheet_for_still.call_deferred()
 	elif Shot.has_arg("book"):
 		open_help.call_deferred()
 	elif Shot.has_arg("tag"):
 		_tags[0 if Shot.arg("tag") == "help" else 1].lit = true
 
 
-## Opens the settings sheet over the screen, unless one is open already. Returns it, or null.
+## Opens the settings sheet over the screen, unless one is open already, closing a help book
+## open over it first. Returns it, or null.
 func open_sheet() -> SettingsSheet:
 	if SettingsSheet.is_open() or get_parent() == null:
 		return null
+	var book := _open_book()
+	if book != null:
+		book.close()
 	var light: Color = accent.call() if accent is Callable else accent
 	var sheet := SettingsSheet.open(get_parent(), light)
 	_rest()
@@ -143,15 +148,18 @@ func open_sheet() -> SettingsSheet:
 	return sheet
 
 
-## Opens the help book: the screen's own, or the pair's. True if it opened; false while it is
-## open already, or the screen will not have it open now.
+## Opens the help book: the screen's own, or the pair's; or closes it when it is open. True if
+## it opened or closed; false while the sheet is open, or the screen will not have it open now.
 func open_help() -> bool:
 	if SettingsSheet.is_open():
 		return false
-	if help.is_valid():
+	var book := _open_book()
+	if book != null:
+		book.close()
+	elif help.is_valid():
 		if not help.call():
 			return false
-	elif _book == null or _book.is_open():
+	elif _book == null:
 		return false
 	else:
 		_book.open(1, book_hyde, book_dials)
@@ -205,9 +213,28 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-# True while a book lies open over the screen: a click on a tag is then the book's.
+# True while the sheet lies open over the screen: a click on a tag is then the sheet's.
 func _covered() -> bool:
-	return SettingsSheet.is_open() or (_book != null and _book.is_open())
+	return SettingsSheet.is_open()
+
+
+# The help book lying open over the screen, the pair's or the screen's own, or null.
+func _open_book() -> HelpBook:
+	if _book != null:
+		return _book if _book.is_open() else null
+	if get_parent() == null:
+		return null
+	for book: Node in get_parent().find_children("", "HelpBook", true, false):
+		if (book as HelpBook).is_open():
+			return book
+	return null
+
+
+# For a still: the sheet open, with the Web's rows when `--web` is given.
+func _open_sheet_for_still() -> void:
+	var sheet := open_sheet()
+	if sheet != null and Shot.has_arg("web"):
+		sheet.show_web_rows()
 
 
 func _tag_at(point: Vector2) -> Tag:

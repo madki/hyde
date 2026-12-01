@@ -79,8 +79,12 @@ static func open(parent: Node, accent: Color = Palette.JEKYLL) -> SettingsSheet:
 
 ## True where the game can quit itself: not on the Web.
 static func can_quit() -> bool:
-	# `--web` shows the Web's rows in a still taken on a desktop.
-	return not OS.has_feature("web") and not Shot.has_arg("web")
+	return not OS.has_feature("web")
+
+
+## For a still taken on a desktop: the rows as on the Web, without Quit game.
+func show_web_rows() -> void:
+	_set_rows(false)
 
 
 ## True while any settings sheet is open.
@@ -103,14 +107,8 @@ func _init() -> void:
 	add_child(_panel)
 	_panel.set_heading(Text.say(HEADING))
 	_panel.note = Text.say(NOTE)
-	var rows: Array = []
-	for row in Row.values():
-		if row == Row.QUIT and not can_quit():
-			continue
-		_rows.append(row)
-		rows.append({text = Text.say(ROWS[row]), forward = row == Row.CLOSE})
 	_panel.size.x = WIDTH
-	_panel.set_rows(rows, false)
+	_set_rows(can_quit())
 	_is_open = true
 	_open_count += 1
 
@@ -130,6 +128,18 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		_forget()
+
+
+# Shows the rows, with Quit game when `quit`, and selects the first.
+func _set_rows(quit: bool) -> void:
+	_rows.clear()
+	var rows: Array = []
+	for row in Row.values():
+		if row == Row.QUIT and not quit:
+			continue
+		_rows.append(row)
+		rows.append({text = Text.say(ROWS[row]), forward = row == Row.CLOSE})
+	_panel.set_rows(rows, false)
 
 
 # No longer counted as open.

@@ -95,9 +95,6 @@ const WRAP_WIDTH := 360.0 # the least room a panel with wrapped writing gives it
 const WINDOW_EDGE := 12.0 # kept clear under the panel when it grows to the window
 const FADE := 16.0 # how far the rows fade at an edge they scroll past
 
-## Kept for the subclasses' own controls (the settings sheet's), in the built-in face.
-const ROW_SIZE := 20
-
 const ROW := MenuStyle.Style.ROW
 const HINT := MenuStyle.Style.HINT
 
@@ -160,7 +157,6 @@ const HINT := MenuStyle.Style.HINT
 		_section_height = DENSE_SECTION_HEIGHT if dense else SECTION_HEIGHT
 		_fit()
 
-var _row_size := ROW_SIZE
 var _row_height := ROW_HEIGHT
 var _section_height := SECTION_HEIGHT
 var _heading := ""
@@ -171,8 +167,6 @@ var _selected := -1
 ## The hint line at the foot stands in the middle even when the rows' words are at the left
 ## (a sheet's, whose hint names its keys).
 var _note_centred := false
-## The built-in face, for what a subclass draws of its own.
-var _font: Font = ThemeDB.fallback_font
 ## The rows are drawn on this child, which cuts them off where they scroll out of view.
 var _list := Control.new()
 ## Each row's top in the list (before scrolling) and its height.
@@ -489,11 +483,6 @@ func _list_top() -> float:
 func _row_rect(index: int) -> Rect2:
 	var top := _list_top() + _tops[index] - _scroll
 	return Rect2(0.0, top, size.x, _heights[index])
-
-
-## How wide writing is in the built-in face (for a subclass's own controls).
-func _text_width(text: String, font_size: int) -> float:
-	return _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 
 
 func _line_height(style: MenuStyle.Style) -> float:

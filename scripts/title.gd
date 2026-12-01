@@ -155,6 +155,8 @@ func _open_settings_for_still() -> void:
 		Settings.set_reduce_flashes(true)
 	_panel.select(_rows.find(ROW_SETTINGS))
 	var sheet := SettingsSheet.open(self)
+	if Shot.has_arg("web"):
+		sheet.show_web_rows()
 	if not Shot.arg("settings").is_empty():
 		sheet.select(int(Shot.arg("settings")))
 
