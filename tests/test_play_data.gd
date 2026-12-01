@@ -428,3 +428,65 @@ func test_a_run_taken_up_behind_the_server_that_catches_up_goes_on_under_its_log
 		eq(layer._log.id, first.id, "the same log goes on")
 		ok(int(rows[first.id].at.seed) == run.seed and int(rows[first.id].at.n) >= 3, "the server takes it in place of the one it held")
 		ok(RulesReplay.play(rows[first.id]).ok, "and it plays again"))
+
+
+# The next sitting: the layer's sender and log are dropped and made again, as the game
+# starting does, and the sender is given time to go through the kept logs.
+func _next_sitting(layer: Node, rows: Dictionary) -> Wire:
+	var wire := Wire.new()
+	layer.open(wire.send)
+	for i in 5:
+		layer.sender.step(PLAY_DATA._now() + i)
+		wire.serve(rows)
+	return wire
+
+
+func test_a_run_taken_up_in_a_new_sitting_goes_on_under_its_log() -> void:
+	# The log's file as the first sitting left it: confirmed after it was last written, or
+	# written again since with what was confirmed.
+	for written_since: bool in [false, true]:
+		_with_open_layer(func(layer: Node, wire: Wire) -> void:
+			var rows := {}
+			var label := "confirmed and written" if written_since else "confirmed, not written since"
+			var run := Rules.new_run(layer.changes(), 5)
+			layer.began(run)
+			layer.rested(run)
+			_step(layer)
+			wire.serve(rows)
+			var id: String = layer._log.id
+			if written_since:
+				layer._log.keep()
+			var save := Rules.to_json(run)
+			var again := _next_sitting(layer, rows)
+			ok(FileAccess.file_exists(RunLog.dir.path_join(id + ".json")), "%s: the kept run's log is still there" % label)
+			var taken := Rules.from_json(save)
+			layer.took_up(taken)
+			eq([layer._log.id, layer._log.base == null], [id, true], "%s: the run goes on under its log" % label)
+			layer.rested(taken)
+			_move(taken)
+			layer.rested(taken)
+			layer.sender.step(PLAY_DATA._now() + 60.0)
+			again.serve(rows)
+			eq(rows.size(), 1, "%s: the server holds one log" % label)
+			ok(int(rows[id].at.n) > 0 and int(rows[id].at.seed) == taken.seed, "%s: with the move of the second sitting" % label)
+			ok(RulesReplay.play(rows[id]).ok, "%s: and it plays again" % label))
+
+
+func test_a_new_run_clears_the_confirmed_logs_of_the_runs_before_it() -> void:
+	_with_open_layer(func(layer: Node, wire: Wire) -> void:
+		var rows := {}
+		var first := Rules.new_run(layer.changes(), 5)
+		layer.began(first)
+		layer.rested(first)
+		_step(layer)
+		wire.serve(rows)
+		layer._log.keep()
+		var first_id: String = layer._log.id
+		var second := Rules.new_run(layer.changes(), 6)
+		layer.began(second)
+		ok(not FileAccess.file_exists(RunLog.dir.path_join(first_id + ".json")), "the log of the run before, confirmed, is gone")
+		layer.rested(second)
+		var second_id: String = layer._log.id
+		var third := Rules.new_run(layer.changes(), 7)
+		layer.began(third)
+		ok(FileAccess.file_exists(RunLog.dir.path_join(second_id + ".json")), "one not yet confirmed stays to be sent"))
