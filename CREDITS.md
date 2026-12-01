@@ -38,6 +38,11 @@ the same script from the same drawings. The instruments' pictures in `art/instru
 (the hearth, the hand lens, the iron window, the mirror, the boot and the cheque book) were
 drawn for this game by Sumedha too, and are baked by the same script.
 
+The logo in `art/logo/` (a card with the game's initial on it, cut across by one stroke) was
+drawn for this game by Sumedha as well; all rights to it are with the game. `studio/logo_bake.gd`
+bakes the drawing into a sheet of its lines, the card's shape and the letter's body, which
+`shaders/logo_card.gdshader` colours; the drawing itself is not part of this repository.
+
 Every third-party asset must be listed here before it is committed.
 
 | Asset | Path | Author | Source URL | Licence |
