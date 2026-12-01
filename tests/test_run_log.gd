@@ -376,6 +376,75 @@ func test_tidy_keeps_the_newest_ten() -> void:
 		ok(not _files().has(old[0]), "the oldest is the one that went"))
 
 
+func test_kept_reads_a_log_by_its_id() -> void:
+	_with_test_dir(func() -> void:
+		eq(RunLog.kept(PLAYER), null, "no folder: null")
+		var begun := _begun(71, 6)
+		var record: RunLog = begun.log
+		record.acked = 4
+		record.acked_ended = true
+		record.keep()
+		var read := RunLog.kept(record.id)
+		ok(read != null, "the log is read")
+		if read != null:
+			eq(read.body(), record.body(), "and its body is the same to the letter")
+			eq([read.id, read.acked, read.acked_ended], [record.id, 4, true], "with what is kept beside it")
+		var text := FileAccess.get_file_as_string(RunLog.dir.path_join(record.id + ".json"))
+		_write(OTHER + ".json", text)
+		_write("00000000000000000000000000000002.json", text.left(100))
+		_write("00000000000000000000000000000003.json", "")
+		_write("notes.json", text)
+		for id: String in [OTHER, "00000000000000000000000000000002", "00000000000000000000000000000003", "00000000000000000000000000000004", "notes", "", "../" + record.id, record.id + ".json", record.id.to_upper() + "x"]:
+			eq(RunLog.kept(id), null, "not a log, or not an id: %s" % id))
+
+
+func test_kept_ids_lists_the_files_named_as_logs_oldest_first() -> void:
+	_with_test_dir(func() -> void:
+		eq(RunLog.kept_ids(), [] as Array[String], "no folder: none")
+		var old: RunLog = _begun(72, 2).log
+		_write("00000000000000000000000000000005.json", "not a log, but named as one")
+		_write("notes.txt", "x")
+		_write("short.json", "{}")
+		_write(old.id + ".json.new", "x")
+		# A file's age is kept to the second.
+		OS.delay_msec(1100)
+		var newer: RunLog = _begun(73, 2).log
+		var ids := RunLog.kept_ids()
+		eq(ids.size(), 3, "the three files named as logs, and no other")
+		eq(ids[-1], newer.id, "the newest last")
+		ok(ids.has(old.id) and ids.has("00000000000000000000000000000005"), "the older two before it"))
+
+
+func test_remove_removes_one_logs_file() -> void:
+	_with_test_dir(func() -> void:
+		var one: RunLog = _begun(74, 2).log
+		var other: RunLog = _begun(75, 2).log
+		_write("notes.txt", "x")
+		RunLog.remove(one.id)
+		eq(_files(), [other.id + ".json", "notes.txt"], "that file and no other")
+		RunLog.remove(one.id)
+		RunLog.remove("notes")
+		RunLog.remove("../notes.txt")
+		RunLog.remove("")
+		eq(_files(), [other.id + ".json", "notes.txt"], "a log that is gone and a name that is no id: nothing"))
+	RunLog.remove(PLAYER)
+
+
+func test_a_dead_log_hears_marks_and_keeps_nothing() -> void:
+	_with_test_dir(func() -> void:
+		var begun := _begun(76, 4)
+		var record: RunLog = begun.log
+		var body := record.body()
+		RunLog.remove(record.id)
+		record.dead = true
+		record.hear(["drink"])
+		_play_on(begun.run, begun.player, record, 3)
+		record.mark(begun.run, 500)
+		record.keep()
+		eq(record.body(), body, "it is as it was")
+		eq(_files(), [], "and has no file"))
+
+
 func test_forget_all_removes_every_file() -> void:
 	_with_test_dir(func() -> void:
 		RunLog.forget_all()

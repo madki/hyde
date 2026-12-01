@@ -62,6 +62,9 @@ var full := false
 ## confirmed the run's end.
 var acked := -1
 var acked_ended := false
+## Set true, the log is done with for good: it hears and marks nothing more, and its file is
+## never written again.
+var dead := false
 
 # The length of the log's text, near enough: measured once, then added to with each move.
 var _chars := 0
@@ -124,6 +127,8 @@ static func take_up(run: RulesRun, player_id: String, game_version: String) -> R
 
 ## Adds a move. Nothing else: no file, no reading of the run.
 func hear(entry: Variant) -> void:
+	if dead:
+		return
 	if full:
 		_missed = true
 		return
@@ -137,7 +142,7 @@ func hear(entry: Variant) -> void:
 ## Sets where the run stands, how long it has been played and whether it has ended. Called
 ## when the run is at rest and when it ends.
 func mark(run: RulesRun, seconds: int) -> void:
-	if run == null:
+	if run == null or dead:
 		return
 	if _missed:
 		# The log ends at the last place it knows whole.
@@ -154,6 +159,8 @@ func mark(run: RulesRun, seconds: int) -> void:
 ## Writes the log's file: beside it, then renamed over it, so a write cut short leaves the
 ## file before it.
 func keep() -> void:
+	if dead:
+		return
 	if not DirAccess.dir_exists_absolute(dir) and DirAccess.make_dir_recursive_absolute(dir) != OK:
 		push_warning("The run's log could not be kept: no folder %s" % dir)
 		return
@@ -197,6 +204,42 @@ static func tidy(current_id: String = "") -> void:
 		return a.time > b.time if a.time != b.time else a.path < b.path)
 	for i in range(maxi(room, 0), others.size()):
 		_remove(others[i].path)
+
+
+## The kept log of this id, or null when its file is not there or is not a log.
+static func kept(id: String) -> RunLog:
+	if not _is_id(id):
+		return null
+	var path := dir.path_join(id + ".json")
+	if not FileAccess.file_exists(path):
+		return null
+	var data := _read(path)
+	return null if data.is_empty() else _from(data)
+
+
+## The ids of the files in `dir` that are named as logs are, the oldest written first. No
+## file is read: one of them may not be a log.
+static func kept_ids() -> Array[String]:
+	var rows: Array = []
+	for path: String in _paths():
+		var id := path.get_file().get_basename()
+		if path.ends_with(".json") and _is_id(id):
+			rows.append([FileAccess.get_modified_time(path), id])
+	rows.sort_custom(func(a: Array, b: Array) -> bool:
+		return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
+	var ids: Array[String] = []
+	for row: Array in rows:
+		ids.append(row[1])
+	return ids
+
+
+## Removes the file of the log of this id, when there is one.
+static func remove(id: String) -> void:
+	if not _is_id(id):
+		return
+	var path := dir.path_join(id + ".json")
+	if FileAccess.file_exists(path):
+		_remove(path)
 
 
 ## Removes every file in `dir`.
